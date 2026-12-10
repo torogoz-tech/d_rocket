@@ -32,6 +32,10 @@ optional close code/reason. REST error events include business code and
 trace/request IDs; validation messages are included only when sensitive data
 capture is explicitly enabled.
 
-The extension exposes category filters, refresh, and clear-history actions.
+The extension exposes category, status, duration and payload-size filters,
+refresh, timestamp ordering, and clear-history actions. Realtime reconnect and
+error counts are shown in the summary cards. Credential-like query parameters
+and nested diagnostic metadata are redacted by default before VM Service
+publication.
 The core package remains Flutter-independent; only the extension package uses
 Flutter and `devtools_extensions`.

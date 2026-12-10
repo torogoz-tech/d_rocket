@@ -95,6 +95,8 @@ field to one version. Validation is separate from UUID generation through
 Generated forms also expose `validateAsync()` and `buildAsync()` for remote
 checks, with `FormValidationState.validating`, `valid` and `invalid`. REST
 validation responses can be mapped directly with `form.applyRestError(error)`.
+`FormState.submit()` additionally exposes `FormSubmitState.submitting`,
+`success` and `failure` around the application-provided submit callback.
 Generated serializer conversions report the model field and expected type via
 `SerializationException`.
 
@@ -133,7 +135,8 @@ Realtime consumers can use `RealtimeMultiplexer` for named channels and
 acknowledgement and retry limits. SQLite applications can register
 `SqliteValueConverter<T>` instances for decimals, dates and other custom
 values, and use `SqliteMigrationReview` before applying destructive schema
-changes.
+changes. `SqliteQueryProvider.explainQuery()` and the SQLite CLI's
+`migration explain` command provide an advisory `EXPLAIN QUERY PLAN` review.
 
 For Flutter applications, the optional [`d_rocket_flutter`](https://pub.dev/packages/d_rocket_flutter)
 package provides `DrocketFormBuilder` and generic field bindings. It does not
@@ -168,28 +171,28 @@ Pick the layers you need. There is no single "all-in" config.
 ```yaml
 # Layer 1 only (JSON ↔ Dart):
 dependencies:
-  d_rocket: ^2.6.1
+  d_rocket: ^2.7.0
 
 # Layer 1 + 2 (typed HTTP client):
 dependencies:
-  d_rocket: ^2.6.1
+  d_rocket: ^2.7.0
 dev_dependencies:
-  d_rocket_builder: ^2.6.1
-  build_runner: ^2.4.13
+  d_rocket_builder: ^2.7.0
+  build_runner: ^2.10.3
 
 # Layers 1, 2, 4, 6 (HTTP + ORM + realtime):
 dependencies:
-  d_rocket: ^2.6.1
-  d_rocket_engine_sqlite: ^2.6.1
+  d_rocket: ^2.7.0
+  d_rocket_engine_sqlite: ^2.7.0
 dev_dependencies:
-  d_rocket_builder: ^2.6.1
-  d_rocket_lints: ^2.3.0            # N+1 + closure-linq + enum guidance
-  build_runner: ^2.4.13
+  d_rocket_builder: ^2.7.0
+  d_rocket_lints: ^2.7.0            # N+1 + closure-linq + enum guidance
+  build_runner: ^2.10.3
 ```
 
 ## Code generation
 
-`d_rocket_builder` runs under `build_runner` and emits 7 builders,
+`d_rocket_builder` runs under `build_runner` and emits 8 builders,
 one per concern:
 
 | Builder | Reads | Emits |
@@ -200,6 +203,7 @@ one per concern:
 | `d_rocket_builder:rocket_table` | `@Table` + `@Column` + `@PrimaryKey` + `@ForeignKey` + `@Index` + `@Embedded` | `EntityMeta` |
 | `d_rocket_builder:rocket_migration` | `@Migration` top-level function | `_$_<fnName> extends MigrationBase` |
 | `d_rocket_builder:realtime` | `@WebSocketClient` / `@SseClient` | per-interface typed `Stream<T>` client |
+| `d_rocket_builder:form` | `@Form` | typed form adapter with conversion and validation |
 | `d_rocket_builder:record_registry` | the union of all the above | `d_rocket_registry.g.dart` with `initializeD()` |
 
 ```bash
@@ -234,7 +238,7 @@ directory (one `.md` per layer, plus installation, migrations,
 cookbook, FAQ, and architecture). The package targets
 **Dart 3.6+** and **Flutter 3.10+**.
 
-The complete 2.1.0 production flow, including SQLite, sync, connectivity,
+The complete 2.7.0 production flow, including SQLite, sync, connectivity,
 migrations and DevTools, is documented in
 [`doc/2.1-production-example.md`](doc/2.1-production-example.md).
 
@@ -262,8 +266,21 @@ IDs from `RestHttpException.problem` without losing the original JSON body.
 CI regenerates and validates `.g.dart` output before analysis with
 `dart run tool/verify_generated.dart`.
 
-The 2.6.0 data-layer additions are described in
-[`doc/RELEASE_2.6.0.md`](doc/RELEASE_2.6.0.md): reactive REST query caching
+The REST layer supports RFC 9457 problem details while preserving the RFC 7807
+API, including multiple problem objects, validation extensions, diagnostics and
+`Retry-After` parsing and retry-policy integration. Multipart uploads support
+generated `@Part` fields and streaming upload progress. Multipart responses are
+parsed into binary-safe `RestMultipartResponse` parts. `TransportStreamingClient`
+also supports download progress, cancellation and `Range`/`If-Range`
+resumption.
+
+The 2.7.0 release-hardening scope is described in
+[`doc/RELEASE_2.7.0.md`](doc/RELEASE_2.7.0.md) and
+[`doc/ENGINE_COMPATIBILITY_2.7.0.md`](doc/ENGINE_COMPATIBILITY_2.7.0.md): RFC
+9457 problem details, Retry-After parsing, transfer boundaries, package
+compatibility and honest engine parity reporting. The 2.7.0 data-layer
+additions remain documented in
+[`doc/RELEASE_2.7.0.md`](doc/RELEASE_2.7.0.md): reactive REST query caching
 and tag invalidation, instance-scoped cache ownership, generated value-model
 helpers, nested form composition, realtime delivery queues, attachment
 checkpoints, OpenAPI metadata and SQLite companion contracts.
@@ -272,8 +289,8 @@ For Flutter applications, install the optional adapter alongside the core:
 
 ```yaml
 dependencies:
-  d_rocket: ^2.6.1
-  d_rocket_flutter: ^2.4.0
+  d_rocket: ^2.7.0
+  d_rocket_flutter: ^2.7.0
 ```
 
 ## License

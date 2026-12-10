@@ -641,7 +641,7 @@ For a one-way server-push (e.g. metrics, alerts), use
 SSE:
 
 ```dart
-@SseRoute(url: 'https://api.example.com/metrics')
+@SseClient(url: 'https://api.example.com/metrics')
 abstract class MetricsClient {
   @SseStream('/cpu')
   Stream<CpuMetric> cpu();

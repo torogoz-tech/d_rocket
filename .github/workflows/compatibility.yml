@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       verify_pubdev:
-        description: Verify the published 2.5.0 package graph from pub.dev
+        description: Verify the published 2.7.0 package graph from pub.dev
         required: false
         default: false
         type: boolean
@@ -89,10 +89,10 @@ jobs:
           dependencies:
             flutter:
               sdk: flutter
-            d_rocket: ^2.5.0
-            d_rocket_builder: ^2.5.0
+            d_rocket: ^2.7.0
+            d_rocket_builder: ^2.7.0
             build_runner: ^2.4.13
           dev_dependencies:
-            d_rocket_lints: ^2.3.0
+            d_rocket_lints: ^2.7.0
           EOF
           (cd "$temp_dir" && flutter pub get && dart pub deps)

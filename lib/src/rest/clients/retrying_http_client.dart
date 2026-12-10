@@ -23,6 +23,7 @@ import '../rest_request.dart';
 import '../rest_response.dart';
 import '../../sync/retry_decision.dart';
 import '../cancel_token.dart';
+import '../error.dart';
 import '../../sync/retry_policy.dart';
 import '../retry_request_context.dart';
 
@@ -50,12 +51,20 @@ class RetryingHttpClient implements HttpClient {
     required this.policy,
     this.shouldRetry,
     this.shouldRetryContext,
+    this.respectRetryAfter = true,
+    this.maxRetryAfter,
   });
 
   final HttpClient inner;
   final RetryPolicy policy;
   final bool Function(Object error)? shouldRetry;
   final bool Function(RetryRequestContext context)? shouldRetryContext;
+
+  /// Whether a server-provided `Retry-After` value overrides the policy delay.
+  final bool respectRetryAfter;
+
+  /// Optional upper bound for a server-provided retry delay.
+  final Duration? maxRetryAfter;
 
   @override
   Future<RestResponse<dynamic>> execute(
@@ -101,9 +110,18 @@ class RetryingHttpClient implements HttpClient {
           stackTrace: st,
         );
         if (decision.isGiveUp) rethrow;
-        if (decision.after > Duration.zero) {
+        Duration delay = decision.after;
+        if (respectRetryAfter && e is RestHttpException) {
+          final Duration? retryAfter = e.retryAfterDelay();
+          if (retryAfter != null) {
+            delay = maxRetryAfter == null || retryAfter <= maxRetryAfter!
+                ? retryAfter
+                : maxRetryAfter!;
+          }
+        }
+        if (delay > Duration.zero) {
           await Future.any<void>(<Future<void>>[
-            Future<void>.delayed(decision.after),
+            Future<void>.delayed(delay),
             if (cancelToken != null)
               cancelToken.whenCancelled.then<void>(
                 (String reason) => throw RequestCancelledException(reason),

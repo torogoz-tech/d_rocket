@@ -300,7 +300,7 @@ columns are updated.
 ## The codegen pipeline
 
 `d_rocket_builder` is a `build_runner` integration.
-It registers seven `Builder`s (the `build.yaml` is the
+It registers eight `Builder`s (the `build.yaml` is the
 authoritative source):
 
 | Builder id | What it reads | What it emits |
@@ -311,9 +311,10 @@ authoritative source):
 | `d_rocket_builder:rocket_table` | `@Table`, `@PrimaryKey`, `@Column`, `@ForeignKey`, `@Index`, `@Embedded` | per-class `EntityMeta` (table name, columns, indexes, PK, FKs, embeds) |
 | `d_rocket_builder:rocket_migration` | `@Migration` | per-class `_$<Name> extends MigrationBase` |
 | `d_rocket_builder:realtime` | `@WebSocketClient`, `@SseClient` | per-interface typed `Stream<T>` client |
+| `d_rocket_builder:form` | `@Form` | typed form adapter with conversion and validation |
 | `d_rocket_builder:record_registry` | the union of all the above | a single `d_rocket_registry.g.dart` with the central `initializeD()` |
 
-The seven builders run in parallel. Their outputs are
+The eight builders run in parallel. Their outputs are
 collected by the central `d_rocket_registry.g.dart`
 generator, which imports every `*.d_rocket_*.g.dart`
 and exposes a single `initializeD()` function. The dev
@@ -487,7 +488,7 @@ generated files are up-to-date with
 
 ## Future directions
 
-The framework is at 2.5.0 locally. Future directions include:
+The framework is at 2.7.0 locally. Future directions include:
 
 - **`d_rocket_admin`** — a Flutter web admin UI
   on top of the engine.

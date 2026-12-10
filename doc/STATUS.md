@@ -7,11 +7,11 @@
 
 | Metric | Value |
 |---|---|
-| Current line | **2.6.1** (release candidate; not pushed) |
-| Previous release | 2.6.0 |
-| Test suite | 900 `d_rocket` tests and 74 `d_rocket_builder` tests pass locally; platform validation was also performed manually |
-| Analyzer warnings | 0 |
-| Package versions | core/builder/SQLite `2.6.1`; Flutter bindings and lints advance independently |
+| Current line | **2.7.0** (in preparation; not pushed) |
+| Previous release | 2.6.1 |
+| Test suite | 964 `d_rocket` tests, 80 `d_rocket_builder` tests and 296 SQLite engine tests pass locally; one SQLite test is skipped |
+| Analyzer result | Core package analyzers report no issues; `d_rocket_lints` retains informational diagnostics in its analyzer-plugin tests |
+| Package versions | core/builder/SQLite/engines/lints `2.7.0`; DevTools `0.3.0`; all remain unpublished in this workspace |
 | Release policy | core and builder are coordinated; bindings, lints and engines advance independently when their APIs require it |
 | Source | `github.com/torogoz-tech/d_rocket` |
 | pub.dev | `pub.dev/packages/d_rocket` and compatible package families |
@@ -24,7 +24,23 @@
 4. **ORM (engine-agnostic)** — `DbContext` + `DbSet<T>` with change tracking, code-first `@Migration`, auto-migrator with `pendingSchemaDiff()`, eager-loading `include_<TNav>()`, reactive `watch()`, `DbInterceptor` chain, `redactPragmaKey`.
 5. **Sync** — `SyncProvider` + `RestSyncProvider` + persistent identity + push / pull + pluggable conflict resolution.
 6. **Realtime** — `@WebSocketClient` + `@SseClient` codegen → typed `Stream<T>` with reconnect + backoff + heartbeat.
-7. **Forms** — `@Form` model adapters with typed bindings, synchronous/asynchronous validation, debounce, composite values and REST field errors.
+7. **Forms** — `@Form` model adapters with typed bindings, synchronous/asynchronous validation, debounce, composite values, REST field errors and submission state.
+
+## 2.7.0 release-hardening scope
+
+- RFC 9457-first REST problem details with RFC 7807 compatibility, multiple
+  problems, malformed-payload diagnostics and `Retry-After` parsing.
+- Explicit multipart upload and binary/streaming download boundaries.
+- Multipart response parsing with binary-safe parts, limits and typed errors.
+- Retry-After-aware retries plus progress, cancellation and resumable downloads.
+- Coordinated package metadata, generated-fixture checks and the independent
+  DevTools 0.3.0 extension build/validation gate.
+- Engine compatibility is measured in
+  [`ENGINE_COMPATIBILITY_2.7.0.md`](ENGINE_COMPATIBILITY_2.7.0.md); SQLite is
+  still the only engine advertised for LINQ pushdown.
+- The local candidate also covers form submission state, realtime envelopes
+  and metrics, generated codegen diagnostics, payload redaction, SQLite
+  query-plan review and DevTools filters.
 
 ## Releases at a glance
 
@@ -120,15 +136,15 @@ been performed.
   `d_serializer_builder`, `d_rest_build`) marked deprecated and
   the migration path documented.
 
-## Roadmap (post-2.6.0 candidates)
+## Roadmap (post-2.7.0 candidates)
 
 | Feature | Status | Notes |
 |---|---|---|
 | `d_rocket_engine_libsql_wasm` | not started | dropped in 2.0.0 (the web engine uses IndexedDB instead). |
 | `d_rocket_admin` (DB console UI) | not started | Would be a Flutter web app on top of the engine. |
 | Codegen using `package:macros` | not started | Requires analyzer ^13; we're on ^10 today. |
-| Form binding | shipped | `@Form` shipped in 2.2.0; asynchronous validation and REST mapping are in 2.5.0. |
-| Postgres/Web parity | partial | SQLite is the reference engine; broader parity tests remain future work. |
+| Form binding | shipped | `@Form` shipped in 2.2.0; asynchronous validation, REST mapping and submission state are in 2.5.0–2.7.0. |
+| Postgres/Web parity | partial | SQLite is the reference engine; 2.7.0 measures parity but does not claim full equivalence. |
 | Benchmarks vs Drift / EF Core / Hibernate | partial | Cross-engine comparison is not built. |
 
 ## Where to read more

@@ -118,7 +118,7 @@ Identity persistence survives process restarts.
 
 ### Layer 6 — Realtime
 
-`@WebSocketRoute` and `@SseRoute` annotate methods on an
+`@WebSocketClient` and `@SseClient` annotate methods on an
 abstract class; the codegen emits a `Stream<T>`-returning
 client that handles reconnection with exponential backoff
 and a heartbeat / ping. The same JSON serializer from
@@ -229,11 +229,11 @@ A typical project depends on both:
 
 ```yaml
 dependencies:
-  d_rocket: ^2.0.0   # runtime
-  d_rocket_engine_sqlite: ^2.0.0   # pick one engine
+  d_rocket: ^2.7.0   # runtime
+  d_rocket_engine_sqlite: ^2.7.0   # pick one engine
 
 dev_dependencies:
-  d_rocket_builder: ^2.0.0   # codegen
+  d_rocket_builder: ^2.7.0   # codegen
   build_runner: ^2.4.13
 ```
 

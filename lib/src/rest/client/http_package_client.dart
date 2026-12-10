@@ -8,10 +8,15 @@ import 'package:d_rocket/d_rocket.dart';
 class HttpPackageClient implements HttpClient {
   final http.Client _http;
   final List<RestInterceptor> interceptors;
+  final int maxMultipartParts;
+  final int? maxMultipartBytes;
 
-  HttpPackageClient(
-      {http.Client? client, this.interceptors = const <RestInterceptor>[]})
-      : _http = client ?? http.Client();
+  HttpPackageClient({
+    http.Client? client,
+    this.interceptors = const <RestInterceptor>[],
+    this.maxMultipartParts = 100,
+    this.maxMultipartBytes,
+  }) : _http = client ?? http.Client();
 
   @override
   Future<RestResponse<dynamic>> execute(
@@ -89,19 +94,24 @@ class HttpPackageClient implements HttpClient {
       // cancel completer. If the user cancels
       // mid-stream, we stop reading the body
       // (freeing the socket) and throw.
-      final Future<String> bodyFuture = streamed.stream.bytesToString();
+      final Future<List<int>> bodyFuture = streamed.stream
+          .fold<List<int>>(<int>[], (List<int> result, List<int> chunk) {
+        result.addAll(chunk);
+        return result;
+      });
       final Future<void> cancelFuture = cancelCompleter.future;
       // Listen to the body. If the cancel future
       // wins the race, we drop the subscription and
       // throw. The dropped subscription releases the
       // socket.
-      final Future<String> firstToComplete = Future.any(<Future<String>>[
+      final Future<List<int>> firstToComplete = Future.any(<Future<List<int>>>[
         bodyFuture,
-        cancelFuture.then<String>((_) => throw RequestCancelledException(
+        cancelFuture.then<List<int>>((_) => throw RequestCancelledException(
               token?.reason ?? 'cancelled',
             )),
       ]);
-      final String raw = await firstToComplete;
+      final List<int> rawBytes = await firstToComplete;
+      final String raw = utf8.decode(rawBytes, allowMalformed: true);
 
       final Map<String, String> responseHeaders = <String, String>{};
       streamed.headers.forEach((String name, String value) {
@@ -109,7 +119,7 @@ class HttpPackageClient implements HttpClient {
       });
 
       // Decodificación preliminar a JSON si el content-type lo indica.
-      final dynamic decoded = _tryDecode(raw, responseHeaders);
+      final dynamic decoded = _tryDecode(raw, responseHeaders, rawBytes);
 
       final RestResponse<dynamic> response = RestResponse<dynamic>(
         statusCode: streamed.statusCode,
@@ -146,6 +156,8 @@ class HttpPackageClient implements HttpClient {
         throw RequestCancelledException(token?.reason ?? 'cancelled');
       }
       throw NetworkException('Network error: ${e.message}', cause: e);
+    } on RestMultipartException {
+      rethrow;
     } on RestException {
       rethrow;
     } on RequestCancelledException {
@@ -171,11 +183,23 @@ class HttpPackageClient implements HttpClient {
     }
   }
 
-  dynamic _tryDecode(String raw, Map<String, String> headers) {
+  dynamic _tryDecode(
+    String raw,
+    Map<String, String> headers,
+    List<int> rawBytes,
+  ) {
     if (raw.isEmpty) return null;
     final String? contentType =
         headers['content-type'] ?? headers['Content-Type'];
     if (contentType == null) return raw;
+    if (contentType.toLowerCase().trimLeft().startsWith('multipart/')) {
+      return RestMultipartResponse.parse(
+        rawBytes,
+        contentType: contentType,
+        maxParts: maxMultipartParts,
+        maxBytes: maxMultipartBytes,
+      );
+    }
     if (contentType.contains('application/json') ||
         contentType.contains('+json')) {
       try {

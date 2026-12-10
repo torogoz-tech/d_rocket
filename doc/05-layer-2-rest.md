@@ -309,6 +309,8 @@ class RetryingHttpClient implements HttpClient {
     required HttpClient inner,
     required RetryPolicy policy,
     bool Function(Object error)? shouldRetry,
+    bool respectRetryAfter = true,
+    Duration? maxRetryAfter,
   });
 }
 ```
@@ -1167,7 +1169,7 @@ implementation. Three methods: `onRequest`,
 
 | Class | Purpose | Constructor |
 |---|---|---|
-| `RetryingHttpClient` | Retries failed requests via a `RetryPolicy`. | `(inner, policy, shouldRetry?)` |
+| `RetryingHttpClient` | Retries failed requests via a `RetryPolicy`, optionally respecting `Retry-After`. | `(inner, policy, shouldRetry?, respectRetryAfter, maxRetryAfter)` |
 | `RateLimitedHttpClient` | Token-bucket rate limit. | `(inner, tokensPerSecond, burst: 1)` |
 | `CircuitBreakerHttpClient` | Three-state circuit breaker. | `(inner, failureThreshold: 5, openDuration: 30s, onStateChange?)` |
 
@@ -1205,13 +1207,19 @@ Cancellation. See [Cancellation](#cancellation).
 | `CircuitOpenException` | Circuit breaker open. (Not a `RestException`.) |
 | `RequestCancelledException` | Token cancelled. (Not a `RestException`.) |
 
-### Typed problem details
+### RFC 9457 problem details
 
-`RestHttpException.problem` exposes an RFC 7807-style error payload through
-`RestProblemDetails` while `problemDetails` remains available for callers
-that need the original JSON map. The typed view includes `type`, `title`,
-`status`, `detail`, `instance`, arbitrary extensions and normalized field
-messages through `validationErrors`.
+`RestHttpException.problem` exposes an RFC 9457 problem-details payload through
+`RestProblemDetails`. RFC 9457 supersedes RFC 7807 without changing the core
+JSON object shape, so clients can continue to consume existing RFC 7807
+responses. `problemDetails` remains available for callers that need the
+original JSON map.
+
+The typed view includes `type`, `title`, `status`, `detail`, `instance`,
+arbitrary extensions and normalized field messages through
+`validationErrors`. A response containing an array of problem objects is
+available through `error.problems`; this is a tolerant compatibility feature
+for APIs that return more than one problem in one response.
 
 ```dart
 try {
@@ -1222,3 +1230,93 @@ try {
   print(emailErrors);
 }
 ```
+
+`Retry-After` is available without forcing a retry policy. Delta-seconds and
+HTTP-date values are both supported, allowing the caller's retry policy to
+decide whether and when to retry:
+
+```dart
+} on RestHttpException catch (error) {
+  final Duration? delay = error.retryAfterDelay();
+  if (delay != null) {
+    await Future<void>.delayed(delay);
+  }
+}
+```
+
+`RetryingHttpClient` can apply the server delay automatically. Set
+`respectRetryAfter: false` to keep only the local policy delay, or set
+`maxRetryAfter` to prevent an untrusted server response from holding a retry
+for too long.
+
+If the body is not an RFC 9457 object or an array of objects,
+`error.problemDiagnostic` explains the shape mismatch while `rawBody` and the
+existing raw error APIs remain untouched.
+
+### Multipart upload and downloads
+
+The generated `@Part` contract supports multipart uploads containing text and
+binary parts:
+
+```dart
+@HttpPost('/files')
+Future<UploadResult> upload(
+  @Part('file') List<int> bytes,
+  @Part('description') String description,
+);
+```
+
+For large uploads, `RestStreamingBody` sends chunks and reports upload
+progress through `RestTransferProgress`.
+
+Downloads are exposed as streamed HTTP responses through
+`TransportStreamingClient`, including transport policies, redirects and
+bounded retries. The `download` helper adds progress, cancellation and
+resumable range requests:
+
+```dart
+final cancel = CancelToken();
+final response = await downloads.download(
+  Uri.parse('https://cdn.example.test/file.bin'),
+  resumeFrom: 1024,
+  ifRange: etag,
+  cancelToken: cancel,
+  onProgress: (progress) {
+    print('${progress.receivedBytes}/${progress.totalReceivedBytes}');
+  },
+);
+```
+
+When the server returns `206`, `Content-Range` determines the total size and
+progress includes the resumed prefix. A `200` response resets the prefix so
+callers do not accidentally report duplicated bytes. Buffered `multipart/*`
+responses are parsed automatically by
+`HttpPackageClient` into `RestMultipartResponse`:
+
+```dart
+final RestResponse<dynamic> response = await client.execute(
+  const RestRequest(
+    method: 'GET',
+    baseUrl: 'https://example.test',
+    path: '/export',
+  ),
+  decoder: (Object? value) => value,
+);
+
+final RestMultipartResponse multipart =
+    response.body! as RestMultipartResponse;
+for (final RestMultipartResponsePart part in multipart.parts) {
+  final String? filename = part.filename;
+  if (filename == null) {
+    print(part.text);
+  } else {
+    saveFile(filename, part.bytes);
+  }
+}
+```
+
+The parser supports quoted boundaries, preambles, epilogues, text headers and
+binary-safe part bytes. Set `maxMultipartParts` and `maxMultipartBytes` on
+`HttpPackageClient` to bound parsing; violations throw
+`RestMultipartException`. Multipart responses are buffered; use
+`TransportStreamingClient` for truly incremental non-multipart downloads.

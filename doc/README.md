@@ -53,11 +53,11 @@ rest.
   pipelines, conflict resolution policies, and identity
   persistence.
 - **[Layer 6 — Realtime](09-layer-6-realtime.md)** —
-  `@WebSocketRoute` and `@SseRoute`, typed `Stream<T>`
+  `@WebSocketClient` and `@SseClient`, typed `Stream<T>`
   methods, reconnection with backoff, and heartbeat.
-- **[Layer 7 — Forms](RELEASE_2.2.0.md)** — model-driven field
-  binding, validation, typed conversion and safe construction without
-  requiring d_rocket widgets.
+- **[Layer 7 — Forms](2.2-model-driven-forms.md)** — model-driven field
+  binding, validation, typed conversion, asynchronous submission state and
+  safe construction without requiring d_rocket widgets.
 
 ### Migrations and tooling
 
@@ -88,7 +88,7 @@ rest.
 
 **If you've already done the quickstart and want depth:** read
 [03 — Installation](03-installation.md), then the layer docs in
-order 1 → 6 as you need them.
+order 1 → 7 as you need them.
 
 **If you are evaluating the framework:** read
 [15 — Why use d_rocket?](15-use-cases.md) first. It explains which
@@ -131,7 +131,7 @@ Code samples in this documentation follow a few conventions:
 
 ## Versioning and stability
 
-This documentation targets the current `d_rocket` 2.6.0 line. Within the
+This documentation targets the current `d_rocket` 2.7.0 line. Within the
 `2.x` series:
 
 - **Patch versions** (2.x.y) — bug fixes only. Source-compatible.

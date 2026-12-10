@@ -43,10 +43,10 @@ environment:
   flutter: ">=3.10.0"
 
 dependencies:
-  d_rocket: ^2.0.0
+  d_rocket: ^2.7.0
 
 dev_dependencies:
-  d_rocket_builder: ^2.0.0
+  d_rocket_builder: ^2.7.0
   build_runner: ^2.4.13
 ```
 
@@ -183,7 +183,7 @@ your dev_dependencies and enable the plugin in
 
 ```yaml
 dev_dependencies:
-  d_rocket_lints: ^2.0.0
+  d_rocket_lints: ^2.7.0
 ```
 
 ```yaml
@@ -229,7 +229,7 @@ You're on a `d_rocket` version older than 1.0. Upgrade:
 
 ```yaml
 dependencies:
-  d_rocket: ^2.0.0
+  d_rocket: ^2.7.0
 ```
 
 ### "Too many positional arguments" / "Undefined class 'Expr'"
@@ -324,7 +324,7 @@ first stable version. Upgrading from a 0.x version requires:
 1. Bump the version constraint:
    ```yaml
    dependencies:
-     d_rocket: ^2.0.0
+     d_rocket: ^2.7.0
    ```
 2. Re-run the codegen with `--delete-conflicting-outputs`.
 3. Update test imports: `package:d_rocket/d_rocket.dart` (the

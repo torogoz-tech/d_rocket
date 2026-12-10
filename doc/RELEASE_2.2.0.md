@@ -85,7 +85,7 @@ class LoginRequest {
     input: FormInput.password,
   )
   @Required(message: 'Password is required')
-  @Length(min: 8, message: 'Debe tener al menos 8 caracteres')
+  @Length(min: 8, message: 'Must contain at least 8 characters')
   final String password;
 }
 ```

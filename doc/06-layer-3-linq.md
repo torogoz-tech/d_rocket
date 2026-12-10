@@ -512,10 +512,11 @@ and is **engine-agnostic**. The translator walks
 an `Expr` tree and emits a SQL fragment; the
 dialect controls the engine-specific bits
 (placeholder format, substring search, JSON-object
-construction). All three engines that ship today —
-SQLite, Postgres, libsql_wasm — share the same
-`SqlTranslator` and differ only in the `SqlDialect`
-they pass in.
+construction). SQLite is the authoritative SQL
+push-down engine for the current line. Postgres and
+Web expose engine-specific providers and raw/async
+database operations, but the framework does not claim
+cross-engine LINQ push-down parity.
 
 ### `SqlDialect`
 
@@ -677,9 +678,8 @@ underlying binding is what makes this possible:
 - `d_rocket_engine_postgres`: `PostgresQueryProvider`
   does **not** implement it (the `package:postgres`
   binding is async-only).
-- `d_rocket_engine_libsql_wasm` (2.1): the WASM
-  binding is async-only, so it will **not**
-  implement it either.
+- `d_rocket_engine_web`: the IndexedDB binding is
+  async-only, so it will **not** implement it either.
 
 The `Queryable` checks at runtime: when its
 provider is a `LegacySyncQueryProvider`, the sync

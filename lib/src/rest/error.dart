@@ -36,7 +36,7 @@ class RestHttpException extends RestException {
   final Map<String, String> responseHeaders;
   final RestRequest request;
 
-  /// For `application/problem+json` (RFC 7807), if the
+  /// For `application/problem+json` (RFC 9457, formerly RFC 7807), if the
   /// server sent it.
   Map<String, dynamic>? get problemDetails {
     final Object? body = errorBody;
@@ -44,8 +44,58 @@ class RestHttpException extends RestException {
     return null;
   }
 
-  /// Typed RFC 7807 view, including field validation messages when present.
-  RestProblemDetails get problem => RestProblemDetails.fromJson(errorBody);
+  /// Typed RFC 9457 view, including field validation messages when present.
+  RestProblemDetails get problem {
+    final List<RestProblemDetails> values = problems;
+    return values.isEmpty ? const RestProblemDetails() : values.first;
+  }
+
+  /// All RFC 9457 problem objects in the response body.
+  ///
+  /// A normal object produces one item. An array of objects is preserved as
+  /// multiple items for APIs that return more than one problem.
+  List<RestProblemDetails> get problems =>
+      RestProblemDetails.listFromJson(errorBody);
+
+  /// Explains why [errorBody] could not be interpreted as problem details.
+  ///
+  /// This is deliberately diagnostic-only: it never replaces [rawBody] or
+  /// the existing [problemDetails] compatibility getter.
+  String? get problemDiagnostic {
+    if (errorBody == null || errorBody is Map) return null;
+    if (errorBody is List) {
+      final List<Object?> values = errorBody! as List<Object?>;
+      if (values.every((Object? value) => value is Map)) return null;
+      return 'RFC 9457 problem array contains a non-object item';
+    }
+    return 'RFC 9457 problem details must be a JSON object or array of objects';
+  }
+
+  /// The parsed `Retry-After` date, when the response uses an HTTP-date.
+  DateTime? get retryAfterDate => _retryAfter?.date;
+
+  /// Returns the retry delay represented by `Retry-After`.
+  ///
+  /// Delta-seconds are returned directly. HTTP-dates are calculated relative
+  /// to [now] and past dates result in a zero delay.
+  Duration? retryAfterDelay({DateTime? now}) {
+    final RestRetryAfter? value = _retryAfter;
+    if (value == null) return null;
+    if (value.delay != null) return value.delay;
+    final DateTime? date = value.date;
+    if (date == null) return null;
+    final Duration delay = date.difference(now ?? DateTime.now().toUtc());
+    return delay.isNegative ? Duration.zero : delay;
+  }
+
+  RestRetryAfter? get _retryAfter {
+    for (final MapEntry<String, String> entry in responseHeaders.entries) {
+      if (entry.key.toLowerCase() == 'retry-after') {
+        return RestRetryAfter.parse(entry.value);
+      }
+    }
+    return null;
+  }
 
   /// Correlation id from response headers or the structured payload.
   String? get traceId =>

@@ -28,7 +28,11 @@ class DiagnosticEvent {
   final String? error;
   final Map<String, Object?> metadata;
 
-  DiagnosticEvent copyWith({String? id, DateTime? finishedAt}) {
+  DiagnosticEvent copyWith({
+    String? id,
+    DateTime? finishedAt,
+    Map<String, Object?>? metadata,
+  }) {
     return DiagnosticEvent(
       id: id ?? this.id,
       correlationId: correlationId,
@@ -40,7 +44,7 @@ class DiagnosticEvent {
       success: success,
       statusCode: statusCode,
       error: error,
-      metadata: metadata,
+      metadata: metadata ?? this.metadata,
     );
   }
 

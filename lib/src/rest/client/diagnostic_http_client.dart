@@ -70,18 +70,26 @@ class DiagnosticHttpClient implements HttpClient {
     DiagnosticPolicy policy,
   ) {
     final String body = request.bodyAsString;
+    final RestMultipartBody? multipart = request.body is RestMultipartBody
+        ? request.body! as RestMultipartBody
+        : null;
     final payload = _boundedPayload(
       policy.redactBodyText(body),
       diagnostics.maxPayloadLength,
     );
     return <String, Object?>{
       'method': request.method,
-      'url': request.fullUrl,
+      'url': policy.redactUri(Uri.parse(request.fullUrl)).toString(),
       'headers': diagnostics.includeSensitiveData
           ? policy.redactHeaders(request.headers)
           : request.headers.keys.toList(growable: false),
-      'body': diagnostics.includeSensitiveData ? payload.value : '<hidden>',
-      'bodyLength': body.length,
+      'body': multipart != null
+          ? '<multipart>'
+          : diagnostics.includeSensitiveData
+              ? payload.value
+              : '<hidden>',
+      'bodyLength': multipart?.toBytes().length ?? body.length,
+      if (multipart != null) 'multipart': _requestMultipartPayload(multipart),
       if (payload.truncated) 'bodyTruncated': true,
     };
   }
@@ -92,19 +100,75 @@ class DiagnosticHttpClient implements HttpClient {
     DiagnosticPolicy policy,
   ) {
     if (response == null) return const <String, Object?>{};
+    final RestMultipartResponse? multipart =
+        response.body is RestMultipartResponse
+            ? response.body! as RestMultipartResponse
+            : null;
     final payload = _boundedPayload(
       policy.redactBodyText(response.rawBody),
       diagnostics.maxPayloadLength,
     );
+    final String? retryAfter = _header(response.headers, 'retry-after');
     return <String, Object?>{
       'statusCode': response.statusCode,
       if (response.reasonPhrase != null) 'reasonPhrase': response.reasonPhrase,
       'headers': diagnostics.includeSensitiveData
           ? policy.redactHeaders(response.headers)
           : response.headers.keys.toList(growable: false),
-      'body': diagnostics.includeSensitiveData ? payload.value : '<hidden>',
-      'bodyLength': response.rawBody.length,
+      'body': multipart != null
+          ? '<multipart>'
+          : diagnostics.includeSensitiveData
+              ? payload.value
+              : '<hidden>',
+      'bodyLength': multipart == null
+          ? response.rawBody.length
+          : multipart.parts.fold<int>(
+              0,
+              (int total, RestMultipartResponsePart part) =>
+                  total + part.bytes.length,
+            ),
+      if (multipart != null) 'multipart': _responseMultipartPayload(multipart),
+      if (retryAfter != null) 'retryAfter': retryAfter,
+      'transfer': _responseTransferPayload(response, multipart),
       if (payload.truncated) 'bodyTruncated': true,
+    };
+  }
+
+  Map<String, Object?> _requestMultipartPayload(RestMultipartBody body) {
+    return <String, Object?>{
+      'boundary': body.boundary,
+      'partCount': body.parts.length,
+      'parts': body.parts
+          .map(
+            (RestMultipartPart part) => <String, Object?>{
+              'name': part.name,
+              'filename': part.filename,
+              'contentType': part.contentType,
+              'byteLength': part.bytes.length,
+            },
+          )
+          .toList(growable: false),
+    };
+  }
+
+  Map<String, Object?> _responseMultipartPayload(
+    RestMultipartResponse response,
+  ) {
+    return <String, Object?>{
+      'boundary': response.boundary,
+      'partCount': response.parts.length,
+      'parts': response.parts
+          .map(
+            (RestMultipartResponsePart part) => <String, Object?>{
+              'name': part.name,
+              'filename': part.filename,
+              'contentType': part.contentType,
+              'byteLength': part.bytes.length,
+              if (part.headers['content-range'] != null)
+                'contentRange': part.headers['content-range'],
+            },
+          )
+          .toList(growable: false),
     };
   }
 
@@ -119,6 +183,8 @@ class DiagnosticHttpClient implements HttpClient {
       diagnostics.maxPayloadLength,
     );
     final RestProblemDetails problem = error.problem;
+    final String? retryAfter = _header(error.responseHeaders, 'retry-after');
+    final Duration? retryAfterDelay = error.retryAfterDelay();
     return <String, Object?>{
       'statusCode': error.statusCode,
       if (error.reasonPhrase != null) 'reasonPhrase': error.reasonPhrase,
@@ -130,7 +196,32 @@ class DiagnosticHttpClient implements HttpClient {
         'validationErrors': problem.validationErrors,
       'body': diagnostics.includeSensitiveData ? payload.value : '<hidden>',
       'bodyLength': error.rawBody.length,
+      if (retryAfter != null) 'retryAfter': retryAfter,
+      if (retryAfterDelay != null)
+        'retryAfterDelayMs': retryAfterDelay.inMilliseconds,
       if (payload.truncated) 'bodyTruncated': true,
+    };
+  }
+
+  Map<String, Object?> _responseTransferPayload(
+    RestResponse<dynamic> response,
+    RestMultipartResponse? multipart,
+  ) {
+    final int receivedBytes = multipart == null
+        ? response.rawBody.length
+        : multipart.parts.fold<int>(
+            0,
+            (int total, RestMultipartResponsePart part) =>
+                total + part.bytes.length,
+          );
+    final int? totalBytes = int.tryParse(
+      _header(response.headers, 'content-length') ?? '',
+    );
+    return <String, Object?>{
+      'receivedBytes': receivedBytes,
+      if (totalBytes != null) 'totalBytes': totalBytes,
+      if (totalBytes != null && totalBytes > 0)
+        'fraction': (receivedBytes / totalBytes).clamp(0.0, 1.0),
     };
   }
 
@@ -142,5 +233,12 @@ class DiagnosticHttpClient implements HttpClient {
       value: value.substring(0, maxLength),
       truncated: true,
     );
+  }
+
+  String? _header(Map<String, String> headers, String name) {
+    for (final MapEntry<String, String> entry in headers.entries) {
+      if (entry.key.toLowerCase() == name) return entry.value;
+    }
+    return null;
   }
 }

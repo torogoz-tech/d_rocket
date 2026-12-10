@@ -83,11 +83,16 @@ class DrocketDiagnostics {
       finishedAt: event.finishedAt ??
           (event.duration == null ? now : event.startedAt.add(event.duration!)),
     );
-    _events.add(normalized);
+    final DiagnosticEvent safeEvent = includeSensitiveData
+        ? normalized
+        : normalized.copyWith(
+            metadata: _safeMetadata(normalized.metadata),
+          );
+    _events.add(safeEvent);
     _trim();
-    _controller.add(normalized);
+    _controller.add(safeEvent);
     if (publishToVmService) {
-      developer.postEvent('d_rocket.diagnostic', normalized.toJson());
+      developer.postEvent('d_rocket.diagnostic', safeEvent.toJson());
     }
   }
 
@@ -100,6 +105,12 @@ class DrocketDiagnostics {
   void _trim() {
     final int overflow = _events.length - maxEvents;
     if (overflow > 0) _events.removeRange(0, overflow);
+  }
+
+  Map<String, Object?> _safeMetadata(Map<String, Object?> metadata) {
+    final Object? redacted = diagnosticPolicy.redactMetadata(metadata);
+    if (redacted is Map<String, Object?>) return redacted;
+    return <String, Object?>{};
   }
 
   static const Symbol _linqZoneKey = #drocketLinqContext;

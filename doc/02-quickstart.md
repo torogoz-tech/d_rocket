@@ -16,10 +16,10 @@ environment:
   flutter: ">=3.10.0"
 
 dependencies:
-  d_rocket: ^2.0.0
+  d_rocket: ^2.7.0
 
 dev_dependencies:
-  d_rocket_builder: ^2.0.0
+  d_rocket_builder: ^2.7.0
   build_runner: ^2.4.13
 ```
 

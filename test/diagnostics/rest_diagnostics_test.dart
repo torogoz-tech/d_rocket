@@ -117,13 +117,78 @@ void main() {
     expect(diagnostics.snapshot.single.statusCode, isNull);
     expect(diagnostics.snapshot.single.error, contains('timeout'));
   });
+
+  test('summarizes multipart request and response parts', () async {
+    final RestRequest request = RestRequest(
+      method: 'POST',
+      path: '/documents',
+      body: RestMultipartBody(
+        boundary: 'request-boundary',
+        parts: <RestMultipartPart>[
+          RestMultipartPart.field('description', 'report'),
+          RestMultipartPart.bytes('file', <int>[1, 2, 3], filename: 'a.bin'),
+        ],
+      ),
+    );
+    final RestMultipartResponse responseBody = RestMultipartResponse(
+      boundary: 'response-boundary',
+      parts: <RestMultipartResponsePart>[
+        RestMultipartResponsePart(
+          headers: const <String, String>{
+            'content-disposition': 'attachment; filename="result.bin"',
+          },
+          bytes: <int>[4, 5],
+        ),
+      ],
+    );
+    final DiagnosticHttpClient client = DiagnosticHttpClient(
+      _FakeHttpClient(
+        request,
+        responseBody: responseBody,
+        responseHeaders: const <String, String>{
+          'content-type': 'multipart/mixed; boundary=response-boundary',
+          'content-length': '2',
+          'retry-after': '0',
+        },
+      ),
+    );
+
+    await client.execute(request, decoder: (body) => body);
+
+    final Map<String, Object?> metadata = diagnostics.snapshot.single.metadata;
+    final Map<String, Object?> requestPayload =
+        metadata['request']! as Map<String, Object?>;
+    final Map<String, Object?> responsePayload =
+        metadata['response']! as Map<String, Object?>;
+    expect(requestPayload['multipart'], isA<Map<String, Object?>>());
+    expect(
+      (requestPayload['multipart']! as Map<String, Object?>)['partCount'],
+      2,
+    );
+    expect(responsePayload['multipart'], isA<Map<String, Object?>>());
+    expect(responsePayload['retryAfter'], '0');
+    expect(responsePayload['transfer'], isA<Map<String, Object?>>());
+    expect(
+      (responsePayload['multipart']! as Map<String, Object?>)['parts'],
+      contains(isA<Map<String, Object?>>()),
+    );
+  });
 }
 
 class _FakeHttpClient implements HttpClient {
-  _FakeHttpClient(this.request, {this.error});
+  _FakeHttpClient(
+    this.request, {
+    this.error,
+    this.responseBody = const <String, Object?>{'id': 'evt-1'},
+    this.responseHeaders = const <String, String>{
+      'content-type': 'application/json',
+    },
+  });
 
   final RestRequest request;
   final Object? error;
+  final Object? responseBody;
+  final Map<String, String> responseHeaders;
 
   @override
   Future<RestResponse<dynamic>> execute(
@@ -135,8 +200,8 @@ class _FakeHttpClient implements HttpClient {
     return RestResponse<dynamic>(
       statusCode: 201,
       reasonPhrase: 'Created',
-      headers: const <String, String>{'content-type': 'application/json'},
-      body: const <String, Object?>{'id': 'evt-1'},
+      headers: responseHeaders,
+      body: responseBody,
       rawBody: '{"id":"evt-1"}',
       request: this.request,
     );

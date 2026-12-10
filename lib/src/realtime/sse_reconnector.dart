@@ -4,6 +4,8 @@ import 'sse_connection.dart';
 import 'sse_event.dart';
 import 'sse_http_exception.dart';
 import 'sse_reconnector_state.dart';
+import 'realtime_envelope.dart';
+import 'realtime_metrics.dart';
 
 /// Auto-reconnecting SSE stream with authentication and cursor support.
 class SseReconnector {
@@ -17,6 +19,7 @@ class SseReconnector {
     int maxAttempts = 5,
     this.inactivityTimeout,
     this.manualAcknowledge = false,
+    this.metrics,
   })  : _initialBackoff = initialBackoff,
         _maxAttempts = maxAttempts;
 
@@ -27,6 +30,7 @@ class SseReconnector {
   final FutureOr<bool> Function()? onUnauthorized;
   final Duration? inactivityTimeout;
   final bool manualAcknowledge;
+  final RealtimeMetrics? metrics;
   final Duration _initialBackoff;
   final int _maxAttempts;
   final StreamController<SseEvent> _events =
@@ -50,6 +54,14 @@ class SseReconnector {
   int? _statusCode;
 
   Stream<SseEvent> get events => _events.stream;
+  Stream<RealtimeEnvelope<SseEvent>> get envelopes => events.map(
+        (SseEvent event) => RealtimeEnvelope<SseEvent>(
+          transport: 'sse',
+          payload: event,
+          receivedAt: DateTime.now().toUtc(),
+          eventId: event.id,
+        ),
+      );
   Stream<SseReconnectorState> get states => _states.stream;
   bool get isConnected => _connected;
   String? get lastEventId => _lastEventId;
@@ -87,14 +99,21 @@ class SseReconnector {
 
   /// Commits an event id after its payload has been processed successfully.
   void acknowledge(SseEvent event) {
-    if (event.id != null) _lastEventId = event.id;
+    if (event.id != null) {
+      _lastEventId = event.id;
+      metrics?.recordAcknowledgement();
+    }
   }
 
-  void acknowledgeEventId(String id) => _lastEventId = id;
+  void acknowledgeEventId(String id) {
+    _lastEventId = id;
+    metrics?.recordAcknowledgement();
+  }
 
   Future<void> _connect(int generation) async {
     if (!_isCurrent(generation)) return;
     _setState(SseReconnectorState.connecting);
+    metrics?.recordAttempt();
     final SseConnection connection = factory();
     _connection = connection;
     try {
@@ -123,6 +142,7 @@ class SseReconnector {
       }
       _attempt = 0;
       _connected = true;
+      metrics?.recordConnected();
       _setState(SseReconnectorState.connected);
       _armInactivityTimer(connection, generation);
       _activitySubscription = connection.activity.listen(
@@ -136,6 +156,7 @@ class SseReconnector {
         onDone: () => _scheduleReconnect(connection, generation),
       );
     } catch (error, stackTrace) {
+      metrics?.recordError();
       _events.addError(error, stackTrace);
       await _scheduleReconnect(connection, generation);
     }
@@ -182,6 +203,7 @@ class SseReconnector {
     if (!manualAcknowledge && event.id != null) _lastEventId = event.id;
     if (event.retry != null) _serverRetry = event.retry;
     _events.add(event);
+    metrics?.recordMessage();
   }
 
   void _onError(
@@ -192,6 +214,7 @@ class SseReconnector {
   ) {
     if (!_isCurrent(generation) || !identical(_connection, connection)) return;
     _connected = false;
+    metrics?.recordError();
     _events.addError(error, stackTrace);
     unawaited(_scheduleReconnect(connection, generation));
   }
@@ -211,6 +234,7 @@ class SseReconnector {
       return;
     }
     _attempt++;
+    metrics?.recordReconnect();
     final Duration delay = _serverRetry ?? _backoffFor(_attempt);
     _setState(SseReconnectorState.retrying);
     _retryTimer = Timer(delay, () {

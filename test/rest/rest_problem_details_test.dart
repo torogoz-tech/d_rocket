@@ -45,4 +45,50 @@ void main() {
     expect(error.traceId, 'trace-header');
     expect(error.requestId, 'request-header');
   });
+
+  test('parses RFC 9457 multiple problem objects without data loss', () {
+    final List<RestProblemDetails> problems = RestProblemDetails.listFromJson(
+      <Object?>[
+        <String, Object?>{
+          'type': 'https://example.test/invalid-name',
+          'title': 'Invalid name',
+          'status': 422,
+        },
+        <String, Object?>{
+          'type': 'https://example.test/invalid-email',
+          'title': 'Invalid email',
+          'status': 422,
+        },
+      ],
+    );
+
+    expect(problems, hasLength(2));
+    expect(problems[0].type, 'https://example.test/invalid-name');
+    expect(problems[1].type, 'https://example.test/invalid-email');
+  });
+
+  test('exposes RFC 9457 problems from an HTTP exception', () {
+    final RestHttpException error = RestHttpException(
+      statusCode: 422,
+      request: const RestRequest(method: 'POST', path: '/orders'),
+      errorBody: <Object?>[
+        <String, Object?>{'title': 'First problem'},
+        <String, Object?>{'title': 'Second problem'},
+      ],
+    );
+
+    expect(error.problems, hasLength(2));
+    expect(error.problem.title, 'First problem');
+  });
+
+  test('reports a diagnostic for a malformed problem payload', () {
+    final RestHttpException error = RestHttpException(
+      statusCode: 500,
+      request: const RestRequest(method: 'GET', path: '/orders'),
+      errorBody: <Object?>['not a problem object'],
+    );
+
+    expect(error.problemDiagnostic, isNotNull);
+    expect(error.problemDetails, isNull);
+  });
 }

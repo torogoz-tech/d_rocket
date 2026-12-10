@@ -6,6 +6,7 @@ import 'form_validation_mode.dart';
 import 'form_validation_state.dart';
 import 'form_validation_result.dart';
 import 'form_validator.dart';
+import 'form_submit_state.dart';
 import '../rest/error.dart';
 import '../rest/rest_problem_details.dart';
 
@@ -39,7 +40,11 @@ class FormState<T> {
   final List<FormError> _formErrors = <FormError>[];
   final StreamController<FormValidationState> _validationStateController =
       StreamController<FormValidationState>.broadcast(sync: true);
+  final StreamController<FormSubmitState> _submitStateController =
+      StreamController<FormSubmitState>.broadcast(sync: true);
   FormValidationState _validationState = FormValidationState.idle;
+  FormSubmitState _submitState = FormSubmitState.idle;
+  Object? _submitError;
   int _validationGeneration = 0;
 
   /// Controls automatic validation for registered fields.
@@ -63,6 +68,15 @@ class FormState<T> {
   /// Emits whenever [validationState] changes.
   Stream<FormValidationState> get validationStates =>
       _validationStateController.stream;
+
+  /// Current submission lifecycle state.
+  FormSubmitState get submitState => _submitState;
+
+  /// Error captured by the last failed submission, if any.
+  Object? get submitError => _submitError;
+
+  /// Emits whenever [submitState] changes.
+  Stream<FormSubmitState> get submitStates => _submitStateController.stream;
 
   /// All current field errors.
   List<FormError> get errors => validation.errors;
@@ -174,6 +188,27 @@ class FormState<T> {
     return _builder();
   }
 
+  /// Validates and submits the current model.
+  ///
+  /// The callback is deliberately supplied by the application so this core
+  /// API remains independent of REST, Flutter and any state-management
+  /// package. A stale validation pass cannot submit because
+  /// [validateAsync] already guards its generation.
+  Future<bool> submit(FutureOr<void> Function(T model) action) async {
+    _submitError = null;
+    _setSubmitState(FormSubmitState.submitting);
+    try {
+      final T model = await buildAsync();
+      await action(model);
+      _setSubmitState(FormSubmitState.success);
+      return true;
+    } on Object catch (error) {
+      _submitError = error;
+      _setSubmitState(FormSubmitState.failure);
+      return false;
+    }
+  }
+
   /// Applies field errors returned by a REST endpoint.
   void applyRestError(RestHttpException error) {
     final RestProblemDetails problem = error.problem;
@@ -246,6 +281,8 @@ class FormState<T> {
       field.reset();
     }
     _formErrors.clear();
+    _submitError = null;
+    _setSubmitState(FormSubmitState.idle);
   }
 
   /// Releases all registered field states.
@@ -254,6 +291,7 @@ class FormState<T> {
       await field.dispose();
     }
     await _validationStateController.close();
+    await _submitStateController.close();
   }
 
   FormValidationResult _buildValidationResult() {
@@ -285,6 +323,13 @@ class FormState<T> {
     _validationState = state;
     if (!_validationStateController.isClosed) {
       _validationStateController.add(state);
+    }
+  }
+
+  void _setSubmitState(FormSubmitState state) {
+    _submitState = state;
+    if (!_submitStateController.isClosed) {
+      _submitStateController.add(state);
     }
   }
 }

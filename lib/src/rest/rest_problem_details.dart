@@ -1,4 +1,8 @@
-/// Typed view of an RFC 7807-style REST error payload.
+/// Typed view of an RFC 9457 problem-details REST error payload.
+///
+/// RFC 9457 obsoletes RFC 7807 but keeps the same JSON object shape. The
+/// parser therefore remains compatible with payloads described as either
+/// version of the standard.
 class RestProblemDetails {
   const RestProblemDetails({
     this.type,
@@ -40,6 +44,22 @@ class RestProblemDetails {
       traceId: _asString(values['traceId'] ?? values['trace_id']),
       requestId: _asString(values['requestId'] ?? values['request_id']),
       extensions: extensions,
+    );
+  }
+
+  /// Parses one or more RFC 9457 problem objects.
+  ///
+  /// A single object is returned as a one-item list. Invalid array entries
+  /// are intentionally ignored here; callers that need diagnostics can use
+  /// [RestHttpException.problemDiagnostic].
+  static List<RestProblemDetails> listFromJson(Object? body) {
+    if (body is Map) {
+      return <RestProblemDetails>[RestProblemDetails.fromJson(body)];
+    }
+    if (body is! List) return const <RestProblemDetails>[];
+    return List<RestProblemDetails>.unmodifiable(
+      body.whereType<Map>().map(
+          (Map<Object?, Object?> value) => RestProblemDetails.fromJson(value)),
     );
   }
 

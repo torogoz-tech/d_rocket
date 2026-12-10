@@ -27,24 +27,25 @@ not automatic lockstep participants:
 
 | Package family | Current local line |
 |---|---|
-| `d_rocket` + `d_rocket_builder` | `2.5.0` |
-| `d_rocket_flutter` | `2.4.0` |
-| `d_rocket_lints` | `2.3.0` |
-| `d_rocket_engine_sqlite`, `d_rocket_engine_postgres`, `d_rocket_engine_web`, `d_rocket_engine_mobile` | `2.1.0` |
+| `d_rocket` + `d_rocket_builder` | `2.7.0` |
+| `d_rocket_flutter` | `2.7.0` |
+| `d_rocket_lints` | `2.7.0` |
+| `d_rocket_engine_sqlite`, `d_rocket_engine_postgres`, `d_rocket_engine_web`, `d_rocket_engine_mobile` | `2.7.0` |
+| `d_rocket_devtools_extension` | `0.3.0` |
 
 Consumers should follow the compatibility table in each release guide and
 pin the core and builder constraints explicitly when using code generation.
 
 ## Release sequence
 
-The 2.5.0 release candidate is prepared locally and has not been pushed or
+The 2.7.0 release candidate is prepared locally and has not been pushed or
 published. Future minor releases follow the monthly policy; exact dates are
 recorded in the corresponding GitHub milestone.
 
 | Version | Date |
 |---|---|
-| `2.5.0` | release candidate; date set at publication |
-| `2.6.0` | first Tuesday after the 2.5.0 release |
+| `2.7.0` | release candidate; date set at publication |
+| `2.8.0` | first Tuesday after the 2.7.0 release |
 
 ## What "integration" means in this context
 

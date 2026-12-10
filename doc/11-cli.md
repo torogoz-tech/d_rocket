@@ -288,7 +288,7 @@ It moved to `d_rocket_engine_sqlite:migration` in 2.0.0.
   Add `d_rocket_engine_sqlite` to your pubspec:
 
     dependencies:
-      d_rocket_engine_sqlite: ^2.0.0
+      d_rocket_engine_sqlite: ^2.7.0
 
   Then run:
 
@@ -556,3 +556,19 @@ void main() {
 This is what the CLIs call under the hood. The
 programmatic API is stable; the CLIs are convenience
 wrappers.
+
+## SQLite query-plan review
+
+The SQLite engine provides an advisory plan inspection command:
+
+```bash
+dart run d_rocket_engine_sqlite:migration explain \
+  --db app.db \
+  --sql "SELECT name FROM users WHERE id = ?" \
+  --bind 7
+```
+
+The command uses bound parameters, prints SQLite's `EXPLAIN QUERY PLAN`
+details, and warns when a plan needs manual review. Treat full table scans,
+missing indexes and unexpectedly large joins as release-review items; the CLI
+does not modify the schema or rewrite SQL automatically.

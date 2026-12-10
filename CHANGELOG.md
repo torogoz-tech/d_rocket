@@ -9,6 +9,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Future changes will be listed here.
 
+## [2.7.0] — 2026-12-09
+
+### Added
+
+* Added RFC 9457-first typed REST problem details while preserving RFC 7807
+  compatibility and the raw `problemDetails` API.
+* Added access to multiple problem objects, malformed-payload diagnostics and
+  `Retry-After` delta-seconds/HTTP-date parsing on `RestHttpException`.
+* Clarified multipart upload, streaming upload and binary/streaming download
+  boundaries in the REST documentation.
+* Added buffered multipart response parsing that preserves binary part bytes,
+  supports quoted boundaries and exposes part headers, names and filenames.
+* Integrated server `Retry-After` delays into `RetryingHttpClient` with an
+  opt-out switch and configurable maximum delay.
+* Added `TransportStreamingClient.download` with progress callbacks,
+  `CancelToken` cancellation and `Range`/`If-Range` resumable downloads.
+* Added observable `FormState.submitState`/`submitStates` with
+  validation-before-submit handling and captured `submitError`.
+* Added transport-neutral realtime envelopes and optional reconnector metrics
+  for attempts, reconnects, received messages and acknowledgements.
+* Diagnostics now redact credential-like URL query parameters and nested
+  metadata before VM Service/DevTools publication.
+
+### Developer tooling
+
+* Code-generation errors now include source path, line, column, annotation and
+  symbol context when generated from an annotated element.
+* Added SQLite query-plan review documentation in the paired engine package.
+
+### Compatibility and tooling
+
+* Added the 2.7.0 compatibility matrix and release-hardening documentation for
+  Dart, Flutter, SQLite, Web, Postgres, mobile bindings and DevTools.
+* Kept XML problem details and full cross-engine parity outside this release
+  until their dedicated contracts are complete.
+
 ## [2.6.1] — 2026-11-22
 
 ### Documentation

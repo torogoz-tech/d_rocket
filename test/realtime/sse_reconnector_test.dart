@@ -7,6 +7,33 @@ import 'package:test/test.dart';
 import 'fake_sse_connection.dart';
 
 void main() {
+  test('publishes transport-neutral envelopes and metrics', () async {
+    final RealtimeMetrics metrics = RealtimeMetrics();
+    final FakeSseConnection connection = FakeSseConnection();
+    final SseReconnector reconnector = SseReconnector(
+      url: Uri.parse('https://example.test/events'),
+      factory: () => connection,
+      metrics: metrics,
+    );
+    final List<RealtimeEnvelope<SseEvent>> envelopes =
+        <RealtimeEnvelope<SseEvent>>[];
+    final StreamSubscription<RealtimeEnvelope<SseEvent>> subscription =
+        reconnector.envelopes.listen(envelopes.add);
+
+    await reconnector.start();
+    connection.emit(const SseEvent(data: 'one', id: 'event-1'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(envelopes.single.transport, 'sse');
+    expect(envelopes.single.payload.data, 'one');
+    expect(metrics.connectionAttempts, 1);
+    expect(metrics.successfulConnections, 1);
+    expect(metrics.receivedMessages, 1);
+
+    await subscription.cancel();
+    await reconnector.dispose();
+  });
+
   test('reconnects with Last-Event-ID and forwards events', () async {
     final List<FakeSseConnection> connections = <FakeSseConnection>[];
     final SseReconnector reconnector = SseReconnector(

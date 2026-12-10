@@ -592,6 +592,25 @@ enum with 2 values: `text`, `binary`.
 SSE event envelope. `data` (joined), `event`
 (name), `id` (resume), `retry` (hint).
 
+### Transport-neutral envelopes and metrics
+
+Both reconnectors expose an `envelopes` stream. It keeps the original
+`SseEvent` or `WebSocketMessage` while adding the transport, receive time and
+optional event id:
+
+```dart
+final metrics = RealtimeMetrics();
+final stream = SseReconnector(
+  url: Uri.parse('https://example.test/events'),
+  factory: () => HttpSseClient(),
+  metrics: metrics,
+).envelopes;
+```
+
+`RealtimeMetrics` counts attempts, successful connections, reconnects,
+received messages, acknowledgements, errors and dropped messages. It is
+optional and does not change the raw `events` or `messages` streams.
+
 ### `register<X>Client` (codegen-emitted)
 
 Every `@WebSocketClient` / `@SseClient` class

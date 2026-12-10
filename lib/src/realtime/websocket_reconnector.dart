@@ -6,6 +6,8 @@ import '../diagnostics/drocket_diagnostics.dart';
 import 'websocket_connection.dart';
 import 'websocket_message.dart';
 import 'websocket_reconnector_state.dart';
+import 'realtime_envelope.dart';
+import 'realtime_metrics.dart';
 
 /// Auto-reconnecting wrapper for a [WebSocketConnection].
 class WebSocketReconnector {
@@ -20,6 +22,7 @@ class WebSocketReconnector {
     this.heartbeatInterval,
     WebSocketMessage? heartbeatMessage,
     this.inactivityTimeout,
+    this.metrics,
   })  : _initialBackoff = initialBackoff,
         _maxAttempts = maxAttempts,
         heartbeatMessage =
@@ -50,6 +53,7 @@ class WebSocketReconnector {
 
   /// Maximum time without inbound traffic before reconnecting.
   final Duration? inactivityTimeout;
+  final RealtimeMetrics? metrics;
 
   final Duration _initialBackoff;
   final int _maxAttempts;
@@ -81,6 +85,13 @@ class WebSocketReconnector {
 
   /// Broadcast stream of incoming messages.
   Stream<WebSocketMessage> get messages => _incoming.stream;
+  Stream<RealtimeEnvelope<WebSocketMessage>> get envelopes => messages.map(
+        (WebSocketMessage message) => RealtimeEnvelope<WebSocketMessage>(
+          transport: 'websocket',
+          payload: message,
+          receivedAt: DateTime.now().toUtc(),
+        ),
+      );
 
   /// Broadcast stream of lifecycle changes.
   Stream<WebSocketReconnectorState> get states => _states.stream;
@@ -157,6 +168,7 @@ class WebSocketReconnector {
       WebSocketConnection? candidate;
       try {
         _emit(WebSocketReconnectorState.connecting);
+        metrics?.recordAttempt();
         final Map<String, String>? currentHeaders =
             headersProvider == null ? headers : await headersProvider!();
         candidate = factory();
@@ -168,12 +180,14 @@ class WebSocketReconnector {
         }
         _statusCode = _readStatusCode(candidate);
         _attempt = 0;
+        metrics?.recordConnected();
         _emit(WebSocketReconnectorState.connected);
         _subscription = candidate.messages.listen(
           (message) {
             if (_isCurrent(generation)) {
               _resetInactivityTimer(generation);
               _incoming.add(message);
+              metrics?.recordMessage();
             }
           },
           onError: (Object error, StackTrace stackTrace) =>
@@ -186,6 +200,7 @@ class WebSocketReconnector {
       } catch (error, stackTrace) {
         if (!_isCurrent(generation)) return;
         _lastError = error;
+        metrics?.recordError();
         _lastStackTrace = stackTrace;
         _statusCode = _readStatusCode(candidate);
         _captureCloseDetails(candidate);
@@ -242,6 +257,7 @@ class WebSocketReconnector {
     unawaited(oldClient?.close());
     final int nextAttempt = _attempt + 1;
     _attempt = nextAttempt;
+    metrics?.recordReconnect();
     if (nextAttempt >= _maxAttempts) {
       _emit(WebSocketReconnectorState.failed);
       return;

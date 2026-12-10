@@ -24,7 +24,7 @@
 ///
 /// ## Status
 ///
-/// `d_rocket` is at 2.5.0 locally. Core and builder are
+/// `d_rocket` is at 2.7.0 locally. Core and builder are
 /// coordinated; engine and optional package versions are
 /// tracked independently. All seven data layers are complete:
 /// LINQ, Serializer, REST
@@ -46,6 +46,7 @@ export 'src/diagnostics/diagnostics.dart';
 // `*.d_rocket_form.g.dart` adapters for models marked with `@Form`.
 export 'src/form/form_annotations.dart';
 export 'src/form/form_field_change.dart';
+export 'src/form/form_submit_state.dart';
 
 // ─── Layer 3: LINQ-style queries ─────────────────────────────────────
 export 'src/linq/linq.dart';

@@ -1,7 +1,7 @@
 # d_rocket — Roadmap
 
-> What shipped in 1.x through 2.6.1, and what remains on the
-> post-2.6.0 roadmap. The 2.x line is the current line; the
+> What shipped in 1.x through 2.6.1, and what is included in the
+> 2.7.0 release-hardening candidate. The 2.x line is the current line; the
 > 1.x line is in maintenance mode.
 
 ---
@@ -10,11 +10,11 @@
 
 | | |
 |---|---|
-| Current line | **2.6.1** (release candidate; not pushed) |
-| Previous release | 2.6.0 |
-| Test suite | 900 `d_rocket` tests and 74 `d_rocket_builder` tests pass locally; platform validation was also performed manually |
+| Current line | **2.7.0** (in preparation; not pushed) |
+| Previous release | 2.6.1 |
+| Test suite | 964 `d_rocket` tests, 80 `d_rocket_builder` tests and 296 SQLite engine tests pass locally; one SQLite test is skipped |
 | Analyzer warnings | 0 |
-| Package versions | core/builder/SQLite `2.6.1`; Flutter bindings and lints advance independently |
+| Package versions | core/builder/SQLite/engines/lints `2.7.0`; DevTools `0.3.0`; release coordination in progress |
 | Source | `github.com/torogoz-tech/d_rocket` |
 | pub.dev | `pub.dev/packages/d_rocket` and compatible package families |
 
@@ -28,6 +28,15 @@ independent version lines.
 ---
 
 ## Shipped versions
+
+### 2.7.0 — release hardening in preparation
+
+RFC 9457-first problem details, `Retry-After` parsing, transfer-contract
+clarification, coordinated package metadata, generated-fixture validation and
+an explicit engine compatibility matrix. The candidate also covers form
+submission state, realtime envelopes and metrics, generated codegen
+diagnostics, payload redaction, SQLite query-plan review and DevTools filters.
+The release has not been pushed or published.
 
 ### 2.6.1 — documentation and release metadata
 
@@ -143,9 +152,9 @@ release notes and the breaking-change list.
 
 ---
 
-## Post-2.6.0 candidates
+## Post-2.7.0 candidates
 
-Items that have been discussed for the 2.x line after 2.6.0. Listed in
+Items that have been discussed for the 2.x line after 2.7.0. Listed in
 priority order; the maintainer picks a subset for each
 monthly release. Anything not picked in a given month rolls
 to the next monthly release.
@@ -155,8 +164,9 @@ native background scheduling, conflict-resolution screens, Socket.IO, CRDTs
 and testcontainers remain explicit adapter/extension candidates rather than
 implicit core dependencies.
 
-The implementation plan is tracked in
-[`docs/superpowers/plans/2026-11-22-d-rocket-2-6-reactive-cache-value-models.md`](../docs/superpowers/plans/2026-11-22-d-rocket-2-6-reactive-cache-value-models.md).
+Historical implementation plans are kept under the repository's
+`docs/superpowers/` records. Current release scope is summarized in
+[`STATUS.md`](STATUS.md) and the package release notes.
 
 ### Tier 1 — engine parity (next 1-2 monthly releases)
 
@@ -222,8 +232,8 @@ The implementation plan is tracked in
 
 ## Release cadence
 
-`d_rocket 2.5.0` is the current published baseline. Bug fixes can ship at any
-time as patch releases. See
+`d_rocket 2.7.0` is the current local release candidate and has not been
+pushed or published. Bug fixes can ship at any time as patch releases. See
 [`RELEASE_CADENCE.md`](RELEASE_CADENCE.md) for the full
 policy, the calendar of upcoming releases, and the criteria
 for out-of-band patch releases.
