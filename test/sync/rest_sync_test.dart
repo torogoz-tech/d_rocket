@@ -144,11 +144,11 @@ void main() {
         await req.response.close();
       });
       final RestSyncProvider provider = RestSyncProvider(baseUrl: baseUrl);
-      expect(
-        () => provider.currentWatermarkAsync(),
+      await expectLater(
+        provider.currentWatermarkAsync(),
         throwsA(isA<RestSyncException>()),
       );
-      provider.close();
+      await provider.close();
     });
   });
 

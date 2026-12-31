@@ -30,9 +30,15 @@ extension QuantifiersOp<T> on IQueryable<T> {
   /// if (users.asQueryable.any_) { … }
   /// if (users.asQueryable.any_(where: isAdult)) { … }
   /// ```
-  bool any_({Expr? where}) {
+  bool any_({Object? where}) {
     if (where == null) {
       return iterator.moveNext();
+    }
+    if (where is bool Function(T)) {
+      for (final T item in this) {
+        if (where(item)) return true;
+      }
+      return false;
     }
     final lambda = _requirePredicate('any_', where);
     final paramName = lambda.params.first.name;
@@ -47,7 +53,13 @@ extension QuantifiersOp<T> on IQueryable<T> {
   /// true for an empty source.
   ///
   /// Short-circuits at the first non-match.
-  bool all_(Expr predicate) {
+  bool all_(Object predicate) {
+    if (predicate is bool Function(T)) {
+      for (final T item in this) {
+        if (!predicate(item)) return false;
+      }
+      return true;
+    }
     final lambda = _requirePredicate('all_', predicate);
     final paramName = lambda.params.first.name;
     final body = lambda.body;
@@ -73,7 +85,13 @@ extension QuantifiersOp<T> on IQueryable<T> {
   }
 }
 
-LambdaExpr _requirePredicate(String opName, Expr predicate) {
+LambdaExpr _requirePredicate(String opName, Object predicate) {
+  if (predicate is! Expr) {
+    throw ArgumentError(
+      '$opName predicate must be a closure or Expr, got '
+      '${predicate.runtimeType}',
+    );
+  }
   if (predicate is! LambdaExpr) {
     throw ArgumentError(
       '$opName predicate must be a LambdaExpr, got ${predicate.runtimeType}',

@@ -1,7 +1,7 @@
 # d_rocket — Roadmap
 
-> What shipped in 1.x through 2.6.1, and what is included in the
-> 2.7.0 release-hardening candidate. The 2.x line is the current line; the
+> What shipped in 1.x through 2.7.0, and what is included in the
+> 3.0.0 platform-parity implementation. The 3.x line is the current line; the
 > 1.x line is in maintenance mode.
 
 ---
@@ -10,13 +10,13 @@
 
 | | |
 |---|---|
-| Current line | **2.7.0** (in preparation; not pushed) |
-| Previous release | 2.6.1 |
-| Test suite | 964 `d_rocket` tests, 80 `d_rocket_builder` tests and 296 SQLite engine tests pass locally; one SQLite test is skipped |
-| Analyzer warnings | 0 |
-| Package versions | core/builder/SQLite/engines/lints `2.7.0`; DevTools `0.3.0`; release coordination in progress |
+| Current line | **3.0.0** (platform parity implementation) |
+| Previous release | 2.7.0 |
+| Test suite | 1084 `d_rocket` tests pass locally; one VM Service test is skipped in a normal test process |
+| Analyzer warnings | 0 errors; package-specific informational diagnostics are retained in lint fixtures |
+| Package versions | 3.0.0 platform work is coordinated across the existing package set |
 | Source | `github.com/torogoz-tech/d_rocket` |
-| pub.dev | `pub.dev/packages/d_rocket` and compatible package families |
+| pub.dev | 3.0.0 publication remains a release gate; verify the coordinated upload before claiming availability |
 
 The five legacy packages (`d_serializer`,
 `d_serializer_builder`, `d_rest`, `d_rest_build`, `d_builder`)
@@ -29,14 +29,14 @@ independent version lines.
 
 ## Shipped versions
 
-### 2.7.0 — release hardening in preparation
+### 2.7.0 — release hardening
 
 RFC 9457-first problem details, `Retry-After` parsing, transfer-contract
 clarification, coordinated package metadata, generated-fixture validation and
 an explicit engine compatibility matrix. The candidate also covers form
 submission state, realtime envelopes and metrics, generated codegen
 diagnostics, payload redaction, SQLite query-plan review and DevTools filters.
-The release has not been pushed or published.
+This is the previous release baseline for the 3.0.0 platform work.
 
 ### 2.6.1 — documentation and release metadata
 
@@ -70,11 +70,11 @@ cross-layer enum contract shipped in these releases.
 
 ### 2.1.0 — production-readiness consolidation
 
-The working 2.1.0 line consolidates nullable/date/numeric codegen, SQLite LINQ
-and migrations, real migration CLI execution, sync idempotency keys,
-WebSocket/SSE reconnection, mobile connectivity integration and DevTools
-diagnostics. It is committed locally and awaits final release coordination;
-no push has been performed.
+The 2.1.0 line consolidated nullable/date/numeric codegen, SQLite LINQ and
+migrations, real migration CLI execution, sync idempotency keys, WebSocket/SSE
+reconnection, mobile connectivity integration and DevTools diagnostics. This
+section is retained as historical release context; current publication status
+is tracked by each package changelog and pub.dev page.
 
 ### 1.0.0 — The unified rename (June 2026)
 
@@ -232,8 +232,8 @@ Historical implementation plans are kept under the repository's
 
 ## Release cadence
 
-`d_rocket 2.7.0` is the current local release candidate and has not been
-pushed or published. Bug fixes can ship at any time as patch releases. See
+`d_rocket 3.0.0` is the current platform-parity implementation line. Bug fixes
+can ship at any time as patch releases. See
 [`RELEASE_CADENCE.md`](RELEASE_CADENCE.md) for the full
 policy, the calendar of upcoming releases, and the criteria
 for out-of-band patch releases.

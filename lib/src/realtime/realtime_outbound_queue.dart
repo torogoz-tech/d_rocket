@@ -1,19 +1,27 @@
 import 'dart:async';
 
+import '../identity/identity_logout_registration.dart';
+import '../identity/identity_session_manager.dart';
 import 'realtime_outbound_message.dart';
 
 /// Bounded outbound queue with explicit acknowledgement and retry policy.
 class RealtimeOutboundQueue<T> {
-  RealtimeOutboundQueue({this.capacity = 100, this.maxAttempts = 3})
-      : assert(capacity > 0),
+  RealtimeOutboundQueue({
+    this.capacity = 100,
+    this.maxAttempts = 3,
+    IdentitySessionManager? identity,
+  })  : assert(capacity > 0),
         assert(maxAttempts > 0),
-        _controller = StreamController<RealtimeOutboundMessage<T>>.broadcast();
+        _controller = StreamController<RealtimeOutboundMessage<T>>.broadcast() {
+    _identityRegistration = identity?.registerLogoutHandler(close);
+  }
 
   final int capacity;
   final int maxAttempts;
   final StreamController<RealtimeOutboundMessage<T>> _controller;
   final Map<String, RealtimeOutboundMessage<T>> _pending =
       <String, RealtimeOutboundMessage<T>>{};
+  IdentityLogoutRegistration? _identityRegistration;
   bool _closed = false;
 
   Stream<RealtimeOutboundMessage<T>> get messages => _controller.stream;
@@ -53,6 +61,8 @@ class RealtimeOutboundQueue<T> {
   Future<void> close() async {
     if (_closed) return;
     _closed = true;
+    _identityRegistration?.dispose();
+    _identityRegistration = null;
     _pending.clear();
     await _controller.close();
   }

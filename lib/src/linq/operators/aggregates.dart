@@ -27,13 +27,16 @@ import '../i_queryable.dart';
 extension AggregatesOp<T> on IQueryable<T> {
   /// Returns the number of elements in the source. If [where] is
   /// provided, only elements matching the predicate are counted.
-  int count_({Expr? where}) {
+  int count_({Object? where}) {
     if (where == null) {
       var n = 0;
       for (final _ in this) {
         n++;
       }
       return n;
+    }
+    if (where is bool Function(T)) {
+      return this.where(where).length;
     }
     final lambda = _requireSelector('count_', where);
     final paramName = lambda.params.first.name;
@@ -48,11 +51,18 @@ extension AggregatesOp<T> on IQueryable<T> {
   /// Same as [count_] but kept for API parity with C# LINQ. On the
   /// Dart VM `int` is 64-bit on native, so there is no overflow risk
   /// in practice; this method exists for naming consistency.
-  int longCount_({Expr? where}) => count_(where: where);
+  int longCount_({Object? where}) => count_(where: where);
 
   /// Returns the sum of the values produced by the [selector]
   /// LambdaExpr. The values must be `num` (int or double).
-  num sum_(Expr selector) {
+  num sum_(Object selector) {
+    if (selector is num Function(T)) {
+      num total = 0;
+      for (final T item in this) {
+        total += selector(item);
+      }
+      return total;
+    }
     final lambda = _requireSelector('sum_', selector);
     final paramName = lambda.params.first.name;
     final body = lambda.body;
@@ -78,7 +88,17 @@ extension AggregatesOp<T> on IQueryable<T> {
 
   /// Returns the arithmetic mean of the values produced by the
   /// [selector] LambdaExpr. Throws [StateError] on an empty source.
-  double average_(Expr selector) {
+  double average_(Object selector) {
+    if (selector is num Function(T)) {
+      num total = 0;
+      int count = 0;
+      for (final T item in this) {
+        total += selector(item);
+        count++;
+      }
+      if (count == 0) throw StateError('average_ called on empty source');
+      return total / count;
+    }
     final lambda = _requireSelector('average_', selector);
     final paramName = lambda.params.first.name;
     final body = lambda.body;
@@ -101,7 +121,16 @@ extension AggregatesOp<T> on IQueryable<T> {
 
   /// Returns the smallest value produced by the [selector]
   /// LambdaExpr. Throws [StateError] on an empty source.
-  Object? min_(Expr selector) {
+  Object? min_(Object selector) {
+    if (selector is Comparable Function(T)) {
+      Comparable? best;
+      for (final T item in this) {
+        final Comparable value = selector(item);
+        if (best == null || value.compareTo(best) < 0) best = value;
+      }
+      if (best == null) throw StateError('min_ called on empty source');
+      return best;
+    }
     final lambda = _requireSelector('min_', selector);
     final paramName = lambda.params.first.name;
     final body = lambda.body;
@@ -127,7 +156,16 @@ extension AggregatesOp<T> on IQueryable<T> {
 
   /// Returns the largest value produced by the [selector]
   /// LambdaExpr. Throws [StateError] on an empty source.
-  Object? max_(Expr selector) {
+  Object? max_(Object selector) {
+    if (selector is Comparable Function(T)) {
+      Comparable? best;
+      for (final T item in this) {
+        final Comparable value = selector(item);
+        if (best == null || value.compareTo(best) > 0) best = value;
+      }
+      if (best == null) throw StateError('max_ called on empty source');
+      return best;
+    }
     final lambda = _requireSelector('max_', selector);
     final paramName = lambda.params.first.name;
     final body = lambda.body;
@@ -177,8 +215,21 @@ extension AggregatesOp<T> on IQueryable<T> {
   /// ```
   TResult aggregate_<TResult>({
     required TResult seed,
-    required Expr func,
+    required Object func,
   }) {
+    if (func is TResult Function(TResult, T)) {
+      TResult accumulator = seed;
+      for (final T value in this) {
+        accumulator = func(accumulator, value);
+      }
+      return accumulator;
+    }
+    if (func is! Expr) {
+      throw ArgumentError(
+        'aggregate_ func must be a closure or Expr, got '
+        '${func.runtimeType}',
+      );
+    }
     if (func is! LambdaExpr) {
       throw ArgumentError(
         'aggregate_ func must be a LambdaExpr, got ${func.runtimeType}',
@@ -204,7 +255,13 @@ extension AggregatesOp<T> on IQueryable<T> {
 
 // ─── Internal helpers ────────────────────────────────────────────────
 
-LambdaExpr _requireSelector(String opName, Expr selector) {
+LambdaExpr _requireSelector(String opName, Object selector) {
+  if (selector is! Expr) {
+    throw ArgumentError(
+      '$opName selector must be a closure or Expr, got '
+      '${selector.runtimeType}',
+    );
+  }
   if (selector is! LambdaExpr) {
     throw ArgumentError(
       '$opName selector must be a LambdaExpr, got ${selector.runtimeType}',

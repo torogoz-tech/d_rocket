@@ -66,6 +66,7 @@ class SqlDialect {
   /// `const DefaultDialect()` /
   /// `const PostgresDialect()`.
   const SqlDialect();
+
   /// The placeholder format. By default,
   /// `?` (the SQL standard). Engines that
   /// use a different format (Postgres uses
@@ -118,7 +119,7 @@ class SqlDialect {
 ///
 /// In d_rocket 2.0.0, the default dialect
 /// IS the SQLite dialect. The Postgres
-/// engine passes a [PostgresDialect] (in
+/// engine passes a `PostgresDialect` (in
 /// d_rocket_engine_postgres) instead.
 ///
 /// `DefaultDialect` is just a const alias

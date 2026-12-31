@@ -12,14 +12,14 @@ description: My first d_rocket app
 publish_to: none
 
 environment:
-  sdk: ^3.5.0
-  flutter: ">=3.10.0"
+  sdk: ^3.11.5
+  flutter: ">=3.29.0"
 
 dependencies:
-  d_rocket: ^2.7.0
+  d_rocket: ^3.0.0
 
 dev_dependencies:
-  d_rocket_builder: ^2.7.0
+  d_rocket_builder: ^3.0.0
   build_runner: ^2.4.13
 ```
 
@@ -135,7 +135,7 @@ final db = await Db.open(
 
 ```dart
 db.set<Todo>().add(Todo(
-  title: 'Ship d_rocket 1.0',
+  title: 'Ship d_rocket 3.0',
   done: false,
   createdAt: DateTime.now(),
 ));

@@ -105,6 +105,12 @@ void main() {
       final Map<String, Object?> row = rows.first as Map<String, Object?>;
       expect(row['display_name'], 'Remote');
       expect(row['role'], 'admin');
+      expect(ctx.lastSyncConflicts, hasLength(1));
+      expect(ctx.lastSyncConflicts.single.localRow['display_name'], 'Local');
+      expect(
+        ctx.lastSyncConflicts.single.appliedRow['display_name'],
+        'Remote',
+      );
     });
 
     test('with a conflictResolver, the merge function wins', () async {

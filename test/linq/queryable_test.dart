@@ -67,21 +67,30 @@ void main() {
       );
     });
 
-    test('createQuery throws (Fase 1.1 limitation)', () {
-      expect(
-        () => EnumerableQueryProvider.instance.createQuery<User>(
-          Expr.lambda([Expr.param('u')], Expr.const_(true)),
+    test('createQuery evaluates a source-bound expression lazily', () {
+      final EnumerableQueryProvider provider =
+          EnumerableQueryProvider.from(<Object?>[1, 2, 3]);
+
+      final IQueryable<int> even = provider.createQuery<int>(
+        Expr.lambda(
+          <Expr>[Expr.param('value')],
+          Expr.binary(
+            '==',
+            Expr.binary('%', Expr.param('value'), Expr.const_(2)),
+            Expr.const_(0),
+          ),
         ),
-        throwsUnsupportedError,
       );
+
+      expect(even.toList(), <int>[2]);
     });
 
-    test('execute throws (Fase 1.1 limitation)', () {
+    test('execute evaluates a scalar expression without a source', () {
       expect(
-        () => EnumerableQueryProvider.instance.execute<int>(
-          Expr.lambda([Expr.param('u')], Expr.const_(1)),
+        EnumerableQueryProvider.instance.execute<int>(
+          Expr.binary('+', Expr.const_(2), Expr.const_(3)),
         ),
-        throwsUnsupportedError,
+        5,
       );
     });
   });

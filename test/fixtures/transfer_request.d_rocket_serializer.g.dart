@@ -8,7 +8,7 @@ part of 'transfer_request.dart';
 // **************************************************************************
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: non_constant_identifier_names, unused_element, unnecessary_cast
 
 TransferRequest TransferRequestFromJson(Map<String, dynamic> json) {
   return TransferRequest(

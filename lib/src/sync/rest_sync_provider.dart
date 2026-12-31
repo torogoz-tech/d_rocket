@@ -26,6 +26,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import '../identity/identity_session_manager.dart';
+import '../identity/identity_status.dart';
 import '../diagnostics/diagnostic_category.dart';
 import '../diagnostics/diagnostic_event.dart';
 import '../diagnostics/drocket_diagnostics.dart';
@@ -78,20 +80,38 @@ class RestSyncProvider implements SyncProvider {
     required this.baseUrl,
     HttpClient? client,
     Map<String, String>? headers,
+    FutureOr<Map<String, String>> Function()? headersProvider,
+    IdentitySessionManager? identity,
     Duration? timeout,
   })  : _client = client ?? HttpPackageClient(),
         _timeout = timeout,
+        _headersProvider = headersProvider,
+        _identity = identity,
         _headers = <String, String>{
           'Content-Type': 'application/json',
           if (headers != null) ...headers,
-        };
+        } {
+    _identitySubscription = identity?.statuses.listen((IdentityStatus status) {
+      if (status == IdentityStatus.loggedOut) {
+        for (final CancelToken token in List<CancelToken>.of(_activeTokens)) {
+          token.cancel('identity session logged out');
+        }
+      }
+    });
+  }
 
   /// The base URL (e.g. `https://api.example.com`).
   final String baseUrl;
 
   final HttpClient _client;
   final Map<String, String> _headers;
+  final FutureOr<Map<String, String>> Function()? _headersProvider;
+  final IdentitySessionManager? _identity;
   final Duration? _timeout;
+  final Set<CancelToken> _activeTokens = <CancelToken>{};
+  final Map<CancelToken, void Function()> _parentCancellationCleanup =
+      <CancelToken, void Function()>{};
+  StreamSubscription<IdentityStatus>? _identitySubscription;
 
   /// Exposes the underlying [HttpClient] (useful
   /// for tests, observability, or for wrapping the
@@ -99,20 +119,27 @@ class RestSyncProvider implements SyncProvider {
   HttpClient get client => _client;
 
   @override
-  Future<SyncEnvelope> syncAsync(SyncEnvelope envelope) async {
+  Future<SyncEnvelope> syncAsync(
+    SyncEnvelope envelope, {
+    CancelToken? cancelToken,
+  }) async {
     final DateTime started = DateTime.now();
-    final RestRequest request = RestRequest(
-      method: 'POST',
-      path: '/sync',
-      baseUrl: baseUrl,
-      headers: _headers,
-      body: jsonEncode(envelope.toJson()),
-      timeout: _timeout,
-    );
+    final CancelToken token = _trackToken(cancelToken);
     try {
+      final Map<String, String> headers = await _resolvedHeaders();
+      _throwIfCancelled(token);
+      final RestRequest request = RestRequest(
+        method: 'POST',
+        path: '/sync',
+        baseUrl: baseUrl,
+        headers: headers,
+        body: jsonEncode(envelope.toJson()),
+        timeout: _timeout,
+      );
       final RestResponse<dynamic> response = await _client.execute(
         request,
         decoder: _identityDecoder,
+        cancelToken: token,
       );
       final Map<String, Object?> json = response.body! as Map<String, Object?>;
       _recordSyncDiagnostic(started, envelope, response: response);
@@ -125,23 +152,29 @@ class RestSyncProvider implements SyncProvider {
         'POST $baseUrl/sync failed: ${e.message}',
         cause: e,
       );
+    } finally {
+      _releaseToken(token);
     }
   }
 
   @override
-  Future<int> currentWatermarkAsync() async {
+  Future<int> currentWatermarkAsync({CancelToken? cancelToken}) async {
     final DateTime started = DateTime.now();
-    final RestRequest request = RestRequest(
-      method: 'GET',
-      path: '/sync/watermark',
-      baseUrl: baseUrl,
-      headers: _headers,
-      timeout: _timeout,
-    );
+    final CancelToken token = _trackToken(cancelToken);
     try {
+      final Map<String, String> headers = await _resolvedHeaders();
+      _throwIfCancelled(token);
+      final RestRequest request = RestRequest(
+        method: 'GET',
+        path: '/sync/watermark',
+        baseUrl: baseUrl,
+        headers: headers,
+        timeout: _timeout,
+      );
       final RestResponse<dynamic> response = await _client.execute(
         request,
         decoder: _identityDecoder,
+        cancelToken: token,
       );
       _recordSyncDiagnostic(
         started,
@@ -158,12 +191,45 @@ class RestSyncProvider implements SyncProvider {
         'GET $baseUrl/sync/watermark failed: ${e.message}',
         cause: e,
       );
+    } finally {
+      _releaseToken(token);
     }
   }
 
   /// +: closes the
   /// underlying HTTP client. Call from `dispose`.
-  Future<void> close() => _client.close();
+  Future<void> close() async {
+    for (final CancelToken token in List<CancelToken>.of(_activeTokens)) {
+      token.cancel('sync provider closed');
+    }
+    await _identitySubscription?.cancel();
+    await _client.close();
+  }
+
+  Future<Map<String, String>> _resolvedHeaders() async => <String, String>{
+        ..._headers,
+        ...?await _headersProvider?.call(),
+        ...?await _identity?.headers(),
+      };
+
+  CancelToken _trackToken(CancelToken? parent) {
+    final CancelToken token = CancelToken();
+    _activeTokens.add(token);
+    final void Function()? cleanup = parent?.onCancel(token.cancel);
+    if (cleanup != null) _parentCancellationCleanup[token] = cleanup;
+    return token;
+  }
+
+  void _releaseToken(CancelToken token) {
+    _activeTokens.remove(token);
+    _parentCancellationCleanup.remove(token)?.call();
+  }
+
+  void _throwIfCancelled(CancelToken token) {
+    if (token.isCancelled) {
+      throw RequestCancelledException(token.reason ?? 'cancelled');
+    }
+  }
 }
 
 void _recordSyncDiagnostic(

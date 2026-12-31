@@ -24,6 +24,7 @@ import '../client/http_client.dart';
 import '../decoder.dart';
 import '../rest_request.dart';
 import '../rest_response.dart';
+import 'oauth2_refresh_coordinator.dart';
 
 /// An OAuth2 access token + refresh token +
 /// expiry.
@@ -76,8 +77,7 @@ class OAuth2Token {
       refreshToken: (json['refresh_token'] as String?) ?? '',
       tokenType: (json['token_type'] as String?) ?? 'Bearer',
       scope: json['scope'] as String?,
-      expiresAt:
-          DateTime.now().add(Duration(seconds: expiresIn)),
+      expiresAt: DateTime.now().add(Duration(seconds: expiresIn)),
     );
   }
 
@@ -198,6 +198,8 @@ class OAuth2HttpClient implements HttpClient {
   /// The current token (in memory cache; the
   /// source of truth is [store]).
   OAuth2Token? _cached;
+  final OAuth2RefreshCoordinator<OAuth2Token> _refreshCoordinator =
+      OAuth2RefreshCoordinator<OAuth2Token>();
 
   Future<OAuth2Token> _getOrInitToken() async {
     OAuth2Token? t = _cached ?? await store.read();
@@ -221,8 +223,7 @@ class OAuth2HttpClient implements HttpClient {
     OAuth2Token token,
   ) async {
     final RestRequest withAuth = _injectAuth(request, token);
-    return inner.execute(withAuth,
-        decoder: _identityDecoder<dynamic>());
+    return inner.execute(withAuth, decoder: _identityDecoder<dynamic>());
   }
 
   RestRequest _injectAuth(RestRequest request, OAuth2Token token) {
@@ -248,15 +249,25 @@ class OAuth2HttpClient implements HttpClient {
   }) async {
     OAuth2Token token = await _getOrInitToken();
     if (token.isExpired()) {
-      token = await _refresh(token, attempt: 0);
+      token = await _refreshCoordinated(token);
     }
     RestResponse<dynamic> response = await _executeOnce(request, token);
     if (response.statusCode != 401) {
       return response;
     }
     // 401 — try to refresh and retry.
-    token = await _refresh(token, attempt: 0);
+    token = await _refreshCoordinated(token);
     return _executeOnce(request, token);
+  }
+
+  /// Clears the token and prevents future requests from using old credentials.
+  Future<void> logout() async {
+    _cached = null;
+    await store.clear();
+  }
+
+  Future<OAuth2Token> _refreshCoordinated(OAuth2Token current) {
+    return _refreshCoordinator.refresh(() => _refresh(current, attempt: 0));
   }
 
   Future<OAuth2Token> _refresh(
@@ -294,8 +305,7 @@ OAuth2RefreshFn httpOAuth2RefreshFn({
 }) {
   return (OAuth2Token current) async {
     final HttpClient c = client ?? _defaultHttpClient();
-    final String body =
-        'grant_type=refresh_token'
+    final String body = 'grant_type=refresh_token'
         '&refresh_token=${Uri.encodeQueryComponent(current.refreshToken)}'
         '&client_id=${Uri.encodeQueryComponent(clientId)}'
         '&client_secret=${Uri.encodeQueryComponent(clientSecret)}';

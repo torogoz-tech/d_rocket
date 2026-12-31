@@ -6,6 +6,7 @@ import 'form_validation_mode.dart';
 import 'form_validation_state.dart';
 import 'form_validator.dart';
 import 'form_value_parser.dart';
+import 'form_field_snapshot.dart';
 
 /// Holds the typed and raw state of one generated form field.
 class FormFieldState<T> {
@@ -109,6 +110,34 @@ class FormFieldState<T> {
 
   /// Whether the current value differs from the initial value.
   bool get isDirty => _value != _initialValue;
+
+  /// Captures control-neutral state that can be restored after recreation.
+  FormFieldSnapshot snapshot() => FormFieldSnapshot(
+        rawValue: _rawValue,
+        isTouched: _isTouched,
+        isEnabled: _isEnabled,
+      );
+
+  /// Restores raw control state without retaining stale validation errors.
+  void restoreSnapshot(FormFieldSnapshot snapshot) {
+    if (_isDisposed) return;
+    _isEnabled = snapshot.isEnabled;
+    _validationGeneration++;
+    _errors.clear();
+    _externalErrors.clear();
+    _rawValue = snapshot.rawValue;
+    try {
+      _value = parser == null
+          ? snapshot.rawValue as T?
+          : parser!.parse(snapshot.rawValue);
+    } on Object {
+      _value = null;
+      _errors.add(_invalidConversionError);
+    }
+    _isTouched = snapshot.isTouched;
+    _setValidationState(FormValidationState.idle);
+    _emitChange();
+  }
 
   /// Emits after a control changes this field.
   Stream<FormFieldChange<T>> get changes => _changeController.stream;

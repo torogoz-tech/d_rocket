@@ -113,7 +113,8 @@ class SqlTranslator implements ExprVisitor<SqlFragment> {
       // Shouldn't typically appear directly in a predicate (a column
       // reference is a `MemberAccess` on the alias). We emit the
       // alias anyway to surface unexpected trees to the user.
-      return SqlFragment(tableAlias);
+      return SqlFragment(
+          SqlIdentifier.validate(tableAlias, name: 'tableAlias'));
     }
     throw StateError(
       'SqlTranslator: unknown parameter "${e.name}" '
@@ -181,6 +182,8 @@ class SqlTranslator implements ExprVisitor<SqlFragment> {
 
   @override
   SqlFragment visitMemberAccess(MemberAccessExpr e) {
+    final String memberName =
+        SqlIdentifier.validate(e.name, name: 'member name');
     if (e.target is ParamExpr && (e.target as ParamExpr).name == tableAlias) {
       // NOTE: we deliberately do NOT double-quote the column name.
       // SQLite treats double-quoted strings that don't match a
@@ -190,7 +193,7 @@ class SqlTranslator implements ExprVisitor<SqlFragment> {
       // raise "no such column: nope", not silently return 0 rows.
       // Reserved-word columns are extremely unusual in practice; we
       // can revisit in if needed.
-      return SqlFragment(e.name);
+      return SqlFragment(memberName);
     }
     // .d: member access on a NavRef.
     // `o.customer.name` → the visitor first sees
@@ -206,7 +209,10 @@ class SqlTranslator implements ExprVisitor<SqlFragment> {
       nav.accept(this);
       final String alias =
           nav.targetAlias.isNotEmpty ? nav.targetAlias : nav.targetTable[0];
-      return SqlFragment('$alias.${e.name}', const <Object?>[]);
+      return SqlFragment(
+        '$alias.$memberName',
+        const <Object?>[],
+      );
     }
     throw StateError(
       'SqlTranslator: member access on a non-alias target is not '
@@ -542,10 +548,13 @@ class SqlTranslator implements ExprVisitor<SqlFragment> {
     // The caller (the SELECT generator) splices
     // all collected JOINs into the FROM clause.
     _collectJoin(e);
-    final String alias = e.targetAlias.isNotEmpty
-        ? e.targetAlias
-        : _aliasForTable(e.targetTable);
-    return SqlFragment('$alias.${e.pkColumn}', const <Object?>[]);
+    final String alias = SqlIdentifier.validate(
+      e.targetAlias.isNotEmpty ? e.targetAlias : _aliasForTable(e.targetTable),
+      name: 'navigation alias',
+    );
+    final String primaryKey =
+        SqlIdentifier.validate(e.pkColumn, name: 'navigation primary key');
+    return SqlFragment('$alias.$primaryKey', const <Object?>[]);
   }
 
   /// .d: a list of JOIN clauses
@@ -561,18 +570,24 @@ class SqlTranslator implements ExprVisitor<SqlFragment> {
   /// de-duplication.
   String _aliasForTable(String table) {
     if (table.isEmpty) return 't';
-    return table[0];
+    return SqlIdentifier.validate(table, name: 'navigation table')[0];
   }
 
   /// .d: register a JOIN clause for
   /// a NavRef. De-duplicates by (table, alias).
   void _collectJoin(NavRef e) {
-    final String alias = e.targetAlias.isNotEmpty
-        ? e.targetAlias
-        : _aliasForTable(e.targetTable);
+    final String table =
+        SqlIdentifier.validate(e.targetTable, name: 'navigation table');
+    final String alias = SqlIdentifier.validate(
+      e.targetAlias.isNotEmpty ? e.targetAlias : _aliasForTable(table),
+      name: 'navigation alias',
+    );
+    final String primaryKey =
+        SqlIdentifier.validate(e.pkColumn, name: 'navigation primary key');
+    final String foreignKey =
+        SqlIdentifier.validate(e.fkColumn, name: 'navigation foreign key');
     final String joinSql =
-        'INNER JOIN ${e.targetTable} $alias ON $alias.${e.pkColumn} = '
-        '${e.fkColumn}';
+        'INNER JOIN $table $alias ON $alias.$primaryKey = $foreignKey';
     // De-dup: skip if the same (table, alias) is
     // already there.
     if (_collectedJoins.contains(joinSql)) return;

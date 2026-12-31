@@ -1,0 +1,1 @@
+enum PlatformProofStatus { active, paused }

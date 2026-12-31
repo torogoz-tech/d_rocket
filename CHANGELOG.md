@@ -5,9 +5,204 @@ All notable changes to `d_rocket` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.0.0]
 
-Future changes will be listed here.
+* Reworked the package README for public adoption with a commercial overview,
+  capability matrix, package ecosystem guide and concise examples for every
+  framework layer.
+* Added the Torogoz Tech website and clarified the recommended adoption path
+  for REST-only, offline-first, realtime and model-driven form applications.
+
+* Completed the in-memory `EnumerableQueryProvider` contract for scalar
+  expression execution and source-bound predicate query creation. The provider
+  now fails only when a sequence is required but no source was supplied,
+  instead of exposing an unimplemented runtime path.
+
+* Fixed in-memory `Expr.nullSafe(...)` evaluation for `RecordLike` models by
+  sharing the normal member dispatcher. Nullable nested models now return
+  `null` consistently with map-backed rows.
+
+* Added the opt-in `RestResult<T>` outcome wrapper for typed success/failure
+  handling. It preserves RFC 9457 details and leaves the existing
+  exception-based REST API unchanged.
+
+* `d_rocket:migration add` without schema metadata now emits a valid reversible
+  no-op migration scaffold instead of generating methods that throw at runtime.
+  Pass `--db` and `--entities` to generate executable schema operations.
+
+* Removed the unnecessary direct Flutter SDK dependency from the core runtime;
+  Dart-only consumers now resolve the minimal runtime graph while Flutter
+  bindings remain available through `d_rocket_flutter`.
+
+### Added
+
+* Added transport-neutral typed realtime channels with per-operation
+  authorization, bounded at-least-once delivery and explicit consumer
+  acknowledgements. Added room presence tracking with immutable snapshots;
+  protocol adapters can map these contracts to the capabilities they support.
+* `SyncResourceController` now propagates resource cancellation and disposal to
+  the provider's `CancelToken`, preventing an abandoned synchronization from
+  continuing after its state consumer has stopped it.
+* Added framework-neutral `FormStateSnapshot` and `FormFieldSnapshot` APIs for
+  JSON-safe form restoration across navigation or process recreation. Stale
+  validation errors are deliberately not restored.
+* Added framework-neutral `FormWizard` and `FormStep` contracts for multi-step
+  forms with async validation, first-invalid-step selection and explicit
+  lifecycle status.
+
+* Diagnostics now support explicit slow-request, slow-query, stalled-sync and
+  reconnect-loop thresholds. Classified events are serialized with their
+  classification and remain safe for the existing redaction pipeline.
+* Added vendor-neutral `DiagnosticSpan` and `DiagnosticSpanExporter` hooks for
+  OpenTelemetry-style integrations without adding an observability SDK to the
+  core dependency graph.
+* `ResourceState<T>` now preserves RFC 9457 problem details and field-level
+  validation errors for REST failures, allowing presentation adapters and
+  forms to consume the same typed error contract.
+* Added `HealthRegistry` for ordered, named readiness probes with replacement,
+  per-probe timeouts and optional diagnostics events.
+
+* Sync operations now accept a `CancelToken`. Cancellation propagates through
+  REST, WebSocket, in-memory and multi-transport providers, interrupts retry
+  backoff, and prevents remote changes or durable queue state from being
+  committed after the consumer has stopped the operation.
+
+* Sync replication filters now apply to the actual outbound envelope, not only
+  progress reporting. A successful scoped sync acknowledges only transmitted
+  changes; excluded durable queue entries remain available for a later sync.
+* Durable sync mutations now carry an opt-in `SyncPriority`; replay orders
+  higher priorities first while preserving FIFO order within each priority.
+* SSE manual acknowledgement now provides at-least-once delivery until the
+  consumer acknowledges the event; an unacknowledged replay is no longer
+  discarded by duplicate suppression.
+
+* Serializable unions now generate typed `match<Union>` helpers in the central
+  registry. Each helper dispatches to a concrete subtype callback without
+  casts, while subtype serializers register under the union root so JSON
+  decoding and matching use the same discriminator registry.
+
+* `@ForeignKey` now exposes `onDelete: OnDeleteAction` and the ORM builder
+  propagates it into generated metadata and SQLite DDL.
+* ORM DDL generation keeps the existing foreign-key SQL format while applying
+  the selected delete action consistently.
+
+* Expanded the natural LINQ closure API across filtering,
+  `and_`/`or_` composition, projection, ordering, grouping,
+  joins, flattening, aggregates, quantifiers, element operators,
+  and map conversion. `Expr` remains available as the advanced
+  internal/compatibility representation.
+  Projected closure values now remain usable by subsequent grouping,
+  joins and flattening operations, and `aggregate_` supports both
+  closure folds and `Expr` folds over materialized query results.
+  In-memory expression evaluation now supports every parameter in a
+  multi-parameter lambda, keeping `join_`, `groupJoin_` and `aggregate_`
+  consistent with their documented expression contracts.
+
+* Added a centralized SQL identifier security boundary for the LINQ providers.
+  Generated table names, columns and aliases are validated, while runtime
+  filter values remain bound parameters. Injection-like identifiers are
+  rejected before SQL generation.
+
+* `@WebSocketClient` and `@SseClient` now generate typed realtime event
+  methods and extensions from `sendEventNames` / `receiveEventNames`. Event
+  payloads are serialized and decoded through the `Serializer` registry, and
+  imported event models are supported without repeating transport methods in
+  the abstract client contract.
+* Added `ResumableDownloadClient`, with range resumption, confirmed chunks,
+  cancellation, progress and application-owned checkpoint callbacks. Its
+  checkpoint now carries the `ETag`/`Last-Modified` validator and can be passed
+  directly into the next download.
+* Added an optional platform-neutral `CookieJar` to `HttpPackageClient` for
+  scoped request cookies and `Set-Cookie` capture. Caller-owned HTTP transports
+  are no longer closed by `HttpPackageClient`.
+* Canceling an in-flight REST response now cancels its body subscription and
+  releases the response transport.
+* Streaming request bodies now observe all `CancelToken` listeners and stop
+  their source stream when an upload is canceled.
+* Added `@Cancel()` for generated REST methods so cancellation can be passed
+  through the annotated contract without manually constructing `RestRequest`.
+* Added `@Progress()` for generated REST methods to expose the shared transfer
+  progress callback without custom transport plumbing.
+* Normal `String` and `List<int>` request bodies now report completed upload
+  progress through the same callback.
+* `ResumableUploadClient` can now use the configured d_rocket `HttpClient`, so
+  resumable chunks participate in the REST interceptor and diagnostics
+  pipeline instead of requiring a separate `package:http` transport.
+
+* `@Serializable(deepCopy: true)` now generates a typed `deepCopy()` helper
+  that recursively copies lists, sets, maps and registered nested serializable
+  models while preserving the opt-in behavior of existing value helpers.
+* Added response-aware `RestPage<T>` decoding with RFC 8288 `Link` header
+  navigation (`first`, `prev`/`previous`, `next` and `last`). Generated page
+  clients now preserve pagination links while retaining cursor metadata.
+* Added the framework-neutral `ResourceStateController<T>` contract shared by
+  finite resource controllers and stream controllers, so Flutter bindings and
+  other presentation adapters can consume REST, ORM and realtime resources
+  through one state surface.
+* `ResourceState<T>` now exposes `previousValue` and `hasPreviousValue`, making
+  refresh and optimistic rollback transitions explicit without null checks.
+* Resource controllers accept `hasInitialValue` so a nullable initial `null` is
+  represented as data instead of being confused with an idle resource.
+* REST, Forms, Sync, ORM, realtime and query-cache resource adapters now expose
+  the same initial-state and diagnostics options as their base controllers.
+* `ResourceController.invalidate()` now emits an observable stale transition
+  even when the resource has not loaded a value yet.
+
+* Added coordinated `IdentitySessionManager` integration for REST, REST sync,
+  WebSocket sync, SSE and WebSocket reconnectors. Fresh identity headers are
+  resolved before each operation or connection, and logout cancels owned REST
+  and sync work or stops active realtime connections.
+* Added awaited multi-participant logout registrations for application-owned
+  queues, caches and transports. In-flight identity refreshes are invalidated
+  on logout so stale credentials cannot be restored.
+* Added identity-aware REST query caches and realtime delivery/outbound queues,
+  plus coordinated `dRest.useDefaults(identity: ...)` setup.
+* Added explicit identity cleanup registration for built-in sync state stores;
+  registered file or in-memory stores clear their client identifier and
+  watermark during logout.
+* Added identity-aware cleanup for `MultiTenantSyncStateStore`; logout now
+  clears all tenant-scoped in-memory state and `dispose()` unregisters it
+  safely.
+* Added `ResumableUploadClient` for chunked binary uploads with
+  `Content-Range`, server-acknowledged offsets, progress callbacks and
+  `CancelToken` support.
+* Made the low-level `HttpCache` and `EtagCacheHttpClient` optionally
+  identity-aware so logout clears user-scoped HTTP data deterministically;
+  their lifecycle methods unregister cleanup callbacks safely.
+* Added `IdentityHttpClient` request ownership and regression coverage for
+  logout cancellation, caller cancellation and authentication refresh.
+* Added framework-neutral resource state contracts and source adapters for
+  REST, ORM, sync, realtime and forms, with stale-result rejection,
+  cancellation and optimistic rollback.
+* Added bounded diagnostics snapshots, correlation, redaction, exporter hooks,
+  health reports and generated contract compatibility checks.
+* Added bounded duplicate-delivery protection for SSE event IDs and opt-in
+  WebSocket message-ID deduplication, with explicit history reset APIs.
+* Added lifecycle-oriented `pause()`/`resume()` operations to both realtime
+  reconnectors while preserving resumable delivery state.
+* Added generated `TransportContract` manifests for REST, SSE, WebSocket and
+  Sync metadata, exposed through the central registry for compatibility and
+  diagnostic tooling.
+* Added `DbContext.lastSyncConflicts` and `SyncConflict` snapshots so conflict
+  outcomes are deterministic and inspectable without changing the existing
+  `syncAsync` return type.
+* Added the 2.x to 3.0 migration guide covering identity lifecycle, state,
+  SQLite boundaries, generated-code validation and realtime replay behavior.
+
+### Verification scope
+
+* The complete Dart/Flutter/platform matrix, published-package CI gate,
+  release-size measurements and physical battery workload are maintained as
+  separate release evidence. No efficiency claim is made by this entry alone.
+
+### Tooling
+
+* Corrected the workspace runner to use Flutter's test/analyze commands for
+  Flutter-dependent packages and added a web-safe Chrome platform smoke that
+  excludes FFI-backed SQLite tests.
+* Added a strict paired-efficiency report schema requiring minimal,
+  offline-first and full-stack Android/iOS profiles with release artifacts and
+  resource measurements before efficiency claims can be accepted.
 
 ## [2.7.0] — 2026-12-09
 
@@ -195,6 +390,13 @@ Future changes will be listed here.
 
 ### Fixed
 
+* Persistent SQLite sync queues now retain `SyncChange.changeId` across a
+  process restart, preserving server-side idempotency for replayed mutations.
+  Existing queue tables are upgraded lazily with the nullable `change_id`
+  column.
+* Generated-output validation now detects missing or older `.g.dart` parts in
+  addition to invalid nullability, template and default-value output.
+
 * Successful SSE responses are validated as `text/event-stream` while HTTP
   error statuses remain available to `SseReconnector`.
 * Owned transports are released when the initial connection timeout expires.
@@ -277,7 +479,7 @@ Future changes will be listed here.
   existing string/date formatters are applied during capture. See
   `doc/2.2-model-driven-forms.md`.
 
-## [2.1.0] — Unreleased
+## [2.1.0]
 
 ### Added
 
@@ -459,7 +661,7 @@ opens a `PgDb` and uses `db.provider.selectAsync`
   variant of the existing `toLookup_<TKey>(...)`.**
   Materializes the source via the async path
   and groups by the key selector in memory.
-  The 2.0.0 idiom for any queryable that runs
+  The async idiom for any queryable that runs
   SQL.
 * **`zipAsync_<TInner, R>(other, combiner)` —
   new async variant of the existing

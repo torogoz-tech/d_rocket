@@ -11,3 +11,8 @@ export 'diagnostic_sse_connection.dart';
 export 'realtime_multiplexer.dart';
 export 'realtime_outbound_message.dart';
 export 'realtime_outbound_queue.dart';
+export 'realtime_channel.dart';
+export 'realtime_channel_message.dart';
+export 'realtime_presence_member.dart';
+export 'realtime_presence_snapshot.dart';
+export 'realtime_presence_tracker.dart';

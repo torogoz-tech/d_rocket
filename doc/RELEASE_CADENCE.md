@@ -27,10 +27,10 @@ not automatic lockstep participants:
 
 | Package family | Current local line |
 |---|---|
-| `d_rocket` + `d_rocket_builder` | `2.7.0` |
-| `d_rocket_flutter` | `2.7.0` |
-| `d_rocket_lints` | `2.7.0` |
-| `d_rocket_engine_sqlite`, `d_rocket_engine_postgres`, `d_rocket_engine_web`, `d_rocket_engine_mobile` | `2.7.0` |
+| `d_rocket` + `d_rocket_builder` | `3.0.0` platform work |
+| `d_rocket_flutter` | `3.0.0` platform work |
+| `d_rocket_lints` | `3.0.0` platform work |
+| `d_rocket_engine_sqlite`, `d_rocket_engine_postgres`, `d_rocket_engine_web`, `d_rocket_engine_mobile` | `3.0.0` platform work |
 | `d_rocket_devtools_extension` | `0.3.0` |
 
 Consumers should follow the compatibility table in each release guide and
@@ -38,14 +38,15 @@ pin the core and builder constraints explicitly when using code generation.
 
 ## Release sequence
 
-The 2.7.0 release candidate is prepared locally and has not been pushed or
-published. Future minor releases follow the monthly policy; exact dates are
-recorded in the corresponding GitHub milestone.
+The 3.0.0 platform-parity source line is prepared under the monthly release
+policy. The release is considered available only after the coordinated package
+upload and pub.dev consumer verification succeed; exact dates are recorded in
+the corresponding GitHub milestone.
 
 | Version | Date |
 |---|---|
-| `2.7.0` | release candidate; date set at publication |
-| `2.8.0` | first Tuesday after the 2.7.0 release |
+| `3.0.0` | platform parity; date set at release |
+| `3.1.0` | first Tuesday after the 3.0.0 release |
 
 ## What "integration" means in this context
 

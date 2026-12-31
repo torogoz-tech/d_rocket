@@ -52,8 +52,7 @@ class SchemaState {
   /// connection that handles the user's data writes
   /// (so the snapshot read/write participates in
   /// the caller's transaction).
-  SchemaState({required AsyncQueryProvider provider})
-      : _provider = provider;
+  SchemaState({required AsyncQueryProvider provider}) : _provider = provider;
 
   final AsyncQueryProvider _provider;
   bool _initialised = false;

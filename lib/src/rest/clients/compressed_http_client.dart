@@ -30,10 +30,10 @@
 
 library;
 
-import 'gzip_codec_stub.dart'
-    if (dart.library.io) 'gzip_codec_io.dart' as codec;
+import 'gzip_codec_stub.dart' if (dart.library.io) 'gzip_codec_io.dart'
+    as codec;
 
-/// Thrown by [GzipCodec.encode] / [decode]
+/// Thrown by `GzipCodec.encode` / `decode`
 /// when the platform has no gzip support and no
 /// polyfill is set.
 class GzipUnavailableException implements Exception {

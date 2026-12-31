@@ -16,6 +16,7 @@ library;
 import '../expr.dart';
 import '../i_query_provider.dart';
 import '../i_queryable.dart';
+import '../natural_predicate_query.dart';
 // (unused: ../enumerable_query.dart)
 
 /// The `where_` LINQ operator.
@@ -36,7 +37,13 @@ extension WhereOp<T> on IQueryable<T> {
   ///))
   /// .toList;
   /// ```
-  IQueryable<T> where_(Expr predicate) {
+  IQueryable<T> where_(Object predicate) {
+    if (predicate is bool Function(T)) {
+      return NaturalPredicateQueryable<T>(
+        source: this,
+        predicate: predicate,
+      );
+    }
     if (predicate is! LambdaExpr) {
       throw ArgumentError(
         'where_ predicate must be a LambdaExpr, got ${predicate.runtimeType}',
@@ -50,6 +57,53 @@ extension WhereOp<T> on IQueryable<T> {
       );
     }
     return _FilteredEnumerableQuery<T>(this, lambda);
+  }
+
+  /// Appends an AND predicate using the natural closure syntax.
+  ///
+  /// An [Expr] is composed into the expression tree. A closure is evaluated
+  /// by the in-memory provider.
+  IQueryable<T> and_(Object predicate) {
+    if (predicate is bool Function(T)) {
+      if (this is NaturalPredicateQueryable<T>) {
+        return (this as NaturalPredicateQueryable<T>).and(predicate);
+      }
+      return NaturalPredicateQueryable<T>(
+        source: this,
+        predicate: predicate,
+      );
+    }
+    if (predicate is! LambdaExpr) {
+      throw ArgumentError(
+        'and_ predicate must be a closure or LambdaExpr, got '
+        '${predicate.runtimeType}',
+      );
+    }
+    return where_(predicate);
+  }
+
+  /// Appends an OR predicate using the natural closure syntax.
+  ///
+  /// For in-memory queryables this evaluates the predicate against the
+  /// current sequence. For SQL-backed queryables, [Queryable] overrides the
+  /// operation and combines the SQL expression tree.
+  IQueryable<T> or_(Object predicate) {
+    if (predicate is bool Function(T)) {
+      if (this is NaturalPredicateQueryable<T>) {
+        return (this as NaturalPredicateQueryable<T>).or(predicate);
+      }
+      return NaturalPredicateQueryable<T>(
+        source: this,
+        predicate: predicate,
+      );
+    }
+    if (predicate is! LambdaExpr) {
+      throw ArgumentError(
+        'or_ predicate must be a closure or LambdaExpr, got '
+        '${predicate.runtimeType}',
+      );
+    }
+    return where_(predicate);
   }
 }
 

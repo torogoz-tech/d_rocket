@@ -115,8 +115,7 @@ void main() {
           ))
           .reverse_()
           .toListAsync_();
-      expect(reversed.map((u) => u.name).toList(),
-          ['Alice', 'Carol', 'Bob'],
+      expect(reversed.map((u) => u.name).toList(), ['Alice', 'Carol', 'Bob'],
           reason: 'reverse_ should flip all ORDER BY keys');
     });
   });
@@ -142,8 +141,7 @@ void main() {
               Expr.const_('active'),
             ),
           ))
-          .defaultIfEmpty_(
-              _User(id: 0, name: 'nobody', age: 0, status: 'none'))
+          .defaultIfEmpty_(_User(id: 0, name: 'nobody', age: 0, status: 'none'))
           .toListAsync_();
       expect(users, hasLength(2));
       expect(users.map((u) => u.name).toList(), ['Alice', 'Bob']);
@@ -189,14 +187,13 @@ void main() {
         );
       }
       final byStatus = ctx.users.asQueryable().toLookup_<String>(
-          keySelector: Expr.lambda(
-        [Expr.param('u')],
-        Expr.member(Expr.param('u'), 'status'),
-      ));
+              keySelector: Expr.lambda(
+            [Expr.param('u')],
+            Expr.member(Expr.param('u'), 'status'),
+          ));
       expect(byStatus['active'].map((u) => u.name).toList(),
           ['Alice', 'Carol', 'Dave']);
-      expect(byStatus['inactive'].map((u) => u.name).toList(),
-          ['Bob', 'Eve']);
+      expect(byStatus['inactive'].map((u) => u.name).toList(), ['Bob', 'Eve']);
     });
 
     test('groups by key (async)', () async {
@@ -214,14 +211,13 @@ void main() {
         );
       }
       final byStatus = await ctx.users.asQueryable().toLookupAsync_<String>(
-          keySelector: Expr.lambda(
-        [Expr.param('u')],
-        Expr.member(Expr.param('u'), 'status'),
-      ));
-      expect(byStatus['active'].map((u) => u.name).toList(),
-          ['Alice', 'Carol']);
-      expect(byStatus['inactive'].map((u) => u.name).toList(),
-          ['Bob']);
+              keySelector: Expr.lambda(
+            [Expr.param('u')],
+            Expr.member(Expr.param('u'), 'status'),
+          ));
+      expect(
+          byStatus['active'].map((u) => u.name).toList(), ['Alice', 'Carol']);
+      expect(byStatus['inactive'].map((u) => u.name).toList(), ['Bob']);
     });
   });
 
@@ -245,19 +241,17 @@ void main() {
       // a Queryable<T>, not an IQueryable<T>).
       // Two users: Alice and Carol (status='active').
       final activeUsers = ctx.users.asQueryable().where_(Expr.lambda(
-        [Expr.param('u')],
-        Expr.binary(
-          '==',
-          Expr.member(Expr.param('u'), 'status'),
-          Expr.const_('active'),
-        ),
-      ));
+            [Expr.param('u')],
+            Expr.binary(
+              '==',
+              Expr.member(Expr.param('u'), 'status'),
+              Expr.const_('active'),
+            ),
+          ));
       // Zip users with the same users (via take_(2)).
       // Result: 2 pairs of (user, user) — names match.
-      final pairs = ctx.users
-          .asQueryable()
-          .take_(2)
-          .zip_<_User>(activeUsers.take_(2));
+      final pairs =
+          ctx.users.asQueryable().take_(2).zip_<_User>(activeUsers.take_(2));
       expect(pairs, hasLength(2));
       expect(pairs[0].$1.name, 'Alice');
       expect(pairs[0].$2.name, 'Alice');
@@ -276,13 +270,13 @@ void main() {
         );
       }
       final active = ctx.users.asQueryable().where_(Expr.lambda(
-        [Expr.param('u')],
-        Expr.binary(
-          '==',
-          Expr.member(Expr.param('u'), 'status'),
-          Expr.const_('active'),
-        ),
-      ));
+            [Expr.param('u')],
+            Expr.binary(
+              '==',
+              Expr.member(Expr.param('u'), 'status'),
+              Expr.const_('active'),
+            ),
+          ));
       // Two different queryable instances, but
       // same SQL — should be equal. We pass
       // an explicit `equals` that compares
@@ -290,9 +284,7 @@ void main() {
       final result = await active.sequenceEqualAsync_(
         active,
         equals: (a, b) =>
-            a.id == b.id &&
-            a.name == b.name &&
-            a.status == b.status,
+            a.id == b.id && a.name == b.name && a.status == b.status,
       );
       expect(result, isTrue);
     });
@@ -308,28 +300,26 @@ void main() {
         );
       }
       final active = ctx.users.asQueryable().where_(Expr.lambda(
-        [Expr.param('u')],
-        Expr.binary(
-          '==',
-          Expr.member(Expr.param('u'), 'status'),
-          Expr.const_('active'),
-        ),
-      ));
+            [Expr.param('u')],
+            Expr.binary(
+              '==',
+              Expr.member(Expr.param('u'), 'status'),
+              Expr.const_('active'),
+            ),
+          ));
       final inactive = ctx.users.asQueryable().where_(Expr.lambda(
-        [Expr.param('u')],
-        Expr.binary(
-          '==',
-          Expr.member(Expr.param('u'), 'status'),
-          Expr.const_('inactive'),
-        ),
-      ));
+            [Expr.param('u')],
+            Expr.binary(
+              '==',
+              Expr.member(Expr.param('u'), 'status'),
+              Expr.const_('inactive'),
+            ),
+          ));
       // 3 active, 0 inactive — not equal.
       final result = await active.sequenceEqualAsync_(
         inactive,
         equals: (a, b) =>
-            a.id == b.id &&
-            a.name == b.name &&
-            a.status == b.status,
+            a.id == b.id && a.name == b.name && a.status == b.status,
       );
       expect(result, isFalse);
     });
@@ -343,7 +333,11 @@ class _User implements RecordLike {
   final String name;
   final int age;
   final String status;
-  _User({required this.id, required this.name, required this.age, required this.status});
+  _User(
+      {required this.id,
+      required this.name,
+      required this.age,
+      required this.status});
 
   @override
   Object? readField(String name) {
@@ -364,8 +358,7 @@ class _User implements RecordLike {
 
 class _TestDbContext extends DbContext {
   final SqliteQueryProvider provider = SqliteQueryProvider.inMemory();
-  late final DbSet<_User> users =
-      dbSet<_User>(() => _userMeta);
+  late final DbSet<_User> users = dbSet<_User>(() => _userMeta);
 
   @override
   AsyncQueryProvider? get asyncProvider => provider;
@@ -432,9 +425,9 @@ final EntityMeta _userMeta = EntityMeta(
   primaryKeyIndex: 0,
   pkOf: (Object e) => (e as _User).id,
   fromRow: (Map<String, Object?> row) => _User(
-        id: row['id']! as int,
-        name: row['name']! as String,
-        age: row['age']! as int,
-        status: row['status']! as String,
-      ),
+    id: row['id']! as int,
+    name: row['name']! as String,
+    age: row['age']! as int,
+    status: row['status']! as String,
+  ),
 );

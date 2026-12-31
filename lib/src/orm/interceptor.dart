@@ -135,8 +135,7 @@ class QueryCommand {
   }
 
   @override
-  String toString() =>
-      'QueryCommand(table: $table, sql: $sql, binds: $binds)';
+  String toString() => 'QueryCommand(table: $table, sql: $sql, binds: $binds)';
 }
 
 /// The result of a SELECT. Interceptors receive
@@ -310,9 +309,8 @@ class ChangeSet {
 /// interceptor's view of one row about to be
 /// INSERTed / UPDATEd / DELETEd.
 class ChangeEntry {
-  /// The entity state: [EntityState.added],
-  /// [EntityState.modified], or
-  /// [EntityState.deleted].
+  /// The entity state: `EntityState.added`,
+  /// `EntityState.modified`, or `EntityState.deleted`.
   final EntityState state;
 
   /// The entity itself.
@@ -385,7 +383,8 @@ abstract class DbInterceptor {
   /// Called after a mutation completes
   /// (success or error). Can log the affected
   /// rows, retry on deadlock, etc.
-  Future<MutationResult> onMutationComplete(MutationResult result) async => result;
+  Future<MutationResult> onMutationComplete(MutationResult result) async =>
+      result;
 
   // ─── saveChanges path ───────────────────────────
 

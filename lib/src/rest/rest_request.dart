@@ -10,6 +10,7 @@
 import 'dart:convert';
 
 import 'cancel_token.dart';
+import 'rest_transfer_progress_callback.dart';
 
 class RestRequest {
   /// HTTP verb (`GET`, `POST`, etc.).
@@ -51,6 +52,9 @@ class RestRequest {
   /// legacy behaviour).
   final CancelToken? cancelToken;
 
+  /// Optional callback invoked while request or response bytes are transferred.
+  final RestTransferProgressCallback? onProgress;
+
   /// Explicitly permits retrying an operation that is not inherently
   /// idempotent. Defaults to `false`.
   final bool retryable;
@@ -65,6 +69,7 @@ class RestRequest {
     this.pathParameters = const <String, Object>{},
     this.timeout,
     this.cancelToken,
+    this.onProgress,
     this.retryable = false,
   });
 
@@ -78,6 +83,7 @@ class RestRequest {
     Map<String, Object>? pathParameters,
     Duration? timeout,
     CancelToken? cancelToken,
+    RestTransferProgressCallback? onProgress,
     bool? retryable,
   }) {
     return RestRequest(
@@ -90,6 +96,7 @@ class RestRequest {
       pathParameters: pathParameters ?? this.pathParameters,
       timeout: timeout ?? this.timeout,
       cancelToken: cancelToken ?? this.cancelToken,
+      onProgress: onProgress ?? this.onProgress,
       retryable: retryable ?? this.retryable,
     );
   }

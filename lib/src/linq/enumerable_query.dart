@@ -11,11 +11,11 @@ class EnumerableQuery<T> extends IQueryable<T> {
   final Iterable<T> _source;
   final Expr? _expression;
 
-  /// Wraps [source] as an [IQueryable]. If
+  /// Wraps the source iterable as an [IQueryable]. If
   /// [expression] is provided, the queryable is
   /// "tagged" with it for debugging / round-trip
-  /// purposes; the [iterator] still pulls from
-  /// [source] directly.
+  /// purposes; the iterable still pulls directly
+  /// from the supplied source.
   EnumerableQuery(this._source, [this._expression]);
 
   @override

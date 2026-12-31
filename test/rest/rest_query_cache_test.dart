@@ -69,12 +69,17 @@ void main() {
         }
       });
       expect(await firstValue.future, 1);
-      expect(await cache.watch<int>(
-        key: 'GET /counter',
-        tags: const <String>['counter'],
-        loader: load,
-        staleTime: const Duration(minutes: 1),
-      ).take(1).first, 1);
+      expect(
+          await cache
+              .watch<int>(
+                key: 'GET /counter',
+                tags: const <String>['counter'],
+                loader: load,
+                staleTime: const Duration(minutes: 1),
+              )
+              .take(1)
+              .first,
+          1);
       expect(loads, 1);
 
       final Completer<int> refreshed = Completer<int>();
@@ -91,7 +96,8 @@ void main() {
       await refreshedSubscription.cancel();
     });
 
-    test('clear prevents a late response from repopulating the cache', () async {
+    test('clear prevents a late response from repopulating the cache',
+        () async {
       final RestQueryCache cache = RestQueryCache();
       final Completer<String> gate = Completer<String>();
       final Stream<String> stream = cache.watch<String>(
@@ -119,6 +125,34 @@ void main() {
       );
 
       await expectLater(stream, emitsError(isA<StateError>()));
+    });
+
+    test('identity logout clears sensitive cached values and late loads',
+        () async {
+      final IdentitySessionManager identity = IdentitySessionManager(
+        session: IdentitySession(
+          accessToken: 'secret',
+          expiresAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+        ),
+      );
+      final RestQueryCache cache = RestQueryCache(identity: identity);
+      final Completer<String> gate = Completer<String>();
+      final Stream<String> stream = cache.watch<String>(
+        key: 'GET /secret',
+        tags: const <String>['secret'],
+        loader: () => gate.future,
+      );
+      final Future<List<String>> values = stream.toList();
+
+      await Future<void>.delayed(Duration.zero);
+      await identity.logout();
+      gate.complete('must-not-leak');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(cache.entryCount, 0);
+      await expectLater(values, completes);
+      await cache.dispose();
+      await identity.dispose();
     });
   });
 }

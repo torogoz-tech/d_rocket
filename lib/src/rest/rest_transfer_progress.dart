@@ -13,8 +13,7 @@ class RestTransferProgress {
   final int? totalReceivedBytes;
 
   double? get uploadFraction => _fraction(sentBytes, totalSentBytes);
-  double? get downloadFraction =>
-      _fraction(receivedBytes, totalReceivedBytes);
+  double? get downloadFraction => _fraction(receivedBytes, totalReceivedBytes);
 
   bool get isComplete =>
       (totalSentBytes == null || sentBytes >= totalSentBytes!) &&

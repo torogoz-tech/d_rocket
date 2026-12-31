@@ -169,9 +169,8 @@ List<dynamic> extractCheckJsonPayload(String stdoutStr) {
       'Missing $kCheckJsonEnd marker after $kCheckJsonBegin',
     );
   }
-  final String jsonStr = stdoutStr
-      .substring(beginIdx + kCheckJsonBegin.length, endIdx)
-      .trim();
+  final String jsonStr =
+      stdoutStr.substring(beginIdx + kCheckJsonBegin.length, endIdx).trim();
   return jsonDecode(jsonStr) as List<dynamic>;
 }
 
@@ -203,7 +202,6 @@ String? validateEntitiesFile(String path) {
 /// `severity == 'unsafe'`. CI-friendly: wire
 /// this into the pipeline as a check.
 int exitCodeForDiffs(List<Map<String, Object?>> diffs) {
-  final int unsafeCount =
-      diffs.where((d) => d['severity'] == 'unsafe').length;
+  final int unsafeCount = diffs.where((d) => d['severity'] == 'unsafe').length;
   return unsafeCount > 0 ? 1 : 0;
 }

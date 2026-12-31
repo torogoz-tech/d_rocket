@@ -68,6 +68,13 @@ ILookup<TKey, T> buildLookup<T, TKey>(
   return _LookupImpl<TKey, T>._(grouped);
 }
 
+/// Builds a lookup from an already grouped map. This is shared by the
+/// natural closure API so callers do not need to manufacture an expression
+/// tree for a simple key selector.
+ILookup<TKey, T> buildLookupFromMap<T, TKey>(Map<TKey, List<T>> grouped) {
+  return _LookupImpl<TKey, T>._(grouped);
+}
+
 class _LookupImpl<TKey, T> extends ILookup<TKey, T> {
   _LookupImpl._(this._map);
   final Map<TKey, List<T>> _map;
@@ -116,8 +123,18 @@ extension InMemoryLookupOp<T> on Iterable<T> {
   /// For random access by key (`.containsKey`, ``),
   /// use `Queryable.toLookup_` on a SQL-backed
   /// queryable.
-  ILookup<TKey, T> toLookup_<TKey>({required Expr keySelector}) {
-    final LambdaExpr lambda = _requireLambda('toLookup_', keySelector);
+  ILookup<TKey, T> toLookup_<TKey>({required Object keySelector}) {
+    if (keySelector is TKey Function(T)) {
+      final Map<TKey, List<T>> grouped = <TKey, List<T>>{};
+      for (final T item in this) {
+        grouped.putIfAbsent(keySelector(item), () => <T>[]).add(item);
+      }
+      return buildLookupFromMap<T, TKey>(grouped);
+    }
+    final LambdaExpr lambda = _requireLambda(
+      'toLookup_',
+      keySelector as Expr,
+    );
     return buildLookup<T, TKey>(this, lambda);
   }
 }

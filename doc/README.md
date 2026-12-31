@@ -1,5 +1,10 @@
 # d_rocket — Extended documentation
 
+The 3.0.0 release evidence boundary is tracked in
+[RELEASE_3.0.0_EVIDENCE.md](RELEASE_3.0.0_EVIDENCE.md). It distinguishes
+workspace validation from the external publication, platform and physical
+measurement gates.
+
 This folder is the **complete reference** for the `d_rocket` framework.
 The top-level [README](../README.md) on pub.dev is the landing page;
 this folder is everything you need to actually use the framework
@@ -17,7 +22,7 @@ day-to-day.
 ### Getting started
 
 - **[01 — Overview](01-overview.md)** — what `d_rocket` is, why
-  it exists, the seven layers, and the design philosophy.
+  it exists, the ten layers, and the design philosophy.
 - **[02 — Quickstart](02-quickstart.md)** — a complete runnable
   example from `pubspec.yaml` to a working `Db` query, in
   five minutes.
@@ -26,9 +31,9 @@ day-to-day.
 - **[15 — Why use d_rocket?](15-use-cases.md)** — adoption guidance,
   complete use cases and framework boundaries.
 
-### The seven layers
+### The ten layers
 
-The framework is organized as **seven cooperating layers**. Each
+The framework is organized as **ten cooperating layers**. Each
 layer has its own annotation dialect, its own runtime, and its own
 codegen phase. You can pick the layers you need and ignore the
 rest.
@@ -58,9 +63,17 @@ rest.
 - **[Layer 7 — Forms](2.2-model-driven-forms.md)** — model-driven field
   binding, validation, typed conversion, asynchronous submission state and
   safe construction without requiring d_rocket widgets.
+- **[Layer 8 — Trust, Security & Operations](3.0-platform-contracts.md)** — identity sessions, credential refresh, logout cancellation, redaction, health and correlation.
+- **[Layer 9 — Data Contracts & Interoperability](3.0-platform-contracts.md)** — versioned fingerprints, compatibility reports, JSON Schema and OpenAPI metadata.
+- **[Layer 10 — State & Presentation](10-state-and-presentation.md)** — framework-neutral resource state, cancellation, optimistic updates and optional Flutter projections.
 
 ### Migrations and tooling
 
+- **[2.x → 3.0 migration guide](11-migration-2-x-to-3-0.md)** — coordinated
+  package updates, generated-code checks, identity lifecycle, state contracts,
+  realtime delivery protection and SQLite boundaries.
+- **[2.x API compatibility matrix](2-x-api-compatibility.md)** — preserved
+  surfaces, opt-in 3.0 contracts, engine boundaries and upgrade verification.
 - **[Migrations](10-migrations.md)** — `Migration` base class,
   `MigrationStrategy` (declarative + imperative), the runner's
   upgrade / downgrade logic, and the migration history table.
@@ -131,14 +144,15 @@ Code samples in this documentation follow a few conventions:
 
 ## Versioning and stability
 
-This documentation targets the current `d_rocket` 2.7.0 line. Within the
-`2.x` series:
+This documentation targets the current `d_rocket` 3.0.0 development line. The
+3.0.0 line is a coordinated major release across the runtime and its existing
+engine, builder, Flutter and lint packages:
 
-- **Patch versions** (2.x.y) — bug fixes only. Source-compatible.
-- **Minor versions** (2.x.0) — additive features, new annotations,
+- **Patch versions** (3.x.y) — bug fixes only. Source-compatible.
+- **Minor versions** (3.x.0) — additive features, new annotations,
   new operators. Source-compatible.
-- **Major versions** (x.0.0) — breaking changes. The migration
-  guide will be in [13 — FAQ](13-faq.md#how-do-i-migrate-between-major-versions).
+- **Major versions** (x.0.0) — breaking changes. The 2.x to 3.0 migration
+  guide is [11-migration-2-x-to-3-0.md](11-migration-2-x-to-3-0.md).
 
 See [CHANGELOG.md](../CHANGELOG.md) for the per-release detail.
 

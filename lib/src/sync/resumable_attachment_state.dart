@@ -4,11 +4,15 @@ class ResumableAttachmentState {
     required this.attachmentId,
     required this.totalBytes,
     this.committedBytes = 0,
+    this.validator,
   });
 
   final String attachmentId;
   final int totalBytes;
   final int committedBytes;
+
+  /// Server validator used with `If-Range`, such as an ETag or Last-Modified.
+  final String? validator;
 
   double get progress => totalBytes == 0 ? 1 : committedBytes / totalBytes;
 
@@ -20,6 +24,7 @@ class ResumableAttachmentState {
       attachmentId: attachmentId,
       totalBytes: totalBytes,
       committedBytes: bytes,
+      validator: validator,
     );
   }
 }

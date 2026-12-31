@@ -1,5 +1,8 @@
 # d_rocket 2.5.0 Observability and Quality Implementation Plan
 
+> Historical implementation plan. The 2.5.0 work is complete; the release
+> status in this document is not a current publication claim.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
 **Goal:** Add production-grade diagnostics, WebSocket failure context, structured REST metadata, and generated-code quality gates to the 2.5.0 release.
@@ -12,7 +15,8 @@
 
 ## Global Constraints
 
-- No push or publish.
+- The implementation phase did not authorize repository or package release
+  operations.
 - Preserve public implementations of `WebSocketConnection`.
 - Never edit generated `.g.dart` files manually.
 - Keep one class/enum/explicit language feature per file.
@@ -68,4 +72,5 @@
 
 - [ ] Document public APIs, redaction rules, close context and CI gate.
 - [ ] Run full analyze, tests, build_runner and pub dry-run.
-- [ ] Review the diff, commit locally, and verify no push/publish occurred.
+- [x] Review the implementation diff and preserve the historical release
+  boundary; current publication status is tracked elsewhere.

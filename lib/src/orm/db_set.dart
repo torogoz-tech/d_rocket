@@ -1704,15 +1704,13 @@ class DbSet<T> {
 /// use the unprefixed name.
 String generateUuidV4() {
   final Random random = Random.secure();
-  final List<int> bytes =
-      List<int>.generate(16, (_) => random.nextInt(256));
+  final List<int> bytes = List<int>.generate(16, (_) => random.nextInt(256));
   // Set version to 4 (byte 6: top nibble = 0100).
   bytes[6] = (bytes[6] & 0x0F) | 0x40;
   // Set variant to RFC 4122 (byte 8: top 2 bits = 10).
   bytes[8] = (bytes[8] & 0x3F) | 0x80;
-  final String hex = bytes
-      .map((int b) => b.toRadixString(16).padLeft(2, '0'))
-      .join();
+  final String hex =
+      bytes.map((int b) => b.toRadixString(16).padLeft(2, '0')).join();
   return '${hex.substring(0, 8)}-'
       '${hex.substring(8, 12)}-'
       '${hex.substring(12, 16)}-'

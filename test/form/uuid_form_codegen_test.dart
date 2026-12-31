@@ -28,7 +28,8 @@ void main() {
     await form.state.dispose();
   });
 
-  test('nullable UUIDs accept null and preserve custom error metadata', () async {
+  test('nullable UUIDs accept null and preserve custom error metadata',
+      () async {
     final UuidRequestForm form = UuidRequestForm(
       initialRequestId: '123e4567-e89b-4456-a456-426614174000',
       initialGeneralId: '123e4567-e89b-7456-a456-426614174000',

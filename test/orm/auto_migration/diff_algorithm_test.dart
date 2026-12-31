@@ -186,23 +186,19 @@ void main() {
     });
 
     test('createIndex is safe', () {
-      final SchemaTable oldT = _table('a',
-          columns: <SchemaColumn>[
-            _col('id', isPrimaryKey: true, isAutoIncrement: true),
-            _col('email'),
-          ],
-          indexes: const <SchemaIndex>[]);
-      final SchemaTable newT = _table('a',
-          columns: <SchemaColumn>[
-            _col('id', isPrimaryKey: true, isAutoIncrement: true),
-            _col('email'),
-          ],
-          indexes: <SchemaIndex>[
-            const SchemaIndex(
-              name: 'a_email_idx',
-              columns: <String>['email'],
-            ),
-          ]);
+      final SchemaTable oldT = _table('a', columns: <SchemaColumn>[
+        _col('id', isPrimaryKey: true, isAutoIncrement: true),
+        _col('email'),
+      ], indexes: const <SchemaIndex>[]);
+      final SchemaTable newT = _table('a', columns: <SchemaColumn>[
+        _col('id', isPrimaryKey: true, isAutoIncrement: true),
+        _col('email'),
+      ], indexes: <SchemaIndex>[
+        const SchemaIndex(
+          name: 'a_email_idx',
+          columns: <String>['email'],
+        ),
+      ]);
       final List<SchemaDiff> diffs = computeSchemaDiff(
         _snap(<SchemaTable>[oldT]),
         _snap(<SchemaTable>[newT]),
@@ -213,23 +209,19 @@ void main() {
     });
 
     test('dropIndex is unsafe', () {
-      final SchemaTable oldT = _table('a',
-          columns: <SchemaColumn>[
-            _col('id', isPrimaryKey: true, isAutoIncrement: true),
-            _col('email'),
-          ],
-          indexes: <SchemaIndex>[
-            const SchemaIndex(
-              name: 'a_email_idx',
-              columns: <String>['email'],
-            ),
-          ]);
-      final SchemaTable newT = _table('a',
-          columns: <SchemaColumn>[
-            _col('id', isPrimaryKey: true, isAutoIncrement: true),
-            _col('email'),
-          ],
-          indexes: const <SchemaIndex>[]);
+      final SchemaTable oldT = _table('a', columns: <SchemaColumn>[
+        _col('id', isPrimaryKey: true, isAutoIncrement: true),
+        _col('email'),
+      ], indexes: <SchemaIndex>[
+        const SchemaIndex(
+          name: 'a_email_idx',
+          columns: <String>['email'],
+        ),
+      ]);
+      final SchemaTable newT = _table('a', columns: <SchemaColumn>[
+        _col('id', isPrimaryKey: true, isAutoIncrement: true),
+        _col('email'),
+      ], indexes: const <SchemaIndex>[]);
       final List<SchemaDiff> diffs = computeSchemaDiff(
         _snap(<SchemaTable>[oldT]),
         _snap(<SchemaTable>[newT]),
@@ -239,8 +231,7 @@ void main() {
       expect(diffs[0].severity, DiffSeverity.unsafe);
     });
 
-    test('rename heuristic: drop A + add A with same type suggests RENAME',
-        () {
+    test('rename heuristic: drop A + add A with same type suggests RENAME', () {
       // The "drop" is on a column whose name still
       // appears in the new schema (with the same
       // type). The rename heuristic kicks in.

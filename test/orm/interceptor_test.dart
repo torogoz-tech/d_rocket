@@ -90,8 +90,7 @@ void main() {
       // The row still exists (soft delete).
       final List<Object?> rows =
           await provider.selectAsync('SELECT * FROM user');
-      expect(rows, hasLength(1),
-          reason: 'soft delete: row should still exist');
+      expect(rows, hasLength(1), reason: 'soft delete: row should still exist');
       final Map<String, Object?> first = rows.first as Map<String, Object?>;
       expect(first['deleted_at'], isNotNull,
           reason: 'soft delete: deleted_at should be set');
@@ -135,8 +134,7 @@ void main() {
       await ctx.saveChangesAsync();
 
       final _User saved = (await ctx.user.toListAsync_()).first;
-      expect(saved.name, 'ALICE',
-          reason: 'onEntitySaving mutated the entity');
+      expect(saved.name, 'ALICE', reason: 'onEntitySaving mutated the entity');
     });
   });
 
@@ -156,10 +154,10 @@ void main() {
       // + 1 start + 1 end = 6 events total.
       expect(rec.events.where((e) => e.startsWith('onEntitySaving')),
           hasLength(2));
-      expect(rec.events.where((e) => e.startsWith('onEntitySaved')),
-          hasLength(2));
-      expect(rec.events.where((e) => e == 'onSaveChangesStart:2'),
-          hasLength(1));
+      expect(
+          rec.events.where((e) => e.startsWith('onEntitySaved')), hasLength(2));
+      expect(
+          rec.events.where((e) => e == 'onSaveChangesStart:2'), hasLength(1));
       expect(rec.events.where((e) => e == 'onSaveChangesEnd:2:success'),
           hasLength(1));
     });

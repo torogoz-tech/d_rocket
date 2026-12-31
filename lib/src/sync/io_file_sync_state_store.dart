@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'sync_state_store.dart';
+import '../identity/identity_logout_registration.dart';
+import '../identity/identity_session_manager.dart';
 
 /// Dart VM / server file-backed [SyncStateStore]
 /// that persists the state to a JSON file. The
@@ -78,5 +80,12 @@ class FileSyncStateStore implements SyncStateStore {
     if (await f.exists()) {
       await f.delete();
     }
+  }
+
+  @override
+  IdentityLogoutRegistration registerIdentityLogout(
+    IdentitySessionManager identity,
+  ) {
+    return identity.registerLogoutHandler(clearAsync);
   }
 }

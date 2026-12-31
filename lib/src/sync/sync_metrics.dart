@@ -128,8 +128,8 @@ class SyncMetrics {
     final double p95 = _durations.isEmpty
         ? 0.0
         : (_durations.toList()..sort())[(_durations.length * 0.95)
-            .floor()
-            .clamp(0, _durations.length - 1)]
+                .floor()
+                .clamp(0, _durations.length - 1)]
             .toDouble();
     return SyncMetricsSnapshot(
       roundTrips: _roundTrips,

@@ -51,8 +51,8 @@ void main() {
       );
       try {
         // The table should now exist.
-        final List<Map<String, Object?>> cols = db.provider
-            .select('PRAGMA table_info(books)');
+        final List<Map<String, Object?>> cols =
+            db.provider.select('PRAGMA table_info(books)');
         expect(cols, isNotEmpty);
         // id, title (no extras).
         expect(cols, hasLength(2));
@@ -71,8 +71,7 @@ void main() {
       }
     });
 
-    test(
-        're-open: a second autoMigrate run with the same schema is a no-op',
+    test('re-open: a second autoMigrate run with the same schema is a no-op',
         () async {
       final Db db1 = await Db.inMemory(
         entityMetas: <EntityMeta>[_bookMeta()],
@@ -94,8 +93,7 @@ void main() {
       }
     });
 
-    test('add column: re-open with an extra column applies the diff',
-        () async {
+    test('add column: re-open with an extra column applies the diff', () async {
       // Open with the v1 schema.
       final Db db1 = await Db.inMemory(
         entityMetas: <EntityMeta>[_bookMeta()],
@@ -121,8 +119,8 @@ void main() {
       );
       try {
         // The column should now exist on disk.
-        final List<Map<String, Object?>> cols = db2.provider
-            .select('PRAGMA table_info(books)');
+        final List<Map<String, Object?>> cols =
+            db2.provider.select('PRAGMA table_info(books)');
         final List<String> colNames =
             cols.map((Map<String, Object?> c) => c['name']! as String).toList();
         expect(colNames, containsAll(<String>['id', 'title', 'note']));
@@ -188,15 +186,15 @@ void main() {
         try {
           // The 'title' column should STILL
           // exist (the drop was not applied).
-          final List<Map<String, Object?>> cols = db2.provider
-              .select('PRAGMA table_info(books)');
+          final List<Map<String, Object?>> cols =
+              db2.provider.select('PRAGMA table_info(books)');
           final List<String> colNames = cols
               .map((Map<String, Object?> c) => c['name']! as String)
               .toList();
           expect(colNames, contains('title'));
           // The row should STILL exist.
-          final List<Map<String, Object?>> rows = db2.provider
-              .select('SELECT id, title FROM books');
+          final List<Map<String, Object?>> rows =
+              db2.provider.select('SELECT id, title FROM books');
           expect(rows, hasLength(1));
           expect(rows[0]['title'], 'A');
           // The pending diff should report the
@@ -311,8 +309,8 @@ void main() {
           autoMigrate: true,
         );
         try {
-          final List<Map<String, Object?>> cols = db2.provider
-              .select('PRAGMA table_info(books)');
+          final List<Map<String, Object?>> cols =
+              db2.provider.select('PRAGMA table_info(books)');
           final List<String> colNames = cols
               .map((Map<String, Object?> c) => c['name']! as String)
               .toList();
@@ -365,8 +363,8 @@ void main() {
           // autoMigrate defaults to false
         );
         try {
-          final List<Map<String, Object?>> cols = db2.provider
-              .select('PRAGMA table_info(books)');
+          final List<Map<String, Object?>> cols =
+              db2.provider.select('PRAGMA table_info(books)');
           final List<String> colNames = cols
               .map((Map<String, Object?> c) => c['name']! as String)
               .toList();
@@ -403,8 +401,7 @@ void main() {
         // The schema_state table is not created
         // because the auto-migrator never runs.
         final List<Map<String, Object?>> tables = db.provider
-            .select(
-                "SELECT name FROM sqlite_master WHERE type = 'table' AND "
+            .select("SELECT name FROM sqlite_master WHERE type = 'table' AND "
                 "name = 'd_rocket_schema_state'");
         expect(tables, isEmpty);
       } finally {

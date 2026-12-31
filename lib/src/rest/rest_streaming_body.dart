@@ -1,9 +1,5 @@
-import 'dart:async';
-
 import 'rest_transfer_progress.dart';
-
-typedef RestTransferProgressCallback = void Function(
-    RestTransferProgress progress);
+import 'rest_transfer_progress_callback.dart';
 
 /// A chunked request body for large REST uploads.
 class RestStreamingBody {
@@ -23,14 +19,14 @@ class RestStreamingBody {
     Stream<List<int>> source,
     int? totalBytes,
     RestTransferProgressCallback? onProgress,
-  ) async* {
+  ) {
     int sent = 0;
-    await for (final List<int> chunk in source) {
+    return source.map((List<int> chunk) {
       sent += chunk.length;
       onProgress?.call(
         RestTransferProgress(sentBytes: sent, totalSentBytes: totalBytes),
       );
-      yield chunk;
-    }
+      return chunk;
+    });
   }
 }

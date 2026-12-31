@@ -33,12 +33,21 @@ void main() {
   test('generated schema describes fields and required values', () {
     final Map<String, Object?> schema = ValueModelJsonSchema();
     expect(schema['type'], 'object');
+    final Map<String, Object?> properties =
+        schema['properties']! as Map<String, Object?>;
     expect(
-      (schema['properties']! as Map<String, Object?>).keys,
-      containsAll(<String>['id', 'description', 'labels']),
-    );
+        properties.keys, containsAll(<String>['id', 'description', 'labels']));
     expect(schema['required'], contains('id'));
     expect(schema['required'], isNot(contains('description')));
+    expect(
+        properties['description'], containsPair('anyOf', isA<List<Object?>>()));
+    expect(
+      properties['labels'],
+      containsPair(
+        'items',
+        containsPair('type', 'string'),
+      ),
+    );
   });
 
   test('generic value helpers preserve type parameters and equality', () {

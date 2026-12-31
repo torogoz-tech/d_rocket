@@ -35,7 +35,7 @@ void main() {
 
     expect(response.since, 4);
     expect(provider.isConnected, isTrue);
-    await provider.close();
+    await provider.dispose();
   });
 
   test('maps server push events to pushHandler', () async {
@@ -105,5 +105,59 @@ void main() {
       'Authorization': 'Bearer token-1',
     });
     await provider.close();
+  });
+
+  test('identity logout closes the WebSocket sync provider', () async {
+    final IdentitySessionManager identity = IdentitySessionManager(
+      session: IdentitySession(
+        accessToken: 'active',
+        expiresAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+      ),
+    );
+    final FakeWebSocketConnection connection = FakeWebSocketConnection();
+    final WebSocketSyncProvider provider = WebSocketSyncProvider(
+      url: Uri.parse('wss://example.test/sync'),
+      connectionFactory: () => connection,
+      identity: identity,
+      pushHandler: (PushedSyncChange _) async {},
+    );
+
+    await provider.connect();
+    await identity.logout();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(provider.isConnected, isFalse);
+    await provider.close();
+    await identity.dispose();
+  });
+
+  test('identity logout wins over a connection that is still opening',
+      () async {
+    final IdentitySessionManager identity = IdentitySessionManager(
+      session: IdentitySession(
+        accessToken: 'active',
+        expiresAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+      ),
+    );
+    final Completer<void> connectGate = Completer<void>();
+    final FakeWebSocketConnection connection = FakeWebSocketConnection(
+      connectGate: connectGate.future,
+    );
+    final WebSocketSyncProvider provider = WebSocketSyncProvider(
+      url: Uri.parse('wss://example.test/sync'),
+      connectionFactory: () => connection,
+      identity: identity,
+      pushHandler: (PushedSyncChange _) async {},
+    );
+
+    final Future<void> pendingConnect = provider.connect();
+    await identity.logout();
+    connectGate.complete();
+    await pendingConnect;
+
+    expect(provider.isConnected, isFalse);
+    expect(connection.isConnected, isFalse);
+    await provider.dispose();
+    await identity.dispose();
   });
 }

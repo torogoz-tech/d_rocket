@@ -1348,18 +1348,13 @@ emitted via `fkClause(c)` in the DDL.
 @ForeignKey(
   table: 'customers',
   column: 'id',
-  onDelete: OnDeleteAction.cascade, // not actually exposed as a
-                                   // parameter today — see TODO.
+  onDelete: OnDeleteAction.cascade,
 )
 ```
 
-> **Status (2.0).** The `OnDeleteAction` enum is
-> fully defined on `ColumnMeta.onDelete`, but the
-> `@ForeignKey` annotation does not yet expose it
-> as a parameter. Set it via a hand-written
-> `ColumnMeta` in a test fixture, or wait for the
-> next codegen pass. The `fkClause` helper already
-> emits the correct SQL fragment.
+The builder carries `onDelete` from the annotation into
+the generated `ColumnMeta`, and `EntityMeta.createTableDdl()`
+emits the corresponding `ON DELETE` clause.
 
 ---
 

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../identity/identity_logout_registration.dart';
+import '../identity/identity_session_manager.dart';
 import 'query_cache_entry.dart';
 import 'rest_query_cache_options.dart';
 
@@ -9,10 +11,15 @@ import 'rest_query_cache_options.dart';
 /// same loader and active entries can be refetched by tag invalidation. The
 /// cache does not know about Flutter or a presentation-state package.
 class RestQueryCache {
-  RestQueryCache({RestQueryCacheOptions options = const RestQueryCacheOptions()})
-      : _options = options;
+  RestQueryCache({
+    RestQueryCacheOptions options = const RestQueryCacheOptions(),
+    IdentitySessionManager? identity,
+  }) : _options = options {
+    _identityRegistration = identity?.registerLogoutHandler(clear);
+  }
 
   final RestQueryCacheOptions _options;
+  IdentityLogoutRegistration? _identityRegistration;
   final Map<String, RestQueryCacheEntry> _entries =
       <String, RestQueryCacheEntry>{};
   int _generation = 0;
@@ -84,6 +91,13 @@ class RestQueryCache {
     }
     _entries.clear();
     await Future.wait(closures);
+  }
+
+  /// Clears the cache and unregisters its identity lifecycle callback.
+  Future<void> dispose() async {
+    _identityRegistration?.dispose();
+    _identityRegistration = null;
+    await clear();
   }
 
   Future<Object?> _load(RestQueryCacheEntry entry, int generation) {

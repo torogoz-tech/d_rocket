@@ -37,7 +37,7 @@ class RestClientConfig {
 
   /// Optional cache owned by this generated client instance.
   ///
-  /// When omitted, the generated client falls back to [dRest.queryCache] so
+  /// When omitted, the generated client falls back to `dRest.queryCache` so
   /// existing applications keep their current behavior.
   final RestQueryCache? queryCache;
 

@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the IQueryable class from the d_rocket library, for the Dart programming language.">
+  <title>IQueryable class - d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">d_rocket</a></li>
+    <li><a href="../d_rocket/">d_rocket.dart</a></li>
+    <li class="self-crumb">IQueryable<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class</li>
+  </ol>
+  <div class="self-name">IQueryable</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="d_rocket&#47;d_rocket-library-sidebar.html"
+    data-below-sidebar="d_rocket&#47;IQueryable-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">IQueryable&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class 
+    <a href="https://dart.dev/language/class-modifiers#abstract" class="feature feature-abstract" title="This type can not be directly constructed.">abstract</a>
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>A queryable source of <code>T</code> with deferred execution.</p>
+<p>Iterating the queryable triggers the actual
+computation. Multiple operators (where_, select_,
+orderBy_, …) chain without materialising
+intermediate results.</p>
+<p><code>IQueryable&lt;T&gt;</code> extends <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a> so the
+in-memory provider can be used anywhere an
+<code>Iterable&lt;T&gt;</code> is expected. Note that this means
+LINQ operators use the suffixed names (<code>where_</code>,
+<code>select_</code>) to avoid clashing with the
+closure-based <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a> methods.</p>
+</section>
+
+
+    <section>
+      <dl class="dl-horizontal">
+        
+  <dt>Inheritance</dt>
+  <dd>
+    <ul class="gt-separated dark clazz-relationships">
+      <li><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></li>
+        <li><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></li>
+      <li>IQueryable</li>
+    </ul>
+  </dd>
+
+        
+        
+
+          <dt>Implementers</dt>
+          <dd><ul class="comma-separated clazz-relationships">
+              <li><a href="../d_rocket/EnumerableQuery-class.html">EnumerableQuery</a></li>
+              <li><a href="../d_rocket/NaturalPredicateQueryable-class.html">NaturalPredicateQueryable</a></li>
+              <li><a href="../d_rocket/Queryable-class.html">Queryable</a></li>
+              <li><a href="../d_rocket/SqliteGroupedQueryable-class.html">SqliteGroupedQueryable</a></li>
+              <li><a href="../d_rocket/SqliteJoinedQueryable-class.html">SqliteJoinedQueryable</a></li>
+              <li><a href="../d_rocket/SqliteSelectManyQueryable-class.html">SqliteSelectManyQueryable</a></li>
+          </ul></dd>
+
+        
+  <dt>Available extensions</dt>
+  <dd><ul class="comma-separated clazz-relationships">
+      <li><a href="../d_rocket/AggregatesOp.html">AggregatesOp</a></li>
+      <li><a href="../d_rocket/ConcatOp.html">ConcatOp</a></li>
+      <li><a href="../d_rocket/ConversionMapOps.html">ConversionMapOps</a></li>
+      <li><a href="../d_rocket/ConversionsOp.html">ConversionsOp</a></li>
+      <li><a href="../d_rocket/DistinctOp.html">DistinctOp</a></li>
+      <li><a href="../d_rocket/ElementOp.html">ElementOp</a></li>
+      <li><a href="https://api.flutter.dev/flutter/dart-core/EnumByName.html">EnumByName</a></li>
+      <li><a href="https://api.flutter.dev/flutter/dart-async/FutureIterable.html">FutureIterable</a></li>
+      <li><a href="../d_rocket/GroupByOp.html">GroupByOp</a></li>
+      <li><a href="../d_rocket/InMemoryLookupOp.html">InMemoryLookupOp</a></li>
+      <li><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableComparableExtension.html">IterableComparableExtension</a></li>
+      <li><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableDoubleExtension.html">IterableDoubleExtension</a></li>
+      <li><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a></li>
+      <li><a href="https://api.flutter.dev/flutter/dart-collection/IterableExtensions.html">IterableExtensions</a></li>
+      <li><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIntegerExtension.html">IterableIntegerExtension</a></li>
+      <li><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIterableExtension.html">IterableIterableExtension</a></li>
+      <li><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNullableExtension.html">IterableNullableExtension</a></li>
+      <li><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNumberExtension.html">IterableNumberExtension</a></li>
+      <li><a href="https://api.flutter.dev/flutter/dart-js_interop/IterableToJSIterable.html">IterableToJSIterable</a></li>
+      <li><a href="../d_rocket/JoinOp.html">JoinOp</a></li>
+      <li><a href="https://api.flutter.dev/flutter/dart-collection/NullableIterableExtensions.html">NullableIterableExtensions</a></li>
+      <li><a href="../d_rocket/OfTypeOp.html">OfTypeOp</a></li>
+      <li><a href="../d_rocket/OrderByOp.html">OrderByOp</a></li>
+      <li><a href="../d_rocket/QuantifiersOp.html">QuantifiersOp</a></li>
+      <li><a href="../d_rocket/SelectManyOp.html">SelectManyOp</a></li>
+      <li><a href="../d_rocket/SelectOp.html">SelectOp</a></li>
+      <li><a href="../d_rocket/SetOps.html">SetOps</a></li>
+      <li><a href="../d_rocket/SkipOp.html">SkipOp</a></li>
+      <li><a href="../d_rocket/SkipWhileOp.html">SkipWhileOp</a></li>
+      <li><a href="../d_rocket/TakeOp.html">TakeOp</a></li>
+      <li><a href="../d_rocket/TakeWhileOp.html">TakeWhileOp</a></li>
+      <li><a href="../d_rocket/ThenByOp.html">ThenByOp</a></li>
+      <li><a href="../d_rocket/ToQueryableExtension.html">ToQueryableExtension</a></li>
+      <li><a href="../d_rocket/WhereOp.html">WhereOp</a></li>
+  </ul></dd>
+        
+
+
+      </dl>
+    </section>
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="IQueryable.new" class="callable">
+          <span class="name"><a href="../d_rocket/IQueryable/IQueryable.html">IQueryable</a></span><span class="signature">()</span>
+        </dt>
+        <dd>
+          
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="average" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNumberExtension/average.html">average</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/num-class.html">num</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNumberExtension.html">IterableNumberExtension</a> extension</span>
+      </p>
+  The arithmetic mean of the elements of a non-empty iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="average" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIntegerExtension/average.html">average</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIntegerExtension.html">IterableIntegerExtension</a> extension</span>
+      </p>
+  The arithmetic mean of the elements of a non-empty iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="expression" class="property">
+  <span class="name"><a href="../d_rocket/IQueryable/expression.html">expression</a></span>
+  <span class="signature">&#8594; <a href="../d_rocket/Expr-class.html">Expr</a>?</span>
+  
+
+</dt>
+<dd>
+  The expression that produced this queryable,
+or <code>null</code> for a raw source (e.g.
+<code>users.asQueryable</code> with no operator applied).
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="first" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/first.html">first</a></span>
+  <span class="signature">&#8594; T</span>
+  
+
+</dt>
+<dd class="inherited">
+  The first element.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="firstOrNull" class="property">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-collection/IterableExtensions/firstOrNull.html">firstOrNull</a></span>
+  <span class="signature">&#8594; T?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://api.flutter.dev/flutter/dart-collection/IterableExtensions.html">IterableExtensions</a> extension</span>
+      </p>
+  The first element of this iterator, or <code>null</code> if the iterable is empty.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="firstOrNull" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/firstOrNull.html">firstOrNull</a></span>
+  <span class="signature">&#8594; T?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  The first element, or <code>null</code> if the iterable is empty.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="flattened" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIterableExtension/flattened.html">flattened</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIterableExtension.html">IterableIterableExtension</a> extension</span>
+      </p>
+  The sequential elements of each iterable in this iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="flattenedToList" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIterableExtension/flattenedToList.html">flattenedToList</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIterableExtension.html">IterableIterableExtension</a> extension</span>
+      </p>
+  The sequential elements of each iterable in this iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="flattenedToSet" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIterableExtension/flattenedToSet.html">flattenedToSet</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIterableExtension.html">IterableIterableExtension</a> extension</span>
+      </p>
+  The unique sequential elements of each iterable in this iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="indexed" class="property">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-collection/IterableExtensions/indexed.html">indexed</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">(<span class="field"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>, </span><span class="field"><span class="type-annotation">T</span></span>)</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://api.flutter.dev/flutter/dart-collection/IterableExtensions.html">IterableExtensions</a> extension</span>
+      </p>
+  Pairs of elements of the indices and elements of this iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="isEmpty" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/isEmpty.html">isEmpty</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Whether this collection has no elements.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isNotEmpty" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/isNotEmpty.html">isNotEmpty</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Whether this collection has at least one element.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="iterator" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/iterator.html">iterator</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterator-class.html">Iterator</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  A new <code>Iterator</code> that allows iterating the elements of this <code>Iterable</code>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="last" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/last.html">last</a></span>
+  <span class="signature">&#8594; T</span>
+  
+
+</dt>
+<dd class="inherited">
+  The last element.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="lastOrNull" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/lastOrNull.html">lastOrNull</a></span>
+  <span class="signature">&#8594; T?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  The last element, or <code>null</code> if the iterable is empty.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="lastOrNull" class="property">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-collection/IterableExtensions/lastOrNull.html">lastOrNull</a></span>
+  <span class="signature">&#8594; T?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://api.flutter.dev/flutter/dart-collection/IterableExtensions.html">IterableExtensions</a> extension</span>
+      </p>
+  The last element of this iterable, or <code>null</code> if the iterable is empty.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="length" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/length.html">length</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The number of elements in this <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="max" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNumberExtension/max.html">max</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/num-class.html">num</a></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/num-class.html">num</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNumberExtension.html">IterableNumberExtension</a> extension</span>
+      </p>
+  A maximal element of the iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="max" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableDoubleExtension/max.html">max</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableDoubleExtension.html">IterableDoubleExtension</a> extension</span>
+      </p>
+  A maximal element of the iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="max" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableComparableExtension/max.html">max</a></span>
+  <span class="signature">&#8594; T</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableComparableExtension.html">IterableComparableExtension</a> extension</span>
+      </p>
+  A maximal element of the iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="max" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIntegerExtension/max.html">max</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIntegerExtension.html">IterableIntegerExtension</a> extension</span>
+      </p>
+  A maximal element of the iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="maxOrNull" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableDoubleExtension/maxOrNull.html">maxOrNull</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a>?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableDoubleExtension.html">IterableDoubleExtension</a> extension</span>
+      </p>
+  A maximal element of the iterable, or <code>null</code> if the iterable is empty.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="maxOrNull" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNumberExtension/maxOrNull.html">maxOrNull</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/num-class.html">num</a>?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/num-class.html">num</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNumberExtension.html">IterableNumberExtension</a> extension</span>
+      </p>
+  A maximal element of the iterable, or <code>null</code> if the iterable is empty.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="maxOrNull" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableComparableExtension/maxOrNull.html">maxOrNull</a></span>
+  <span class="signature">&#8594; T?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableComparableExtension.html">IterableComparableExtension</a> extension</span>
+      </p>
+  A maximal element of the iterable, or <code>null</code> if the iterable is empty.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="maxOrNull" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIntegerExtension/maxOrNull.html">maxOrNull</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIntegerExtension.html">IterableIntegerExtension</a> extension</span>
+      </p>
+  A maximal element of the iterable, or <code>null</code> if the iterable is empty.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="min" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableDoubleExtension/min.html">min</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableDoubleExtension.html">IterableDoubleExtension</a> extension</span>
+      </p>
+  A minimal element of the iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="min" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNumberExtension/min.html">min</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/num-class.html">num</a></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/num-class.html">num</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNumberExtension.html">IterableNumberExtension</a> extension</span>
+      </p>
+  A minimal element of the iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="min" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableComparableExtension/min.html">min</a></span>
+  <span class="signature">&#8594; T</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableComparableExtension.html">IterableComparableExtension</a> extension</span>
+      </p>
+  A minimal element of the iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="min" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIntegerExtension/min.html">min</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIntegerExtension.html">IterableIntegerExtension</a> extension</span>
+      </p>
+  A minimal element of the iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="minOrNull" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIntegerExtension/minOrNull.html">minOrNull</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIntegerExtension.html">IterableIntegerExtension</a> extension</span>
+      </p>
+  A minimal element of the iterable, or <code>null</code> it the iterable is empty.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="minOrNull" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableDoubleExtension/minOrNull.html">minOrNull</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a>?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableDoubleExtension.html">IterableDoubleExtension</a> extension</span>
+      </p>
+  A minimal element of the iterable, or <code>null</code> it the iterable is empty.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="minOrNull" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNumberExtension/minOrNull.html">minOrNull</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/num-class.html">num</a>?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/num-class.html">num</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNumberExtension.html">IterableNumberExtension</a> extension</span>
+      </p>
+  A minimal element of the iterable, or <code>null</code> it the iterable is empty.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="minOrNull" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableComparableExtension/minOrNull.html">minOrNull</a></span>
+  <span class="signature">&#8594; T?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableComparableExtension.html">IterableComparableExtension</a> extension</span>
+      </p>
+  A minimal element of the iterable, or <code>null</code> it the iterable is empty.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="nonNulls" class="property">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-collection/NullableIterableExtensions/nonNulls.html">nonNulls</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T?</span>&gt;</span>,
+        provided by the <a href="https://api.flutter.dev/flutter/dart-collection/NullableIterableExtensions.html">NullableIterableExtensions</a> extension</span>
+      </p>
+  The non-<code>null</code> elements of this iterable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="provider" class="property">
+  <span class="name"><a href="../d_rocket/IQueryable/provider.html">provider</a></span>
+  <span class="signature">&#8594; <a href="../d_rocket/IQueryProvider-class.html">IQueryProvider</a></span>
+  
+
+</dt>
+<dd>
+  The provider that owns this queryable.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="single" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/single.html">single</a></span>
+  <span class="signature">&#8594; T</span>
+  
+
+</dt>
+<dd class="inherited">
+  Checks that this iterable has only one element, and returns that element.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="singleOrNull" class="property">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-collection/IterableExtensions/singleOrNull.html">singleOrNull</a></span>
+  <span class="signature">&#8594; T?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://api.flutter.dev/flutter/dart-collection/IterableExtensions.html">IterableExtensions</a> extension</span>
+      </p>
+  The single element of this iterator, or <code>null</code>.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="singleOrNull" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/singleOrNull.html">singleOrNull</a></span>
+  <span class="signature">&#8594; T?</span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  The single element of the iterable, or <code>null</code>.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="sum" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIntegerExtension/sum.html">sum</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableIntegerExtension.html">IterableIntegerExtension</a> extension</span>
+      </p>
+  The sum of the elements.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="sum" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableDoubleExtension/sum.html">sum</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableDoubleExtension.html">IterableDoubleExtension</a> extension</span>
+      </p>
+  The sum of the elements.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="sum" class="property">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNumberExtension/sum.html">sum</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/num-class.html">num</a></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/num-class.html">num</a></span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNumberExtension.html">IterableNumberExtension</a> extension</span>
+      </p>
+  The sum of the elements.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="toJSIterable" class="property">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-js_interop/IterableToJSIterable/toJSIterable.html">toJSIterable</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-js_interop/JSIterable-extension-type.html">JSIterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://api.flutter.dev/flutter/dart-js_interop/IterableToJSIterable.html">IterableToJSIterable</a> extension</span>
+      </p>
+  A <a href="https://api.flutter.dev/flutter/dart-js_interop/JSIterable-extension-type.html">JSIterable</a> wrapper that proxies to the Dart iterable API.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="wait" class="property">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-async/FutureIterable/wait.html">wait</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span>,
+        provided by the <a href="https://api.flutter.dev/flutter/dart-async/FutureIterable.html">FutureIterable</a> extension</span>
+      </p>
+  Waits for futures in parallel.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="aggregate_" class="callable">
+  <span class="name"><a href="../d_rocket/AggregatesOp/aggregate_.html">aggregate_</a></span><span class="signature">&lt;<wbr><span class="type-parameter">TResult</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="aggregate_-param-seed"><span>required</span> <span class="type-annotation">TResult</span> <span class="parameter-name">seed</span>, </span><span class="parameter" id="aggregate_-param-func"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">func</span></span>})
+    <span class="returntype parameter">&#8594; TResult</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/AggregatesOp.html">AggregatesOp</a> extension</span>
+      </p>
+  Applies an accumulator function over the source.
+  
+
+</dd>
+
+        <dt id="all_" class="callable">
+  <span class="name"><a href="../d_rocket/QuantifiersOp/all_.html">all_</a></span><span class="signature">(<wbr><span class="parameter" id="all_-param-predicate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">predicate</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/QuantifiersOp.html">QuantifiersOp</a> extension</span>
+      </p>
+  Returns <code>true</code> if all elements satisfy <code>predicate</code>. Vacuously
+true for an empty source.
+  
+
+</dd>
+
+        <dt id="and_" class="callable">
+  <span class="name"><a href="../d_rocket/WhereOp/and_.html">and_</a></span><span class="signature">(<wbr><span class="parameter" id="and_-param-predicate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">predicate</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/WhereOp.html">WhereOp</a> extension</span>
+      </p>
+  Appends an AND predicate using the natural closure syntax.
+  
+
+</dd>
+
+        <dt id="any" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/any.html">any</a></span><span class="signature">(<wbr><span class="parameter" id="any-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Checks whether any element of this iterable satisfies <code>test</code>.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="any_" class="callable">
+  <span class="name"><a href="../d_rocket/QuantifiersOp/any_.html">any_</a></span><span class="signature">(<wbr>{<span class="parameter" id="any_-param-where"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">where</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/QuantifiersOp.html">QuantifiersOp</a> extension</span>
+      </p>
+  Returns <code>true</code> if the source has at least one element, or if at
+least one element satisfies the optional <code>where</code> predicate.
+  
+
+</dd>
+
+        <dt id="asEnumerable_" class="callable">
+  <span class="name"><a href="../d_rocket/ConversionsOp/asEnumerable_.html">asEnumerable_</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ConversionsOp.html">ConversionsOp</a> extension</span>
+      </p>
+  Returns the queryable as a plain <code>Iterable&lt;T&gt;</code>. Useful at the
+boundary between LINQ code and <code>dart:core</code> collection APIs.
+  
+
+</dd>
+
+        <dt id="asNameMap" class="callable">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/EnumByName/asNameMap.html">asNameMap</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://api.flutter.dev/flutter/dart-core/EnumByName.html">EnumByName</a> extension</span>
+      </p>
+  Creates a map from the names of enum values to the values.
+  
+
+</dd>
+
+        <dt id="asQueryable" class="callable">
+  <span class="name"><a href="../d_rocket/ToQueryableExtension/asQueryable.html">asQueryable</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ToQueryableExtension.html">ToQueryableExtension</a> extension</span>
+      </p>
+  Returns an <a href="../d_rocket/IQueryable-class.html">IQueryable</a> view over this
+<a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a>. The conversion is cheap — no
+elements are iterated until you call a
+terminal operator (e.g. <code>toList</code>, <code>forEach</code>,
+<code>first</code>).
+  
+
+</dd>
+
+        <dt id="average_" class="callable">
+  <span class="name"><a href="../d_rocket/AggregatesOp/average_.html">average_</a></span><span class="signature">(<wbr><span class="parameter" id="average_-param-selector"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">selector</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/AggregatesOp.html">AggregatesOp</a> extension</span>
+      </p>
+  Returns the arithmetic mean of the values produced by the
+<code>selector</code> LambdaExpr. Throws <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> on an empty source.
+  
+
+</dd>
+
+        <dt id="byName" class="callable">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/EnumByName/byName.html">byName</a></span><span class="signature">(<wbr><span class="parameter" id="byName-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span></span>)
+    <span class="returntype parameter">&#8594; T</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://api.flutter.dev/flutter/dart-core/EnumByName.html">EnumByName</a> extension</span>
+      </p>
+  Finds the enum value in this list with name <code>name</code>.
+  
+
+</dd>
+
+        <dt id="cast" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/cast.html">cast</a></span><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A view of this iterable as an iterable of <code>R</code> instances.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="cast_" class="callable">
+  <span class="name"><a href="../d_rocket/ConversionsOp/cast_.html">cast_</a></span><span class="signature">&lt;<wbr><span class="type-parameter">TResult</span>&gt;</span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">TResult</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ConversionsOp.html">ConversionsOp</a> extension</span>
+      </p>
+  Casts each element of the source to <code>TResult</code>. Returns an
+<code>IQueryable&lt;TResult&gt;</code> whose elements are the cast results.
+  
+
+</dd>
+
+        <dt id="concat_" class="callable">
+  <span class="name"><a href="../d_rocket/ConcatOp/concat_.html">concat_</a></span><span class="signature">(<wbr><span class="parameter" id="concat_-param-other"><span class="type-annotation"><a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ConcatOp.html">ConcatOp</a> extension</span>
+      </p>
+  Concatenates this queryable with <code>other</code>.
+  
+
+</dd>
+
+        <dt id="contains" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/contains.html">contains</a></span><span class="signature">(<wbr><span class="parameter" id="contains-param-element"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">element</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Whether the collection contains an element equal to <code>element</code>.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="contains_" class="callable">
+  <span class="name"><a href="../d_rocket/QuantifiersOp/contains_.html">contains_</a></span><span class="signature">(<wbr><span class="parameter" id="contains_-param-value"><span class="type-annotation">T</span> <span class="parameter-name">value</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/QuantifiersOp.html">QuantifiersOp</a> extension</span>
+      </p>
+  Returns <code>true</code> if <code>value</code> is an element of the source, compared
+with <code>==</code> (and <code>hashCode</code>).
+  
+
+</dd>
+
+        <dt id="count_" class="callable">
+  <span class="name"><a href="../d_rocket/AggregatesOp/count_.html">count_</a></span><span class="signature">(<wbr>{<span class="parameter" id="count_-param-where"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">where</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/AggregatesOp.html">AggregatesOp</a> extension</span>
+      </p>
+  Returns the number of elements in the source. If <code>where</code> is
+provided, only elements matching the predicate are counted.
+  
+
+</dd>
+
+        <dt id="distinct_" class="callable">
+  <span class="name"><a href="../d_rocket/DistinctOp/distinct_.html">distinct_</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/DistinctOp.html">DistinctOp</a> extension</span>
+      </p>
+  Returns the elements of the source with duplicates removed.
+  
+
+</dd>
+
+        <dt id="elementAt" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/elementAt.html">elementAt</a></span><span class="signature">(<wbr><span class="parameter" id="elementAt-param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span></span>)
+    <span class="returntype parameter">&#8594; T</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Returns the <code>index</code>th element.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="elementAt_" class="callable">
+  <span class="name"><a href="../d_rocket/ElementOp/elementAt_.html">elementAt_</a></span><span class="signature">(<wbr><span class="parameter" id="elementAt_-param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span></span>)
+    <span class="returntype parameter">&#8594; T</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ElementOp.html">ElementOp</a> extension</span>
+      </p>
+  Returns the element at <code>index</code>. Throws <a href="https://api.flutter.dev/flutter/dart-core/RangeError-class.html">RangeError</a> on
+out-of-range indices.
+  
+
+</dd>
+
+        <dt id="elementAtOrDefault_" class="callable">
+  <span class="name"><a href="../d_rocket/ElementOp/elementAtOrDefault_.html">elementAtOrDefault_</a></span><span class="signature">(<wbr><span class="parameter" id="elementAtOrDefault_-param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span></span>)
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ElementOp.html">ElementOp</a> extension</span>
+      </p>
+  Returns the element at <code>index</code> or <code>null</code> if the index is
+out-of-range.
+  
+
+</dd>
+
+        <dt id="elementAtOrNull" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/elementAtOrNull.html">elementAtOrNull</a></span><span class="signature">(<wbr><span class="parameter" id="elementAtOrNull-param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span></span>)
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  The <code>index</code>th element, or <code>null</code> if there is no such element.
+  
+
+</dd>
+
+        <dt id="elementAtOrNull" class="callable">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-collection/IterableExtensions/elementAtOrNull.html">elementAtOrNull</a></span><span class="signature">(<wbr><span class="parameter" id="elementAtOrNull-param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span></span>)
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://api.flutter.dev/flutter/dart-collection/IterableExtensions.html">IterableExtensions</a> extension</span>
+      </p>
+  The element at position <code>index</code> of this iterable, or <code>null</code>.
+  
+
+</dd>
+
+        <dt id="every" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/every.html">every</a></span><span class="signature">(<wbr><span class="parameter" id="every-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Checks whether every element of this iterable satisfies <code>test</code>.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="except_" class="callable">
+  <span class="name"><a href="../d_rocket/SetOps/except_.html">except_</a></span><span class="signature">(<wbr><span class="parameter" id="except_-param-other"><span class="type-annotation"><a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/SetOps.html">SetOps</a> extension</span>
+      </p>
+  Returns the set difference: elements in this queryable that are
+not in the other queryable.
+  
+
+</dd>
+
+        <dt id="expand" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/expand.html">expand</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="expand-param-toElements"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">toElements</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Expands each element of this <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a> into zero or more elements.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="expandIndexed" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/expandIndexed.html">expandIndexed</a></span><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="expandIndexed-param-expand"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span> <span class="parameter-name">expand</span>(<span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Expands each element and index to a number of elements in a new iterable.
+  
+
+</dd>
+
+        <dt id="first_" class="callable">
+  <span class="name"><a href="../d_rocket/ElementOp/first_.html">first_</a></span><span class="signature">(<wbr>{<span class="parameter" id="first_-param-where"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">where</span></span>})
+    <span class="returntype parameter">&#8594; T</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ElementOp.html">ElementOp</a> extension</span>
+      </p>
+  Returns the first element of the source, or the first element
+matching the optional <code>where</code> predicate.
+  
+
+</dd>
+
+        <dt id="firstOrDefault_" class="callable">
+  <span class="name"><a href="../d_rocket/ElementOp/firstOrDefault_.html">firstOrDefault_</a></span><span class="signature">(<wbr>{<span class="parameter" id="firstOrDefault_-param-where"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">where</span></span>})
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ElementOp.html">ElementOp</a> extension</span>
+      </p>
+  Returns the first element of the source, or <code>null</code> if the source
+is empty (or no element matches the optional <code>where</code> predicate).
+  
+
+</dd>
+
+        <dt id="firstWhere" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/firstWhere.html">firstWhere</a></span><span class="signature">(<wbr><span class="parameter" id="firstWhere-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>), {</span><span class="parameter" id="firstWhere-param-orElse"><span class="type-annotation">T</span> <span class="parameter-name">orElse</span>()?</span>})
+    <span class="returntype parameter">&#8594; T</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The first element that satisfies the given predicate <code>test</code>.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="firstWhereIndexedOrNull" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/firstWhereIndexedOrNull.html">firstWhereIndexedOrNull</a></span><span class="signature">(<wbr><span class="parameter" id="firstWhereIndexedOrNull-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  The first element whose value and index satisfies <code>test</code>.
+  
+
+</dd>
+
+        <dt id="firstWhereOrNull" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/firstWhereOrNull.html">firstWhereOrNull</a></span><span class="signature">(<wbr><span class="parameter" id="firstWhereOrNull-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  The first element satisfying <code>test</code>, or <code>null</code> if there are none.
+  
+
+</dd>
+
+        <dt id="fold" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/fold.html">fold</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="fold-param-initialValue"><span class="type-annotation">T</span> <span class="parameter-name">initialValue</span>, </span><span class="parameter" id="fold-param-combine"><span class="type-annotation">T</span> <span class="parameter-name">combine</span>(<span class="parameter" id="param-previousValue"><span class="type-annotation">T</span> <span class="parameter-name">previousValue</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; T</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Reduces a collection to a single value by iteratively combining each
+element of the collection with an existing value
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="foldIndexed" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/foldIndexed.html">foldIndexed</a></span><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="foldIndexed-param-initialValue"><span class="type-annotation">R</span> <span class="parameter-name">initialValue</span>, </span><span class="parameter" id="foldIndexed-param-combine"><span class="type-annotation">R</span> <span class="parameter-name">combine</span>(<span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-previous"><span class="type-annotation">R</span> <span class="parameter-name">previous</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; R</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Combine the elements with a value and the current index.
+  
+
+</dd>
+
+        <dt id="followedBy" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/followedBy.html">followedBy</a></span><span class="signature">(<wbr><span class="parameter" id="followedBy-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Creates the lazy concatenation of this iterable and <code>other</code>.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="forEach" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/forEach.html">forEach</a></span><span class="signature">(<wbr><span class="parameter" id="forEach-param-action"><span class="type-annotation">void</span> <span class="parameter-name">action</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invokes <code>action</code> on each element of this iterable in iteration order.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="forEachIndexed" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/forEachIndexed.html">forEachIndexed</a></span><span class="signature">(<wbr><span class="parameter" id="forEachIndexed-param-action"><span class="type-annotation">void</span> <span class="parameter-name">action</span>(<span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Takes an action for each element.
+  
+
+</dd>
+
+        <dt id="forEachIndexedWhile" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/forEachIndexedWhile.html">forEachIndexedWhile</a></span><span class="signature">(<wbr><span class="parameter" id="forEachIndexedWhile-param-action"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">action</span>(<span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Takes an action for each element and index as long as desired.
+  
+
+</dd>
+
+        <dt id="forEachWhile" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/forEachWhile.html">forEachWhile</a></span><span class="signature">(<wbr><span class="parameter" id="forEachWhile-param-action"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">action</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Takes an action for each element as long as desired.
+  
+
+</dd>
+
+        <dt id="groupBy_" class="callable">
+  <span class="name"><a href="../d_rocket/GroupByOp/groupBy_.html">groupBy_</a></span><span class="signature">&lt;<wbr><span class="type-parameter">TKey</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="groupBy_-param-keySelector"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">keySelector</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/IGrouping-class.html">IGrouping</a><span class="signature">&lt;<wbr><span class="type-parameter">TKey</span>, <span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/GroupByOp.html">GroupByOp</a> extension</span>
+      </p>
+  Groups elements by the value produced by <code>keySelector</code>.
+  
+
+</dd>
+
+        <dt id="groupFoldBy" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/groupFoldBy.html">groupFoldBy</a></span><span class="signature">&lt;<wbr><span class="type-parameter">K</span>, <span class="type-parameter">G</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="groupFoldBy-param-keyOf"><span class="type-annotation">K</span> <span class="parameter-name">keyOf</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>), </span><span class="parameter" id="groupFoldBy-param-combine"><span class="type-annotation">G</span> <span class="parameter-name">combine</span>(<span class="parameter" id="param-previous"><span class="type-annotation">G?</span> <span class="parameter-name">previous</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter">K</span>, <span class="type-parameter">G</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Groups elements by <code>keyOf</code> then folds the elements in each group.
+  
+
+</dd>
+
+        <dt id="groupJoin_" class="callable">
+  <span class="name"><a href="../d_rocket/JoinOp/groupJoin_.html">groupJoin_</a></span><span class="signature">&lt;<wbr><span class="type-parameter">TInner</span>, <span class="type-parameter">TKey</span>, <span class="type-parameter">TResult</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="groupJoin_-param-inner"><span>required</span> <span class="type-annotation"><a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">TInner</span>&gt;</span></span> <span class="parameter-name">inner</span>, </span><span class="parameter" id="groupJoin_-param-outerKeySelector"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">outerKeySelector</span>, </span><span class="parameter" id="groupJoin_-param-innerKeySelector"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">innerKeySelector</span>, </span><span class="parameter" id="groupJoin_-param-resultSelector"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">resultSelector</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">TResult</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">TOuter</span>&gt;</span>,
+        provided by the <a href="../d_rocket/JoinOp.html">JoinOp</a> extension</span>
+      </p>
+  LEFT OUTER JOIN: each outer element is paired with a list of
+matching inner elements (the list is empty if no match).
+  
+
+</dd>
+
+        <dt id="groupListsBy" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/groupListsBy.html">groupListsBy</a></span><span class="signature">&lt;<wbr><span class="type-parameter">K</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="groupListsBy-param-keyOf"><span class="type-annotation">K</span> <span class="parameter-name">keyOf</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter">K</span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Groups elements into lists by <code>keyOf</code>.
+  
+
+</dd>
+
+        <dt id="groupSetsBy" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/groupSetsBy.html">groupSetsBy</a></span><span class="signature">&lt;<wbr><span class="type-parameter">K</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="groupSetsBy-param-keyOf"><span class="type-annotation">K</span> <span class="parameter-name">keyOf</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter">K</span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Groups elements into sets by <code>keyOf</code>.
+  
+
+</dd>
+
+        <dt id="intersect_" class="callable">
+  <span class="name"><a href="../d_rocket/SetOps/intersect_.html">intersect_</a></span><span class="signature">(<wbr><span class="parameter" id="intersect_-param-other"><span class="type-annotation"><a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/SetOps.html">SetOps</a> extension</span>
+      </p>
+  Returns the set intersection of this queryable and the other queryable.
+  
+
+</dd>
+
+        <dt id="isSorted" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableComparableExtension/isSorted.html">isSorted</a></span><span class="signature">(<wbr>[<span class="parameter" id="isSorted-param-compare"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Comparator.html">Comparator</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">compare</span></span>])
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableComparableExtension.html">IterableComparableExtension</a> extension</span>
+      </p>
+  Whether the elements are sorted by the <code>compare</code> ordering.
+  
+
+</dd>
+
+        <dt id="isSorted" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/isSorted.html">isSorted</a></span><span class="signature">(<wbr><span class="parameter" id="isSorted-param-compare"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Comparator.html">Comparator</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">compare</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Whether the elements are sorted by the <code>compare</code> ordering.
+  
+
+</dd>
+
+        <dt id="isSortedBy" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/isSortedBy.html">isSortedBy</a></span><span class="signature">&lt;<wbr><span class="type-parameter">K extends <a href="https://api.flutter.dev/flutter/dart-core/Comparable-class.html">Comparable</a><span class="signature">&lt;<wbr><span class="type-parameter">K</span>&gt;</span></span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="isSortedBy-param-keyOf"><span class="type-annotation">K</span> <span class="parameter-name">keyOf</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Whether the elements are sorted by their <code>keyOf</code> property.
+  
+
+</dd>
+
+        <dt id="isSortedByCompare" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/isSortedByCompare.html">isSortedByCompare</a></span><span class="signature">&lt;<wbr><span class="type-parameter">K</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="isSortedByCompare-param-keyOf"><span class="type-annotation">K</span> <span class="parameter-name">keyOf</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>), </span><span class="parameter" id="isSortedByCompare-param-compare"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Comparator.html">Comparator</a><span class="signature">&lt;<wbr><span class="type-parameter">K</span>&gt;</span></span> <span class="parameter-name">compare</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Whether the elements are <code>compare</code>-sorted by their <code>keyOf</code> property.
+  
+
+</dd>
+
+        <dt id="join" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/join.html">join</a></span><span class="signature">(<wbr>[<span class="parameter" id="join-param-separator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">separator</span> = <span class="default-value">&quot;&quot;</span></span>])
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Converts each element to a <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a> and concatenates the strings.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="join_" class="callable">
+  <span class="name"><a href="../d_rocket/JoinOp/join_.html">join_</a></span><span class="signature">&lt;<wbr><span class="type-parameter">TInner</span>, <span class="type-parameter">TKey</span>, <span class="type-parameter">TResult</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="join_-param-inner"><span>required</span> <span class="type-annotation"><a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">TInner</span>&gt;</span></span> <span class="parameter-name">inner</span>, </span><span class="parameter" id="join_-param-outerKeySelector"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">outerKeySelector</span>, </span><span class="parameter" id="join_-param-innerKeySelector"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">innerKeySelector</span>, </span><span class="parameter" id="join_-param-resultSelector"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">resultSelector</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">TResult</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">TOuter</span>&gt;</span>,
+        provided by the <a href="../d_rocket/JoinOp.html">JoinOp</a> extension</span>
+      </p>
+  INNER JOIN: pairs each element of this queryable with elements of
+<code>inner</code> whose key matches the outer element's key.
+  
+
+</dd>
+
+        <dt id="lastBy" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/lastBy.html">lastBy</a></span><span class="signature">&lt;<wbr><span class="type-parameter">K</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="lastBy-param-key"><span class="type-annotation">K</span> <span class="parameter-name">key</span>(<span class="parameter" id="param-"><span class="type-annotation">T</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter">K</span>, <span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Associates the elements in <code>this</code> by the value returned by <code>key</code>.
+  
+
+</dd>
+
+        <dt id="lastWhere" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/lastWhere.html">lastWhere</a></span><span class="signature">(<wbr><span class="parameter" id="lastWhere-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>), {</span><span class="parameter" id="lastWhere-param-orElse"><span class="type-annotation">T</span> <span class="parameter-name">orElse</span>()?</span>})
+    <span class="returntype parameter">&#8594; T</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The last element that satisfies the given predicate <code>test</code>.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="lastWhereIndexedOrNull" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/lastWhereIndexedOrNull.html">lastWhereIndexedOrNull</a></span><span class="signature">(<wbr><span class="parameter" id="lastWhereIndexedOrNull-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  The last element whose index and value satisfies <code>test</code>.
+  
+
+</dd>
+
+        <dt id="lastWhereOrNull" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/lastWhereOrNull.html">lastWhereOrNull</a></span><span class="signature">(<wbr><span class="parameter" id="lastWhereOrNull-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  The last element satisfying <code>test</code>, or <code>null</code> if there are none.
+  
+
+</dd>
+
+        <dt id="longCount_" class="callable">
+  <span class="name"><a href="../d_rocket/AggregatesOp/longCount_.html">longCount_</a></span><span class="signature">(<wbr>{<span class="parameter" id="longCount_-param-where"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">where</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/AggregatesOp.html">AggregatesOp</a> extension</span>
+      </p>
+  Same as <a href="../d_rocket/AggregatesOp/count_.html">count_</a> but kept for API parity with C# LINQ. On the
+Dart VM <code>int</code> is 64-bit on native, so there is no overflow risk
+in practice; this method exists for naming consistency.
+  
+
+</dd>
+
+        <dt id="map" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/map.html">map</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="map-param-toElement"><span class="type-annotation">T</span> <span class="parameter-name">toElement</span>(<span class="parameter" id="param-e"><span class="type-annotation">T</span> <span class="parameter-name">e</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The current elements of this iterable modified by <code>toElement</code>.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="mapIndexed" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/mapIndexed.html">mapIndexed</a></span><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="mapIndexed-param-convert"><span class="type-annotation">R</span> <span class="parameter-name">convert</span>(<span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Maps each element and its index to a new value.
+  
+
+</dd>
+
+        <dt id="max_" class="callable">
+  <span class="name"><a href="../d_rocket/AggregatesOp/max_.html">max_</a></span><span class="signature">(<wbr><span class="parameter" id="max_-param-selector"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">selector</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/AggregatesOp.html">AggregatesOp</a> extension</span>
+      </p>
+  Returns the largest value produced by the <code>selector</code>
+LambdaExpr. Throws <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> on an empty source.
+  
+
+</dd>
+
+        <dt id="min_" class="callable">
+  <span class="name"><a href="../d_rocket/AggregatesOp/min_.html">min_</a></span><span class="signature">(<wbr><span class="parameter" id="min_-param-selector"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">selector</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/AggregatesOp.html">AggregatesOp</a> extension</span>
+      </p>
+  Returns the smallest value produced by the <code>selector</code>
+LambdaExpr. Throws <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> on an empty source.
+  
+
+</dd>
+
+        <dt id="none" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/none.html">none</a></span><span class="signature">(<wbr><span class="parameter" id="none-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Whether no element satisfies <code>test</code>.
+  
+
+</dd>
+
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="ofType_" class="callable">
+  <span class="name"><a href="../d_rocket/OfTypeOp/ofType_.html">ofType_</a></span><span class="signature">&lt;<wbr><span class="type-parameter">TResult</span>&gt;</span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">TResult</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/OfTypeOp.html">OfTypeOp</a> extension</span>
+      </p>
+  Returns the elements whose runtime type is a subtype of <code>TResult</code>.
+  
+
+</dd>
+
+        <dt id="or_" class="callable">
+  <span class="name"><a href="../d_rocket/WhereOp/or_.html">or_</a></span><span class="signature">(<wbr><span class="parameter" id="or_-param-predicate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">predicate</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/WhereOp.html">WhereOp</a> extension</span>
+      </p>
+  Appends an OR predicate using the natural closure syntax.
+  
+
+</dd>
+
+        <dt id="orderBy_" class="callable">
+  <span class="name"><a href="../d_rocket/OrderByOp/orderBy_.html">orderBy_</a></span><span class="signature">(<wbr><span class="parameter" id="orderBy_-param-keySelector"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">keySelector</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/OrderByOp.html">OrderByOp</a> extension</span>
+      </p>
+  Sorts the elements in ascending order of the values produced by
+<code>keySelector</code>.
+  
+
+</dd>
+
+        <dt id="orderByDescending_" class="callable">
+  <span class="name"><a href="../d_rocket/OrderByOp/orderByDescending_.html">orderByDescending_</a></span><span class="signature">(<wbr><span class="parameter" id="orderByDescending_-param-keySelector"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">keySelector</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/OrderByOp.html">OrderByOp</a> extension</span>
+      </p>
+  Sorts the elements in descending order of the values produced by
+<code>keySelector</code>.
+  
+
+</dd>
+
+        <dt id="reduce" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/reduce.html">reduce</a></span><span class="signature">(<wbr><span class="parameter" id="reduce-param-combine"><span class="type-annotation">T</span> <span class="parameter-name">combine</span>(<span class="parameter" id="param-value"><span class="type-annotation">T</span> <span class="parameter-name">value</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; T</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Reduces a collection to a single value by iteratively combining elements
+of the collection using the provided function.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="reduceIndexed" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/reduceIndexed.html">reduceIndexed</a></span><span class="signature">(<wbr><span class="parameter" id="reduceIndexed-param-combine"><span class="type-annotation">T</span> <span class="parameter-name">combine</span>(<span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-previous"><span class="type-annotation">T</span> <span class="parameter-name">previous</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; T</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Combine the elements with each other and the current index.
+  
+
+</dd>
+
+        <dt id="sample" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/sample.html">sample</a></span><span class="signature">(<wbr><span class="parameter" id="sample-param-count"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">count</span>, [</span><span class="parameter" id="sample-param-random"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-math/Random-class.html">Random</a>?</span> <span class="parameter-name">random</span></span>])
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Selects <code>count</code> elements at random from this iterable.
+  
+
+</dd>
+
+        <dt id="select_" class="callable">
+  <span class="name"><a href="../d_rocket/SelectOp/select_.html">select_</a></span><span class="signature">&lt;<wbr><span class="type-parameter">TResult</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="select_-param-selector"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">selector</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">TResult</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/SelectOp.html">SelectOp</a> extension</span>
+      </p>
+  Projects each element into a new form.
+  
+
+</dd>
+
+        <dt id="selectMany_" class="callable">
+  <span class="name"><a href="../d_rocket/SelectManyOp/selectMany_.html">selectMany_</a></span><span class="signature">&lt;<wbr><span class="type-parameter">TCollection</span>, <span class="type-parameter">TResult</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="selectMany_-param-collectionSelector"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">collectionSelector</span>, {</span><span class="parameter" id="selectMany_-param-resultSelector"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">resultSelector</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">TResult</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/SelectManyOp.html">SelectManyOp</a> extension</span>
+      </p>
+  Projects each element into a collection and
+flattens the result.
+  
+
+</dd>
+
+        <dt id="shuffled" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/shuffled.html">shuffled</a></span><span class="signature">(<wbr>[<span class="parameter" id="shuffled-param-random"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-math/Random-class.html">Random</a>?</span> <span class="parameter-name">random</span></span>])
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Creates a shuffled list of the elements of the iterable.
+  
+
+</dd>
+
+        <dt id="single_" class="callable">
+  <span class="name"><a href="../d_rocket/ElementOp/single_.html">single_</a></span><span class="signature">(<wbr>{<span class="parameter" id="single_-param-where"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">where</span></span>})
+    <span class="returntype parameter">&#8594; T</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ElementOp.html">ElementOp</a> extension</span>
+      </p>
+  Returns the only element of the source (or the only one matching
+the optional <code>where</code> predicate).
+  
+
+</dd>
+
+        <dt id="singleOrDefault_" class="callable">
+  <span class="name"><a href="../d_rocket/ElementOp/singleOrDefault_.html">singleOrDefault_</a></span><span class="signature">(<wbr>{<span class="parameter" id="singleOrDefault_-param-where"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">where</span></span>})
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ElementOp.html">ElementOp</a> extension</span>
+      </p>
+  Returns the only element of the source, or <code>null</code> if there are
+zero matching elements. Throws <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> if there is more
+than one matching element.
+  
+
+</dd>
+
+        <dt id="singleWhere" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/singleWhere.html">singleWhere</a></span><span class="signature">(<wbr><span class="parameter" id="singleWhere-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>), {</span><span class="parameter" id="singleWhere-param-orElse"><span class="type-annotation">T</span> <span class="parameter-name">orElse</span>()?</span>})
+    <span class="returntype parameter">&#8594; T</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The single element that satisfies <code>test</code>.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="singleWhereIndexedOrNull" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/singleWhereIndexedOrNull.html">singleWhereIndexedOrNull</a></span><span class="signature">(<wbr><span class="parameter" id="singleWhereIndexedOrNull-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  The single element satisfying <code>test</code>.
+  
+
+</dd>
+
+        <dt id="singleWhereOrNull" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/singleWhereOrNull.html">singleWhereOrNull</a></span><span class="signature">(<wbr><span class="parameter" id="singleWhereOrNull-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  The single element satisfying <code>test</code>.
+  
+
+</dd>
+
+        <dt id="skip" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/skip.html">skip</a></span><span class="signature">(<wbr><span class="parameter" id="skip-param-count"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">count</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Creates an <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a> that provides all but the first <code>count</code> elements.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="skip_" class="callable">
+  <span class="name"><a href="../d_rocket/SkipOp/skip_.html">skip_</a></span><span class="signature">(<wbr><span class="parameter" id="skip_-param-count"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">count</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/SkipOp.html">SkipOp</a> extension</span>
+      </p>
+  Returns a queryable that skips the first <code>count</code> elements.
+  
+
+</dd>
+
+        <dt id="skipWhile" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/skipWhile.html">skipWhile</a></span><span class="signature">(<wbr><span class="parameter" id="skipWhile-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Creates an <code>Iterable</code> that skips leading elements while <code>test</code> is satisfied.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="skipWhile_" class="callable">
+  <span class="name"><a href="../d_rocket/SkipWhileOp/skipWhile_.html">skipWhile_</a></span><span class="signature">(<wbr><span class="parameter" id="skipWhile_-param-predicate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">predicate</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/SkipWhileOp.html">SkipWhileOp</a> extension</span>
+      </p>
+  Skips the prefix of the source where <code>predicate</code> is true.
+  
+
+</dd>
+
+        <dt id="slices" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/slices.html">slices</a></span><span class="signature">(<wbr><span class="parameter" id="slices-param-length"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">length</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Contiguous slices of <code>this</code> with the given <code>length</code>.
+  
+
+</dd>
+
+        <dt id="sorted" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/sorted.html">sorted</a></span><span class="signature">(<wbr><span class="parameter" id="sorted-param-compare"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Comparator.html">Comparator</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">compare</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Creates a sorted list of the elements of the iterable.
+  
+
+</dd>
+
+        <dt id="sorted" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableComparableExtension/sorted.html">sorted</a></span><span class="signature">(<wbr>[<span class="parameter" id="sorted-param-compare"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Comparator.html">Comparator</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">compare</span></span>])
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableComparableExtension.html">IterableComparableExtension</a> extension</span>
+      </p>
+  Creates a sorted list of the elements of the iterable.
+  
+
+</dd>
+
+        <dt id="sortedBy" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/sortedBy.html">sortedBy</a></span><span class="signature">&lt;<wbr><span class="type-parameter">K extends <a href="https://api.flutter.dev/flutter/dart-core/Comparable-class.html">Comparable</a><span class="signature">&lt;<wbr><span class="type-parameter">K</span>&gt;</span></span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="sortedBy-param-keyOf"><span class="type-annotation">K</span> <span class="parameter-name">keyOf</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Creates a sorted list of the elements of the iterable.
+  
+
+</dd>
+
+        <dt id="sortedByCompare" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/sortedByCompare.html">sortedByCompare</a></span><span class="signature">&lt;<wbr><span class="type-parameter">K</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="sortedByCompare-param-keyOf"><span class="type-annotation">K</span> <span class="parameter-name">keyOf</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>), </span><span class="parameter" id="sortedByCompare-param-compare"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Comparator.html">Comparator</a><span class="signature">&lt;<wbr><span class="type-parameter">K</span>&gt;</span></span> <span class="parameter-name">compare</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Creates a sorted list of the elements of the iterable.
+  
+
+</dd>
+
+        <dt id="splitAfter" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/splitAfter.html">splitAfter</a></span><span class="signature">(<wbr><span class="parameter" id="splitAfter-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Splits the elements into chunks after some elements.
+  
+
+</dd>
+
+        <dt id="splitAfterIndexed" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/splitAfterIndexed.html">splitAfterIndexed</a></span><span class="signature">(<wbr><span class="parameter" id="splitAfterIndexed-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Splits the elements into chunks after some elements and indices.
+  
+
+</dd>
+
+        <dt id="splitBefore" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/splitBefore.html">splitBefore</a></span><span class="signature">(<wbr><span class="parameter" id="splitBefore-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Splits the elements into chunks before some elements.
+  
+
+</dd>
+
+        <dt id="splitBeforeIndexed" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/splitBeforeIndexed.html">splitBeforeIndexed</a></span><span class="signature">(<wbr><span class="parameter" id="splitBeforeIndexed-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Splits the elements into chunks before some elements and indices.
+  
+
+</dd>
+
+        <dt id="splitBetween" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/splitBetween.html">splitBetween</a></span><span class="signature">(<wbr><span class="parameter" id="splitBetween-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-first"><span class="type-annotation">T</span> <span class="parameter-name">first</span>, </span><span class="parameter" id="param-second"><span class="type-annotation">T</span> <span class="parameter-name">second</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Splits the elements into chunks between some elements.
+  
+
+</dd>
+
+        <dt id="splitBetweenIndexed" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/splitBetweenIndexed.html">splitBetweenIndexed</a></span><span class="signature">(<wbr><span class="parameter" id="splitBetweenIndexed-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-first"><span class="type-annotation">T</span> <span class="parameter-name">first</span>, </span><span class="parameter" id="param-second"><span class="type-annotation">T</span> <span class="parameter-name">second</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  Splits the elements into chunks between some elements and indices.
+  
+
+</dd>
+
+        <dt id="sum_" class="callable">
+  <span class="name"><a href="../d_rocket/AggregatesOp/sum_.html">sum_</a></span><span class="signature">(<wbr><span class="parameter" id="sum_-param-selector"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">selector</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/num-class.html">num</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/AggregatesOp.html">AggregatesOp</a> extension</span>
+      </p>
+  Returns the sum of the values produced by the <code>selector</code>
+LambdaExpr. The values must be <code>num</code> (int or double).
+  
+
+</dd>
+
+        <dt id="take" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/take.html">take</a></span><span class="signature">(<wbr><span class="parameter" id="take-param-count"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">count</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Creates a lazy iterable of the <code>count</code> first elements of this iterable.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="take_" class="callable">
+  <span class="name"><a href="../d_rocket/TakeOp/take_.html">take_</a></span><span class="signature">(<wbr><span class="parameter" id="take_-param-count"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">count</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/TakeOp.html">TakeOp</a> extension</span>
+      </p>
+  Returns a queryable containing at most the first <code>count</code> elements.
+  
+
+</dd>
+
+        <dt id="takeWhile" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/takeWhile.html">takeWhile</a></span><span class="signature">(<wbr><span class="parameter" id="takeWhile-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Creates a lazy iterable of the leading elements satisfying <code>test</code>.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="takeWhile_" class="callable">
+  <span class="name"><a href="../d_rocket/TakeWhileOp/takeWhile_.html">takeWhile_</a></span><span class="signature">(<wbr><span class="parameter" id="takeWhile_-param-predicate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">predicate</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/TakeWhileOp.html">TakeWhileOp</a> extension</span>
+      </p>
+  Returns the prefix of the source where <code>predicate</code> is true.
+  
+
+</dd>
+
+        <dt id="thenBy_" class="callable">
+  <span class="name"><a href="../d_rocket/ThenByOp/thenBy_.html">thenBy_</a></span><span class="signature">(<wbr><span class="parameter" id="thenBy_-param-keySelector"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">keySelector</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ThenByOp.html">ThenByOp</a> extension</span>
+      </p>
+  Adds a secondary ascending sort to the ordering.
+  
+
+</dd>
+
+        <dt id="thenByDescending_" class="callable">
+  <span class="name"><a href="../d_rocket/ThenByOp/thenByDescending_.html">thenByDescending_</a></span><span class="signature">(<wbr><span class="parameter" id="thenByDescending_-param-keySelector"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">keySelector</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ThenByOp.html">ThenByOp</a> extension</span>
+      </p>
+  Adds a secondary descending sort to the ordering.
+  
+
+</dd>
+
+        <dt id="toList" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/toList.html">toList</a></span><span class="signature">(<wbr>{<span class="parameter" id="toList-param-growable"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">growable</span> = <span class="default-value">true</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Creates a <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a> containing the elements of this <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a>.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="toList_" class="callable">
+  <span class="name"><a href="../d_rocket/ConversionsOp/toList_.html">toList_</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ConversionsOp.html">ConversionsOp</a> extension</span>
+      </p>
+  Materializes the queryable into a <code>List&lt;T&gt;</code>.
+  
+
+</dd>
+
+        <dt id="toLookup_" class="callable">
+  <span class="name"><a href="../d_rocket/InMemoryLookupOp/toLookup_.html">toLookup_</a></span><span class="signature">&lt;<wbr><span class="type-parameter">TKey</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="toLookup_-param-keySelector"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">keySelector</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/ILookup-class.html">ILookup</a><span class="signature">&lt;<wbr><span class="type-parameter">TKey</span>, <span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/InMemoryLookupOp.html">InMemoryLookupOp</a> extension</span>
+      </p>
+  : groups the source by <code>keySelector</code>.
+The result is iterable: iterate to get
+<code>IGrouping&lt;TKey, T&gt;</code> entries (one per key).
+  
+
+</dd>
+
+        <dt id="toMap_" class="callable">
+  <span class="name"><a href="../d_rocket/ConversionsOp/toMap_.html">toMap_</a></span><span class="signature">&lt;<wbr><span class="type-parameter">TKey</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="toMap_-param-keySelector"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">keySelector</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter">TKey</span>, <span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ConversionsOp.html">ConversionsOp</a> extension</span>
+      </p>
+  Materializes the queryable into a <code>Map&lt;TKey, T&gt;</code> using the
+<code>keySelector</code> to extract the key for each element.
+  
+
+</dd>
+
+        <dt id="toSet" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/toSet.html">toSet</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Creates a <a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a> containing the same elements as this iterable.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="toSet_" class="callable">
+  <span class="name"><a href="../d_rocket/ConversionsOp/toSet_.html">toSet_</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/ConversionsOp.html">ConversionsOp</a> extension</span>
+      </p>
+  Materializes the queryable into a <code>Set&lt;T&gt;</code>.
+  
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Returns a string representation of (some of) the elements of <code>this</code>.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="union_" class="callable">
+  <span class="name"><a href="../d_rocket/SetOps/union_.html">union_</a></span><span class="signature">(<wbr><span class="parameter" id="union_-param-other"><span class="type-annotation"><a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/SetOps.html">SetOps</a> extension</span>
+      </p>
+  Returns the set union of this queryable and <code>other</code>.
+  
+
+</dd>
+
+        <dt id="where" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/where.html">where</a></span><span class="signature">(<wbr><span class="parameter" id="where-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Creates a new lazy <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a> with all elements that satisfy the
+predicate <code>test</code>.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="where_" class="callable">
+  <span class="name"><a href="../d_rocket/WhereOp/where_.html">where_</a></span><span class="signature">(<wbr><span class="parameter" id="where_-param-predicate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">predicate</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="../d_rocket/WhereOp.html">WhereOp</a> extension</span>
+      </p>
+  Filters the queryable to elements for which <code>predicate</code> returns
+<code>true</code>. The <code>predicate</code> must be a single-parameter <a href="../d_rocket/LambdaExpr-class.html">LambdaExpr</a>.
+  
+
+</dd>
+
+        <dt id="whereIndexed" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/whereIndexed.html">whereIndexed</a></span><span class="signature">(<wbr><span class="parameter" id="whereIndexed-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  The elements whose value and index satisfies <code>test</code>.
+  
+
+</dd>
+
+        <dt id="whereNot" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/whereNot.html">whereNot</a></span><span class="signature">(<wbr><span class="parameter" id="whereNot-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  The elements that do not satisfy <code>test</code>.
+  
+
+</dd>
+
+        <dt id="whereNotIndexed" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension/whereNotIndexed.html">whereNotIndexed</a></span><span class="signature">(<wbr><span class="parameter" id="whereNotIndexed-param-test"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">test</span>(<span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span>, </span><span class="parameter" id="param-element"><span class="type-annotation">T</span> <span class="parameter-name">element</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableExtension.html">IterableExtension</a> extension</span>
+      </p>
+  The elements whose value and index do not satisfy <code>test</code>.
+  
+
+</dd>
+
+        <dt id="whereNotNull" class="callable">
+  <span class="name deprecated"><a class="deprecated" href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNullableExtension/whereNotNull.html">whereNotNull</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T?</span>&gt;</span>,
+        provided by the <a href="https://pub.dev/documentation/collection/1.19.1/collection/IterableNullableExtension.html">IterableNullableExtension</a> extension</span>
+      </p>
+  The non-<code>null</code> elements of this <code>Iterable</code>.
+  
+
+</dd>
+
+        <dt id="whereType" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/whereType.html">whereType</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Creates a new lazy <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a> with all elements that have type <code>T</code>.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">d_rocket</a></li>
+    <li><a href="../d_rocket/">d_rocket</a></li>
+    <li class="self-crumb">IQueryable<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class</li>
+</ol>
+
+    <h5>d_rocket library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

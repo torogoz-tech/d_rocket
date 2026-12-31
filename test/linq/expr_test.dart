@@ -4,6 +4,8 @@ library;
 import 'package:d_rocket/d_rocket.dart';
 import 'package:test/test.dart';
 
+import 'null_safe_address.dart';
+import 'null_safe_person.dart';
 import '../models.dart';
 
 void main() {
@@ -89,6 +91,19 @@ void main() {
       );
       expect(e.eval({}), true);
     });
+
+    test('evaluates every parameter of a multi-parameter lambda', () {
+      final e = Expr.lambda(
+        [Expr.param('left'), Expr.param('right')],
+        Expr.binary(
+          '+',
+          Expr.param('left'),
+          Expr.param('right'),
+        ),
+      );
+
+      expect(e.eval(<String, Object?>{'left': 2, 'right': 3}), 5);
+    });
   });
 
   group('Expr.eval — the 3 demo expressions (User)', () {
@@ -158,6 +173,30 @@ void main() {
       );
       final result = rows.where((r) => predicate.eval({'row': r}) == true);
       expect(result.toList(), rows.where((r) => r['age']! > 18).toList());
+    });
+  });
+
+  group('Expr.eval — null-safe model access', () {
+    test('reads a RecordLike member when the nested value exists', () {
+      final NullSafeAddress address = NullSafeAddress(city: 'San Salvador');
+      final NullSafePerson person = NullSafePerson(address: address);
+      final Expr expression = Expr.nullSafe(
+        Expr.member(Expr.param('person'), 'address'),
+        'city',
+      );
+
+      expect(
+          expression.eval(<String, Object?>{'person': person}), 'San Salvador');
+    });
+
+    test('returns null when the nested model is nullable', () {
+      final NullSafePerson person = NullSafePerson(address: null);
+      final Expr expression = Expr.nullSafe(
+        Expr.member(Expr.param('person'), 'address'),
+        'city',
+      );
+
+      expect(expression.eval(<String, Object?>{'person': person}), isNull);
     });
   });
 }

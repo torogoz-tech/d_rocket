@@ -4,6 +4,7 @@
 library;
 
 import 'conflict_resolver.dart';
+
 ///
 /// `ConflictPolicy` is the preferred API over the
 /// bare [ConflictResolver] typedef (which is still

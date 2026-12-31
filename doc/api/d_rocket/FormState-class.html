@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the FormState class from the d_rocket library, for the Dart programming language.">
+  <title>FormState class - d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">d_rocket</a></li>
+    <li><a href="../d_rocket/">d_rocket.dart</a></li>
+    <li class="self-crumb">FormState<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class</li>
+  </ol>
+  <div class="self-name">FormState</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="d_rocket&#47;d_rocket-library-sidebar.html"
+    data-below-sidebar="d_rocket&#47;FormState-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">FormState&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class 
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>Coordinates generated field states and safely constructs a model.</p>
+</section>
+
+
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="FormState.new" class="callable">
+          <span class="name"><a href="../d_rocket/FormState/FormState.html">FormState</a></span><span class="signature">({<span class="parameter" id="param-fields"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="../d_rocket/FormFieldState-class.html">FormFieldState</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">fields</span>, </span><span class="parameter" id="param-builder"><span>required</span> <span class="type-annotation">T</span> <span class="parameter-name">builder</span>(), </span><span class="parameter" id="param-validators"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/FormValidator.html">FormValidator</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span>?</span> <span class="parameter-name">validators</span>, </span><span class="parameter" id="param-asyncValidators"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/AsyncFormValidator.html">AsyncFormValidator</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span>?</span> <span class="parameter-name">asyncValidators</span>, </span><span class="parameter" id="param-asyncValidationDebounce"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span> <span class="parameter-name">asyncValidationDebounce</span>, </span><span class="parameter" id="param-validationMode"><span class="type-annotation"><a href="../d_rocket/FormValidationMode.html">FormValidationMode</a></span> <span class="parameter-name">validationMode</span> = <span class="default-value">FormValidationMode.onSubmit</span></span>})</span>
+        </dt>
+        <dd>
+          Creates a form state around registered fields and a model constructor.
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="asyncValidationDebounce" class="property">
+  <span class="name"><a href="../d_rocket/FormState/asyncValidationDebounce.html">asyncValidationDebounce</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span>
+  
+
+</dt>
+<dd>
+  Waits before invoking form-level asynchronous validators.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="errors" class="property">
+  <span class="name"><a href="../d_rocket/FormState/errors.html">errors</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/FormError-class.html">FormError</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  All current field errors.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="fields" class="property">
+  <span class="name"><a href="../d_rocket/FormState/fields.html">fields</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="../d_rocket/FormFieldState-class.html">FormFieldState</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  Registered generated fields by model field name.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isValid" class="property">
+  <span class="name"><a href="../d_rocket/FormState/isValid.html">isValid</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether all fields are currently valid.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="submitError" class="property">
+  <span class="name"><a href="../d_rocket/FormState/submitError.html">submitError</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>
+  
+
+</dt>
+<dd>
+  Error captured by the last failed submission, if any.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="submitState" class="property">
+  <span class="name"><a href="../d_rocket/FormState/submitState.html">submitState</a></span>
+  <span class="signature">&#8594; <a href="../d_rocket/FormSubmitState.html">FormSubmitState</a></span>
+  
+
+</dt>
+<dd>
+  Current submission lifecycle state.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="submitStates" class="property">
+  <span class="name"><a href="../d_rocket/FormState/submitStates.html">submitStates</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Stream-class.html">Stream</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/FormSubmitState.html">FormSubmitState</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  Emits whenever <a href="../d_rocket/FormState/submitState.html">submitState</a> changes.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="validation" class="property">
+  <span class="name"><a href="../d_rocket/FormState/validation.html">validation</a></span>
+  <span class="signature">&#8594; <a href="../d_rocket/FormValidationResult-class.html">FormValidationResult</a></span>
+  
+
+</dt>
+<dd>
+  Current validation result without triggering another validation pass.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="validationMode" class="property">
+  <span class="name"><a href="../d_rocket/FormState/validationMode.html">validationMode</a></span>
+  <span class="signature">&#8594; <a href="../d_rocket/FormValidationMode.html">FormValidationMode</a></span>
+  
+
+</dt>
+<dd>
+  Controls automatic validation for registered fields.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="validationState" class="property">
+  <span class="name"><a href="../d_rocket/FormState/validationState.html">validationState</a></span>
+  <span class="signature">&#8594; <a href="../d_rocket/FormValidationState.html">FormValidationState</a></span>
+  
+
+</dt>
+<dd>
+  Current synchronous/asynchronous validation state.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="validationStates" class="property">
+  <span class="name"><a href="../d_rocket/FormState/validationStates.html">validationStates</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Stream-class.html">Stream</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/FormValidationState.html">FormValidationState</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  Emits whenever <a href="../d_rocket/FormState/validationState.html">validationState</a> changes.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="applyFieldErrors" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/applyFieldErrors.html">applyFieldErrors</a></span><span class="signature">(<wbr><span class="parameter" id="applyFieldErrors-param-fieldErrors"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">fieldErrors</span>, {</span><span class="parameter" id="applyFieldErrors-param-codePrefix"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">codePrefix</span> = <span class="default-value">&#39;server.validation&#39;</span></span>})
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Applies server messages to matching generated fields.
+  
+
+</dd>
+
+        <dt id="applyProblemDetails" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/applyProblemDetails.html">applyProblemDetails</a></span><span class="signature">(<wbr><span class="parameter" id="applyProblemDetails-param-problem"><span class="type-annotation"><a href="../d_rocket/RestProblemDetails-class.html">RestProblemDetails</a></span> <span class="parameter-name">problem</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Applies an already decoded RFC 7807 payload to this form.
+  
+
+</dd>
+
+        <dt id="applyRestError" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/applyRestError.html">applyRestError</a></span><span class="signature">(<wbr><span class="parameter" id="applyRestError-param-error"><span class="type-annotation"><a href="../d_rocket/RestHttpException-class.html">RestHttpException</a></span> <span class="parameter-name">error</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Applies field errors returned by a REST endpoint.
+  
+
+</dd>
+
+        <dt id="bindComposite" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/bindComposite.html">bindComposite</a></span><span class="signature">&lt;<wbr><span class="type-parameter">TValue</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="bindComposite-param-mapper"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">mapper</span>(<span class="parameter" id="param-value"><span class="type-annotation">TValue</span> <span class="parameter-name">value</span></span>)</span>)
+    <span class="returntype parameter">&#8594; void Function<span class="signature">(<span class="parameter" id="param-"><span class="type-annotation">TValue</span></span>)</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a callback for a control that supplies several model fields.
+  
+
+</dd>
+
+        <dt id="build" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/build.html">build</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; T</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds the model only after a successful validation.
+  
+
+</dd>
+
+        <dt id="buildAsync" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/buildAsync.html">buildAsync</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Validates asynchronously and builds the model only when valid.
+  
+
+</dd>
+
+        <dt id="dispose" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/dispose.html">dispose</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Releases all registered field states.
+  
+
+</dd>
+
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="reset" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/reset.html">reset</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Restores every registered field to its initial state.
+  
+
+</dd>
+
+        <dt id="restoreSnapshot" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/restoreSnapshot.html">restoreSnapshot</a></span><span class="signature">(<wbr><span class="parameter" id="restoreSnapshot-param-snapshot"><span class="type-annotation"><a href="../d_rocket/FormStateSnapshot-class.html">FormStateSnapshot</a></span> <span class="parameter-name">snapshot</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Restores a snapshot created by this form or a compatible form version.
+Unknown fields are ignored so adding a field does not invalidate saved
+state; fields present in the form but absent from the snapshot are reset.
+  
+
+</dd>
+
+        <dt id="setCompositeValues" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/setCompositeValues.html">setCompositeValues</a></span><span class="signature">(<wbr><span class="parameter" id="setCompositeValues-param-values"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">values</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Updates multiple fields from one control value.
+  
+
+</dd>
+
+        <dt id="snapshot" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/snapshot.html">snapshot</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/FormStateSnapshot-class.html">FormStateSnapshot</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Captures all field values and interaction flags for restoration.
+  
+
+</dd>
+
+        <dt id="submit" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/submit.html">submit</a></span><span class="signature">(<wbr><span class="parameter" id="submit-param-action"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span> <span class="parameter-name">action</span>(<span class="parameter" id="param-model"><span class="type-annotation">T</span> <span class="parameter-name">model</span></span>)</span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Validates and submits the current model.
+  
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="touchAll" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/touchAll.html">touchAll</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Marks every registered field as touched.
+  
+
+</dd>
+
+        <dt id="validate" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/validate.html">validate</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Validates every registered field.
+  
+
+</dd>
+
+        <dt id="validateAsync" class="callable">
+  <span class="name"><a href="../d_rocket/FormState/validateAsync.html">validateAsync</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Runs field and form validators, including asynchronous validators.
+  
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">d_rocket</a></li>
+    <li><a href="../d_rocket/">d_rocket</a></li>
+    <li class="self-crumb">FormState<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class</li>
+</ol>
+
+    <h5>d_rocket library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

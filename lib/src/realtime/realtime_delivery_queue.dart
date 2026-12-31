@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../identity/identity_logout_registration.dart';
+import '../identity/identity_session_manager.dart';
 import 'realtime_delivery.dart';
 
 /// Bounded realtime delivery queue with explicit acknowledgement.
@@ -8,14 +10,19 @@ import 'realtime_delivery.dart';
 /// of unacknowledged messages reaches [capacity]. A transport adapter can
 /// listen to [deliveries] and call [ack] only after durable processing.
 class RealtimeDeliveryQueue<T> {
-  RealtimeDeliveryQueue({this.capacity = 100})
-      : assert(capacity > 0),
-        _controller = StreamController<RealtimeDelivery<T>>.broadcast();
+  RealtimeDeliveryQueue({
+    this.capacity = 100,
+    IdentitySessionManager? identity,
+  })  : assert(capacity > 0),
+        _controller = StreamController<RealtimeDelivery<T>>.broadcast() {
+    _identityRegistration = identity?.registerLogoutHandler(close);
+  }
 
   final int capacity;
   final StreamController<RealtimeDelivery<T>> _controller;
   final Map<String, RealtimeDelivery<T>> _pending =
       <String, RealtimeDelivery<T>>{};
+  IdentityLogoutRegistration? _identityRegistration;
   bool _closed = false;
 
   Stream<RealtimeDelivery<T>> get deliveries => _controller.stream;
@@ -39,6 +46,8 @@ class RealtimeDeliveryQueue<T> {
   Future<void> close() async {
     if (_closed) return;
     _closed = true;
+    _identityRegistration?.dispose();
+    _identityRegistration = null;
     _pending.clear();
     await _controller.close();
   }

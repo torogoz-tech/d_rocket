@@ -116,7 +116,8 @@ Future<T> withAuthRefresh<T>({
   required AuthRefreshHandler handler,
   IsUnauthenticatedFn? isUnauthenticated,
 }) async {
-  final IsUnauthenticatedFn check = isUnauthenticated ?? defaultIsUnauthenticated;
+  final IsUnauthenticatedFn check =
+      isUnauthenticated ?? defaultIsUnauthenticated;
   try {
     return await operation();
   } catch (e) {

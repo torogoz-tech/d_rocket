@@ -27,9 +27,9 @@
 library;
 
 /// A reference to a binary file/blob stored
-/// in cloud storage. The [FileSyncProvider]
-/// (not in 2.0.0 — stub) is responsible for
-/// the actual upload/download.
+/// in cloud storage. An application-specific
+/// provider is responsible for the actual
+/// upload/download.
 class FileSyncReference {
   /// Creates a [FileSyncReference].
   const FileSyncReference({
@@ -62,7 +62,6 @@ class FileSyncReference {
   final String contentType;
 
   @override
-  String toString() =>
-      'FileSyncReference($tableName/$pk/$field, '
+  String toString() => 'FileSyncReference($tableName/$pk/$field, '
       '$sizeBytes bytes, $contentType)';
 }

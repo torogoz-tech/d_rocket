@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the Queryable.new constructor from Class Queryable from the d_rocket library, for the Dart programming language.">
+  <title>Queryable.new constructor - Queryable - d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket.dart</a></li>
+    <li><a href="../../d_rocket/Queryable-class.html">Queryable<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">Queryable.new factory constructor</li>
+  </ol>
+  <div class="self-name">Queryable.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="d_rocket&#47;Queryable-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">Queryable&lt;<wbr><span class="type-parameter">T</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">Queryable&lt;<wbr><span class="type-parameter">T</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-provider"><span class="type-annotation"><a href="../../d_rocket/LegacySyncQueryProvider-class.html">LegacySyncQueryProvider</a>?</span> <span class="parameter-name">provider</span>, </span></li>
+<li><span class="parameter" id="param-dialect"><span class="type-annotation"><a href="../../d_rocket/SqlDialect-class.html">SqlDialect</a>?</span> <span class="parameter-name">dialect</span>, </span></li>
+<li><span class="parameter" id="param-table"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">table</span>, </span></li>
+<li><span class="parameter" id="param-reader"><span>required</span> <span class="type-annotation"><a href="../../d_rocket/ResultRowReader.html">ResultRowReader</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">reader</span>, </span></li>
+<li><span class="parameter" id="param-meta"><span class="type-annotation"><a href="../../d_rocket/EntityMeta-class.html">EntityMeta</a>?</span> <span class="parameter-name">meta</span>, </span></li>
+<li><span class="parameter" id="param-changeTracker"><span class="type-annotation"><a href="../../d_rocket/ChangeTracker-class.html">ChangeTracker</a>?</span> <span class="parameter-name">changeTracker</span>, </span></li>
+<li><span class="parameter" id="param-asyncProvider"><span class="type-annotation"><a href="../../d_rocket/AsyncQueryProvider-class.html">AsyncQueryProvider</a>?</span> <span class="parameter-name">asyncProvider</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a fresh queryable over <code>table</code>. <code>reader</code> maps a
+<code>Row</code> to a value of type <code>T</code>.</p>
+<p><code>changeTracker</code> is optional . When set,
+the user can call <a href="../../d_rocket/Queryable/watch.html">watch</a> to obtain a <code>Stream&lt;List&lt;T&gt;&gt;</code>
+that re-emits whenever the tracker reports a
+<a href="../../d_rocket/ChangeEvent-class.html">ChangeEvent</a> for any entity in the context.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">factory Queryable({
+  &#47;&#47;: [provider] (the [LegacySyncQueryProvider]) is
+  &#47;&#47; optional. Engines that have a sync
+  &#47;&#47; query path (SQLite) pass a non-null
+  &#47;&#47; instance; engines that are async-
+  &#47;&#47; only (Postgres, libsql_wasm) pass
+  &#47;&#47; `null` and rely on [asyncProvider]
+  &#47;&#47; for execution. The legacy sync LINQ
+  &#47;&#47; methods (`toList_`, `count_`, `first_`,
+  &#47;&#47; …) throw a clear error when called
+  &#47;&#47; on a queryable with `provider == null`.
+  LegacySyncQueryProvider? provider,
+  &#47;&#47;: [dialect] (the [SqlDialect]) defaults
+  &#47;&#47; to [DefaultDialect] (which IS the
+  &#47;&#47; SQLite dialect). Engines with a
+  &#47;&#47; different dialect (Postgres, MySQL, …)
+  &#47;&#47; pass their engine-specific dialect.
+  SqlDialect? dialect,
+  required String table,
+  required ResultRowReader&lt;T&gt; reader,
+  EntityMeta? meta,
+  ChangeTracker? changeTracker,
+  AsyncQueryProvider? asyncProvider,
+}) =&gt;
+    Queryable._(
+      provider,
+      dialect ?? _kDefaultDialect,
+      table,
+      reader,
+      meta: meta ??
+          EntityMeta(
+            tableName: table,
+            columns: const &lt;ColumnMeta&gt;[],
+            insertableColumns: const &lt;ColumnMeta&gt;[],
+            updatableColumns: const &lt;ColumnMeta&gt;[],
+            primaryKey: const ColumnMeta(
+              sqlName: &#39;id&#39;,
+              dartField: &#39;id&#39;,
+              dartType: int,
+            ),
+            primaryKeyIndex: 0,
+            pkOf: (Object e) =&gt; null,
+          ),
+      changeTracker: changeTracker,
+      asyncProvider: asyncProvider,
+    );</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket</a></li>
+    <li><a href="../../d_rocket/Queryable-class.html">Queryable<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">Queryable.new factory constructor</li>
+</ol>
+
+    <h5>Queryable class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

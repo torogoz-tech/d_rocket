@@ -141,6 +141,5 @@ void main() {
 /// access the new fields).
 class _StubCtx extends DbContext {
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

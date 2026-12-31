@@ -273,13 +273,13 @@ class LambdaExpr extends Expr {
 
   @override
   Object? eval(Map<String, Object?> ctx) {
-    if (params.length == 1) {
-      return body.eval({...ctx, params.first.name: ctx[params.first.name]});
+    // The provider supplies a binding for every declared parameter. Preserve
+    // captured values in the context so nested expressions remain composable.
+    final Map<String, Object?> bindings = <String, Object?>{...ctx};
+    for (final ParamExpr parameter in params) {
+      bindings[parameter.name] = ctx[parameter.name];
     }
-    throw UnsupportedError(
-      'Multi-parameter lambda eval not implemented in this version. '
-      'Only single-parameter lambdas are supported for in-memory eval.',
-    );
+    return body.eval(bindings);
   }
 
   @override
@@ -504,18 +504,7 @@ class NullSafeAccessExpr extends Expr {
   }
 
   static Object? _readMember(Object target, String member) {
-    // .e: only supports Dart maps for
-    // now. For a class instance, the user would
-    // use Expr.member which goes through the typed
-    // accessor. For in-memory materialisation,
-    // nullSafe is typically used on map values.
-    if (target is Map) {
-      return target[member];
-    }
-    throw UnsupportedError(
-      'NullSafeAccessExpr._readMember: target is ${target.runtimeType}, '
-      'expected a Map. For class instances, use Expr.member.',
-    );
+    return MemberAccess.dispatch(target, member);
   }
 
   @override

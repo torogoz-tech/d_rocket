@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the populate method from the NavigationPopulator class, for the Dart programming language.">
+  <title>populate method - NavigationPopulator class - d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket.dart</a></li>
+    <li><a href="../../d_rocket/NavigationPopulator-class.html">NavigationPopulator</a></li>
+    <li class="self-crumb">populate&lt;<wbr><span class="type-parameter">T</span>&gt; static method</li>
+  </ol>
+  <div class="self-name">populate</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="d_rocket&#47;NavigationPopulator-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">populate&lt;<wbr><span class="type-parameter">T</span>&gt;</span> static method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+<span class="name ">populate</span>&lt;<wbr><span class="type-parameter">T</span>&gt;(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="populate-param-entities"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span> <span class="parameter-name">entities</span>, </span></li>
+<li><span class="parameter" id="populate-param-sourceMeta"><span>required</span> <span class="type-annotation"><a href="../../d_rocket/EntityMeta-class.html">EntityMeta</a></span> <span class="parameter-name">sourceMeta</span>, </span></li>
+<li><span class="parameter" id="populate-param-targetMeta"><span>required</span> <span class="type-annotation"><a href="../../d_rocket/EntityMeta-class.html">EntityMeta</a></span> <span class="parameter-name">targetMeta</span>, </span></li>
+<li><span class="parameter" id="populate-param-navigationName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">navigationName</span>, </span></li>
+<li><span class="parameter" id="populate-param-selectFn"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">selectFn</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-sql"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">sql</span>, </span></li>
+<li><span class="parameter" id="param-binds"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">binds</span></span></li>
+</ol>), </span></li>
+</ol>})
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>.c: populate the <code>navigationName</code>
+navigation for all <code>entities</code>. The fetch is a
+single <code>SELECT * FROM target WHERE fk IN (?, ?, …)</code> query (no N+1).</p>
+<ul>
+<li><code>entities</code> — the source list. Each entity's
+<a href="../../d_rocket/NavigationMeta/fkColumn.html">NavigationMeta.fkColumn</a> is read to get the
+list of FK values.</li>
+<li><code>sourceMeta</code> — the <a href="../../d_rocket/EntityMeta-class.html">EntityMeta</a> for the source
+type (used to find the <a href="../../d_rocket/NavigationMeta-class.html">NavigationMeta</a> by name).</li>
+<li><code>targetMeta</code> — the <a href="../../d_rocket/EntityMeta-class.html">EntityMeta</a> for the target
+type. Used to get the primary key column and
+the <code>fromRow</code> constructor.</li>
+<li><code>selectFn</code> — a function that executes a raw
+<code>SELECT</code> and returns the rows. The user plugs
+in their db connection here.</li>
+<li><code>navigationName</code> — which navigation to populate
+(must match a <a href="../../d_rocket/NavigationMeta/name.html">NavigationMeta.name</a> in
+<code>sourceMeta</code>).</li>
+<li><code>targetDartType</code> — the runtime type of the
+target entity (used to cast the row via
+<code>targetMeta.fromRow</code>).</li>
+</ul>
+<p>Returns the list of related entities that
+were fetched (in case the caller wants to use
+them directly).</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">static Future&lt;List&lt;T&gt;&gt; populate&lt;T&gt;({
+  required List&lt;Object&gt; entities,
+  required EntityMeta sourceMeta,
+  required EntityMeta targetMeta,
+  required String navigationName,
+  required Future&lt;List&lt;Object?&gt;&gt; Function(String sql, List&lt;Object?&gt; binds)
+      selectFn,
+}) async {
+  &#47;&#47; 1. Find the NavigationMeta.
+  final NavigationMeta nav = sourceMeta.navigations.firstWhere(
+    (NavigationMeta n) =&gt; n.name == navigationName,
+    orElse: () =&gt; throw StateError(
+      &#39;Navigation &quot;$navigationName&quot; not found on &#39;
+      &#39;${sourceMeta.tableName}. Available: &#39;
+      &#39;${sourceMeta.navigations.map((NavigationMeta n) =&gt; n.name).toList()}&#39;,
+    ),
+  );
+
+  &#47;&#47; 2. Read the FK values from each source entity.
+  final List&lt;Object?&gt; fkValues = &lt;Object?&gt;[
+    for (final Object e in entities) _readField(e, nav.fkColumn, sourceMeta)
+  ];
+  if (fkValues.isEmpty) return &lt;T&gt;[];
+
+  &#47;&#47; 3. Build a batched `WHERE fk IN (?, ?, …)` query.
+  final String placeholders =
+      List&lt;String&gt;.filled(fkValues.length, &#39;?&#39;).join(&#39;, &#39;);
+  final String sql = &#39;SELECT * FROM ${nav.targetTable} &#39;
+      &#39;WHERE ${nav.targetColumn} IN ($placeholders)&#39;;
+  final List&lt;Object?&gt; rows = await selectFn(sql, fkValues);
+
+  &#47;&#47; 4. Materialise the related entities from the
+  &#47;&#47; raw rows. Uses `targetMeta.fromRow` (set by
+  &#47;&#47; the codegen). If fromRow is null (e.g., a
+  &#47;&#47; user-built meta without codegen), we throw
+  &#47;&#47; — there&#39;s no way to materialise the row.
+  final Object? Function(Map&lt;String, Object?&gt;)? fromRow = targetMeta.fromRow;
+  if (fromRow == null) {
+    throw StateError(
+      &#39;Target EntityMeta for ${targetMeta.tableName} has no fromRow. &#39;
+      &#39;The codegen should set one; this is a builder bug.&#39;,
+    );
+  }
+  final List&lt;T&gt; related = &lt;T&gt;[
+    for (final Object? row in rows) fromRow(row as Map&lt;String, Object?&gt;) as T
+  ];
+
+  &#47;&#47; 5. Index the related entities by their PK.
+  &#47;&#47; For 1:1 navigation, at most one related
+  &#47;&#47; entity per PK value.
+  final Map&lt;Object, T&gt; byPk = &lt;Object, T&gt;{};
+  for (int i = 0; i &lt; rows.length; i++) {
+    &#47;&#47; The PK value is the first column (we
+    &#47;&#47; assume `*` returns the column order
+    &#47;&#47; matching the table DDL, which has the PK
+    &#47;&#47; first).
+    &#47;&#47; .c MVP: read via the primary
+    &#47;&#47; key&#39;s readColumn. We use the target&#39;s
+    &#47;&#47; `pkOf` if available.
+    final Object? pk = targetMeta.pkOf(related[i] as Object);
+    byPk[pk as Object] = related[i];
+  }
+
+  &#47;&#47; 6. Populate the registry: for each source
+  &#47;&#47; entity, look up the related entity by FK
+  &#47;&#47; value and write into the registry.
+  for (int i = 0; i &lt; entities.length; i++) {
+    final Object entity = entities[i];
+    final Object? fkValue = fkValues[i];
+    if (fkValue == null) continue;
+    final T? relatedEntity = byPk[fkValue];
+    NavigationRegistry.set&lt;T&gt;(entity, nav.name, relatedEntity);
+  }
+
+  return related;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket</a></li>
+    <li><a href="../../d_rocket/NavigationPopulator-class.html">NavigationPopulator</a></li>
+    <li class="self-crumb">populate&lt;<wbr><span class="type-parameter">T</span>&gt; static method</li>
+</ol>
+
+    <h5>NavigationPopulator class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

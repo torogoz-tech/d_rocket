@@ -4,6 +4,8 @@ import '../decoder.dart';
 import '../error.dart';
 import '../rest_request.dart';
 import '../rest_response.dart';
+import '../../identity/identity_logout_registration.dart';
+import '../../identity/identity_session_manager.dart';
 
 /// Caches successful GET responses per URL and revalidates stale entries with
 /// `If-None-Match` when the server provides an ETag.
@@ -12,16 +14,26 @@ class EtagCacheHttpClient implements HttpClient {
   EtagCacheHttpClient({
     required this.inner,
     this.maxAge = const Duration(hours: 1),
-  });
+    IdentitySessionManager? identity,
+  }) {
+    _identityRegistration = identity?.registerLogoutHandler(clear);
+  }
 
   final HttpClient inner;
   final Duration maxAge;
+  IdentityLogoutRegistration? _identityRegistration;
   final Map<String, ({RestResponse<dynamic> response, DateTime fetchedAt})>
       _entries =
       <String, ({RestResponse<dynamic> response, DateTime fetchedAt})>{};
 
   /// Removes every cached response.
   void clear() => _entries.clear();
+
+  /// Removes cached responses and stops observing the identity lifecycle.
+  Future<void> dispose() async {
+    _identityRegistration?.dispose();
+    clear();
+  }
 
   @override
   Future<RestResponse<dynamic>> execute(
@@ -64,7 +76,10 @@ class EtagCacheHttpClient implements HttpClient {
   }
 
   @override
-  Future<void> close() => inner.close();
+  Future<void> close() async {
+    await dispose();
+    await inner.close();
+  }
 }
 
 String? _header(Map<String, String>? headers, String name) {

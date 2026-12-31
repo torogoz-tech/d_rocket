@@ -14,11 +14,7 @@
 
 export 'auto_migrator.dart' show AutoMigrator, AutoMigrationResult;
 export 'schema_diff.dart'
-    show
-        computeSchemaDiff,
-        DiffSeverity,
-        SchemaDiff,
-        SchemaOperationType;
+    show computeSchemaDiff, DiffSeverity, SchemaDiff, SchemaOperationType;
 export 'schema_snapshot.dart'
     show
         computeSnapshot,
@@ -30,4 +26,5 @@ export 'schema_snapshot.dart'
         columnToSnapshot,
         indexNameFor,
         sqliteTypeFor;
-export 'schema_state.dart' show SchemaState, schemaStateTableDdl, schemaStateTableName;
+export 'schema_state.dart'
+    show SchemaState, schemaStateTableDdl, schemaStateTableName;

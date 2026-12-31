@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the DbSet class from the d_rocket library, for the Dart programming language.">
+  <title>DbSet class - d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">d_rocket</a></li>
+    <li><a href="../d_rocket/">d_rocket.dart</a></li>
+    <li class="self-crumb">DbSet<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class</li>
+  </ol>
+  <div class="self-name">DbSet</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="d_rocket&#47;d_rocket-library-sidebar.html"
+    data-below-sidebar="d_rocket&#47;DbSet-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">DbSet&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class 
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>A typed, queryable collection of <code>T</code> entities backed by a
+single SQL table.</p>
+<p>Created by <a href="../d_rocket/DbContext/dbSet.html">DbContext.dbSet</a> (one <code>DbSet&lt;T&gt;</code> per
+<code>@Table</code> class). All mutating operations (<code>add</code>,
+<code>addRange</code>, <code>remove</code>) stage changes in the <a href="../d_rocket/DbContext-class.html">DbContext</a>'s
+<a href="../d_rocket/ChangeTracker-class.html">ChangeTracker</a>; the user must call
+<code>DbContext.saveChanges</code> to flush the SQL.</p>
+<p><code>toList</code> and <code>findById</code> execute read-only SQL
+immediately and are NOT staged in the change tracker.</p>
+</section>
+
+
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="DbSet.new" class="callable">
+          <span class="name"><a href="../d_rocket/DbSet/DbSet.html">DbSet</a></span><span class="signature">({<span class="parameter" id="param-metaAccessor"><span>required</span> <span class="type-annotation"><a href="../d_rocket/EntityMeta-class.html">EntityMeta</a></span> <span class="parameter-name">metaAccessor</span>(), </span><span class="parameter" id="param-tracker"><span>required</span> <span class="type-annotation"><a href="../d_rocket/ChangeTracker-class.html">ChangeTracker</a></span> <span class="parameter-name">tracker</span>, </span><span class="parameter" id="param-execute"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">execute</span>(<span class="parameter" id="param-sql"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">sql</span>, </span><span class="parameter" id="param-binds"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">binds</span></span>), </span><span class="parameter" id="param-select"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">select</span>(<span class="parameter" id="param-sql"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">sql</span>, </span><span class="parameter" id="param-binds"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">binds</span></span>), </span><span class="parameter" id="param-lastInsertRowId"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">lastInsertRowId</span>()</span>})</span>
+        </dt>
+        <dd>
+          
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="asyncProvider" class="property">
+  <span class="name"><a href="../d_rocket/DbSet/asyncProvider.html">asyncProvider</a></span>
+  <span class="signature">&#8594; <a href="../d_rocket/AsyncQueryProvider-class.html">AsyncQueryProvider</a>?</span>
+  
+
+</dt>
+<dd>
+  (provider-agnostic): public
+accessor for the async provider, exposed so
+provider packages (<code>d_rocket_provider_*</code>)
+can read the wired backend without forcing
+the user to pass it in twice. The setter
+remains internal (use <code>attachAsyncProvider</code>).
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="changeTracker" class="property">
+  <span class="name"><a href="../d_rocket/DbSet/changeTracker.html">changeTracker</a></span>
+  <span class="signature">&#8594; <a href="../d_rocket/ChangeTracker-class.html">ChangeTracker</a></span>
+  
+
+</dt>
+<dd>
+  (provider-agnostic): public
+accessor for the change tracker. Provider
+packages may need to feed entities into the
+tracker when materialising queryable rows.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="meta" class="property">
+  <span class="name"><a href="../d_rocket/DbSet/meta.html">meta</a></span>
+  <span class="signature">&#8594; <a href="../d_rocket/EntityMeta-class.html">EntityMeta</a></span>
+  
+
+</dt>
+<dd>
+  The metadata for this <code>DbSet</code>. Read-only.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="add" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/add.html">add</a></span><span class="signature">(<wbr><span class="parameter" id="add-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Stages <code>entity</code> for insertion. The actual <code>INSERT</code> SQL
+runs on the next <code>DbContext.saveChanges</code>.
+  
+
+</dd>
+
+        <dt id="addRange" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/addRange.html">addRange</a></span><span class="signature">(<wbr><span class="parameter" id="addRange-param-entities"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">entities</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Stages <code>entities</code> for insertion in order.
+  
+
+</dd>
+
+        <dt id="allBy" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/allBy.html">allBy</a></span><span class="signature">(<wbr>{<span class="parameter" id="allBy-param-column"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">column</span>, </span><span class="parameter" id="allBy-param-value"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">value</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  .B (relations): returns every entity in
+this <code>DbSet&lt;T&gt;</code> whose <code>column</code> equals <code>value</code>.
+  
+
+</dd>
+
+        <dt id="allByAsync" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/allByAsync.html">allByAsync</a></span><span class="signature">(<wbr>{<span class="parameter" id="allByAsync-param-column"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">column</span>, </span><span class="parameter" id="allByAsync-param-value"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">value</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  (async): the async counterpart of
+<a href="../d_rocket/DbSet/allBy.html">allBy</a>. Returns every entity whose <code>column</code> equals
+<code>value</code>.
+  
+
+</dd>
+
+        <dt id="attach" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/attach.html">attach</a></span><span class="signature">&lt;<wbr><span class="type-parameter">P</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="attach-param-provider"><span class="type-annotation">P</span> <span class="parameter-name">provider</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/DbSet-class.html">DbSet</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Generic attachment hook used by provider-specific
+extensions (e.g. <code>d_rocket_provider_sqlite</code>'s
+<code>attachSqlite</code>). Idempotent. Returns <code>this</code> for
+chaining.
+  
+
+</dd>
+
+        <dt id="attachAsyncProvider" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/attachAsyncProvider.html">attachAsyncProvider</a></span><span class="signature">(<wbr><span class="parameter" id="attachAsyncProvider-param-provider"><span class="type-annotation"><a href="../d_rocket/AsyncQueryProvider-class.html">AsyncQueryProvider</a></span> <span class="parameter-name">provider</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/DbSet-class.html">DbSet</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Attaches an <a href="../d_rocket/AsyncQueryProvider-class.html">AsyncQueryProvider</a>
+for the <code>*Async</code> read methods. Idempotent. Returns
+<code>this</code> for chaining.
+  
+
+</dd>
+
+        <dt id="attachInterceptors" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/attachInterceptors.html">attachInterceptors</a></span><span class="signature">(<wbr><span class="parameter" id="attachInterceptors-param-interceptors"><span class="type-annotation"><a href="../d_rocket/InterceptorRegistry-class.html">InterceptorRegistry</a></span> <span class="parameter-name">interceptors</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/DbSet-class.html">DbSet</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  (Phase 3.7): attaches the <a href="../d_rocket/InterceptorRegistry-class.html">InterceptorRegistry</a>
+from the surrounding DbContext. Idempotent.
+Returns <code>this</code> for chaining.
+  
+
+</dd>
+
+        <dt id="backPropagatePk" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/backPropagatePk.html">backPropagatePk</a></span><span class="signature">(<wbr><span class="parameter" id="backPropagatePk-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Back-propagates the DB-assigned PK to the <code>entity</code>
+instance in-place. Called by
+<a href="../d_rocket/DbContext/saveChanges.html">DbContext.saveChanges</a> right after a successful
+<code>INSERT</code> when the PK is auto-incremented. Requires the
+codegen-supplied <code>EntityMeta.setId</code> .
+  
+
+</dd>
+
+        <dt id="clearLocalChanges" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/clearLocalChanges.html">clearLocalChanges</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Drops all locally-tracked entries for <code>T</code>. Useful for
+tests and for "forget what I did" patterns.
+  
+
+</dd>
+
+        <dt id="deleteOne" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/deleteOne.html">deleteOne</a></span><span class="signature">(<wbr><span class="parameter" id="deleteOne-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds the <code>DELETE FROM ... WHERE pk = ?</code> SQL for <code>entity</code>
+and executes it. Returns the number of rows affected.
+  
+
+</dd>
+
+        <dt id="deleteOneAsync" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/deleteOneAsync.html">deleteOneAsync</a></span><span class="signature">(<wbr><span class="parameter" id="deleteOneAsync-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  (async): the async counterpart of
+<a href="../d_rocket/DbSet/deleteOne.html">deleteOne</a>. Runs the same <code>DELETE FROM …</code> SQL through
+the <a href="../d_rocket/AsyncQueryProvider-class.html">AsyncQueryProvider</a>.
+  
+
+</dd>
+
+        <dt id="deleteOneWith" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/deleteOneWith.html">deleteOneWith</a></span><span class="signature">(<wbr><span class="parameter" id="deleteOneWith-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span>, </span><span class="parameter" id="deleteOneWith-param-exec"><span class="type-annotation"><a href="../d_rocket/MigrationExecutor.html">MigrationExecutor</a></span> <span class="parameter-name">exec</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  : variant of <a href="../d_rocket/DbSet/deleteOne.html">deleteOne</a> that runs the SQL
+through a <a href="../d_rocket/MigrationExecutor.html">MigrationExecutor</a>. See <a href="../d_rocket/DbSet/insertOneWith.html">insertOneWith</a>.
+  
+
+</dd>
+
+        <dt id="executeBulkDelete" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/executeBulkDelete.html">executeBulkDelete</a></span><span class="signature">(<wbr>{<span class="parameter" id="executeBulkDelete-param-where"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">where</span>, </span><span class="parameter" id="executeBulkDelete-param-whereBinds"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">whereBinds</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  : runs a single
+<code>DELETE FROM &lt;T.tableName&gt; [WHERE ...]</code>
+statement.
+  
+
+</dd>
+
+        <dt id="executeBulkUpdate" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/executeBulkUpdate.html">executeBulkUpdate</a></span><span class="signature">(<wbr>{<span class="parameter" id="executeBulkUpdate-param-setters"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">setters</span>, </span><span class="parameter" id="executeBulkUpdate-param-where"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">where</span>, </span><span class="parameter" id="executeBulkUpdate-param-whereBinds"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">whereBinds</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  : runs a single
+<code>UPDATE &lt;T.tableName&gt; SET col1 = ?, col2 = ? [WHERE ...]</code>
+statement.
+  
+
+</dd>
+
+        <dt id="findById" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/findById.html">findById</a></span><span class="signature">(<wbr><span class="parameter" id="findById-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">id</span>, {</span><span class="parameter" id="findById-param-include"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">void Function<span class="signature">(<span class="parameter" id="add-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span></span>)</span></span>&gt;</span>?</span> <span class="parameter-name">include</span>, </span><span class="parameter" id="findById-param-joins"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/IncludeRelation-class.html">IncludeRelation</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span>&gt;</span>?</span> <span class="parameter-name">joins</span></span>})
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Loads the entity whose PK equals <code>id</code>, or returns <code>null</code>
+if not found.
+  
+
+</dd>
+
+        <dt id="findByIdAsync" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/findByIdAsync.html">findByIdAsync</a></span><span class="signature">(<wbr><span class="parameter" id="findByIdAsync-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">id</span>, {</span><span class="parameter" id="findByIdAsync-param-include"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">void Function<span class="signature">(<span class="parameter" id="add-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span></span>)</span></span>&gt;</span>?</span> <span class="parameter-name">include</span>, </span><span class="parameter" id="findByIdAsync-param-joins"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/IncludeRelation-class.html">IncludeRelation</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span>&gt;</span>?</span> <span class="parameter-name">joins</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">T?</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  (async): the async counterpart of
+<a href="../d_rocket/DbSet/findById.html">findById</a>. Returns the entity whose PK equals <code>id</code>,
+or <code>null</code> if not found.
+  
+
+</dd>
+
+        <dt id="firstBy" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/firstBy.html">firstBy</a></span><span class="signature">(<wbr>{<span class="parameter" id="firstBy-param-column"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">column</span>, </span><span class="parameter" id="firstBy-param-value"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">value</span></span>})
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  .B (relations): returns the first entity
+in this <code>DbSet&lt;T&gt;</code> whose <code>column</code> equals <code>value</code>,
+or <code>null</code> if no match.
+  
+
+</dd>
+
+        <dt id="firstByAsync" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/firstByAsync.html">firstByAsync</a></span><span class="signature">(<wbr>{<span class="parameter" id="firstByAsync-param-column"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">column</span>, </span><span class="parameter" id="firstByAsync-param-value"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">value</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">T?</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  (async): the async counterpart of
+<a href="../d_rocket/DbSet/firstBy.html">firstBy</a>. Returns the first entity whose <code>column</code>
+equals <code>value</code>, or <code>null</code> if no match.
+  
+
+</dd>
+
+        <dt id="get" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/get.html">get</a></span><span class="signature">&lt;<wbr><span class="type-parameter">P</span>&gt;</span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; P?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Looks up an attached provider by type. Returns
+<code>null</code> when no provider of that type is attached.
+Provider-specific extensions use this to retrieve
+what they put in via <a href="../d_rocket/DbSet/attach.html">attach</a>.
+  
+
+</dd>
+
+        <dt id="include_" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/include_.html">include_</a></span><span class="signature">&lt;<wbr><span class="type-parameter">TNav</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="include_-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span>, </span><span class="parameter" id="include_-param-targetMeta"><span class="type-annotation"><a href="../d_rocket/EntityMeta-class.html">EntityMeta</a></span> <span class="parameter-name">targetMeta</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/DbSet-class.html">DbSet</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  .e: chainable include of a navigation
+property. Records the include in the queue and
+returns this DbSet (so it can chain with
+<code>.where_</code>, <code>.orderBy_</code>, etc.).
+  
+
+</dd>
+
+        <dt id="insertOne" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/insertOne.html">insertOne</a></span><span class="signature">(<wbr><span class="parameter" id="insertOne-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds the <code>INSERT INTO ... VALUES (?, ?, ...)</code> SQL for
+<code>entity</code> and executes it. Returns the number of rows
+affected (always 1 for a successful insert).
+  
+
+</dd>
+
+        <dt id="insertOneAsync" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/insertOneAsync.html">insertOneAsync</a></span><span class="signature">(<wbr><span class="parameter" id="insertOneAsync-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  (async): the async counterpart of
+<a href="../d_rocket/DbSet/insertOne.html">insertOne</a>. Runs the same <code>INSERT INTO …</code> SQL through
+the <a href="../d_rocket/AsyncQueryProvider-class.html">AsyncQueryProvider</a>.
+  
+
+</dd>
+
+        <dt id="insertOneWith" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/insertOneWith.html">insertOneWith</a></span><span class="signature">(<wbr><span class="parameter" id="insertOneWith-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span>, </span><span class="parameter" id="insertOneWith-param-exec"><span class="type-annotation"><a href="../d_rocket/MigrationExecutor.html">MigrationExecutor</a></span> <span class="parameter-name">exec</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  : variant of <a href="../d_rocket/DbSet/insertOne.html">insertOne</a> that runs the SQL
+through a <a href="../d_rocket/MigrationExecutor.html">MigrationExecutor</a> (a transaction-scoped
+callback). Used by <a href="../d_rocket/DbContext-class.html">DbContext</a> when the
+surrounding batch is wrapped in a transaction
+(<code>createSaveChangesTransaction</code> is set).
+  
+
+</dd>
+
+        <dt id="lastInsertedPk" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/lastInsertedPk.html">lastInsertedPk</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  : returns the <code>lastInsertRowId</code> of the last
+INSERT run through this <code>DbSet</code>. Used by
+<a href="../d_rocket/DbContext-class.html">DbContext</a> to back-propagate the PK right
+after each insert ( back-propagation was
+buggy: it read the <code>lastInsertRowId</code> AFTER the entire
+inserts loop, so all inserted entities ended up with
+the last PK).
+  
+
+</dd>
+
+        <dt id="lastInsertedPkAsync" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/lastInsertedPkAsync.html">lastInsertedPkAsync</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  (async): the async counterpart of
+<a href="../d_rocket/DbSet/lastInsertedPk.html">lastInsertedPk</a>. Returns the last-inserted row id
+via the <a href="../d_rocket/AsyncQueryProvider-class.html">AsyncQueryProvider</a>. Returns <code>null</code> if the
+provider does not support <code>lastInsertRowId</code> (e.g., the
+Postgres provider until wires it up via
+<code>RETURNING</code>).
+  
+
+</dd>
+
+        <dt id="lastInsertRowId" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/lastInsertRowId.html">lastInsertRowId</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Returns the last-inserted row id, typically used by the
+surrounding <a href="../d_rocket/DbContext-class.html">DbContext</a> to update the auto-PK of a
+freshly inserted entity.
+  
+
+</dd>
+
+        <dt id="markDeleted" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/markDeleted.html">markDeleted</a></span><span class="signature">(<wbr><span class="parameter" id="markDeleted-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Stages <code>entity</code> for deletion. The actual <code>DELETE</code> SQL
+runs on the next <code>DbContext.saveChanges</code>.
+(Alias for <a href="../d_rocket/DbSet/remove.html">remove</a> for consistency with the EF Core
+nomenclature.)
+  
+
+</dd>
+
+        <dt id="markModified" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/markModified.html">markModified</a></span><span class="signature">(<wbr><span class="parameter" id="markModified-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Stages <code>entity</code> as Modified. The actual <code>UPDATE</code> SQL
+runs on the next <code>DbContext.saveChanges</code>.
+  
+
+</dd>
+
+        <dt id="markUnchanged" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/markUnchanged.html">markUnchanged</a></span><span class="signature">(<wbr><span class="parameter" id="markUnchanged-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Stages <code>entity</code> as Unchanged. Useful after a manual
+flush that the runtime does not know about, or for
+pre-tracking an entity that was loaded out-of-band.
+  
+
+</dd>
+
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="readFieldForTest" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/readFieldForTest.html">readFieldForTest</a></span><span class="signature">(<wbr><span class="parameter" id="readFieldForTest-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span>, </span><span class="parameter" id="readFieldForTest-param-col"><span class="type-annotation"><a href="../d_rocket/ColumnMeta-class.html">ColumnMeta</a></span> <span class="parameter-name">col</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  (public, for sync pipeline):
+reads a single column from an entity. Used by
+the sync pipeline to serialise an entity to a
+<code>Map&lt;String, Object?&gt;</code> for transport. Public so
+the context (which is a friend) can call it
+without reflection.
+  
+
+</dd>
+
+        <dt id="remove" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/remove.html">remove</a></span><span class="signature">(<wbr><span class="parameter" id="remove-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Stages <code>entity</code> for deletion. The actual <code>DELETE</code> SQL
+runs on the next <code>DbContext.saveChanges</code>.
+  
+
+</dd>
+
+        <dt id="toList" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/toList.html">toList</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Loads every row from the table. Returns the entities in
+the order the database yields them (no ordering is
+implied; use a LINQ <code>orderBy_</code> for that).
+  
+
+</dd>
+
+        <dt id="toListAsync_" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/toListAsync_.html">toListAsync_</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  (async): the async counterpart of
+<a href="../d_rocket/DbSet/toList.html">toList</a>. Returns the same <code>List&lt;T&gt;</code> once the
+underlying SQL has executed.
+  
+
+</dd>
+
+        <dt id="toListWithIncludesAsync_" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/toListWithIncludesAsync_.html">toListWithIncludesAsync_</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  .e: like <a href="../d_rocket/DbSet/toListAsync_.html">toListAsync_</a> but also
+applies any pending <a href="../d_rocket/DbSet/include_.html">include_</a> calls. Returns
+the same list, with the <a href="../d_rocket/NavigationRegistry-class.html">NavigationRegistry</a>
+populated for the included navigations.
+  
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="updateOne" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/updateOne.html">updateOne</a></span><span class="signature">(<wbr><span class="parameter" id="updateOne-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span>, </span><span class="parameter" id="updateOne-param-originalValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">originalValues</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds the <code>UPDATE ... SET ... WHERE pk = ?</code> SQL for
+<code>entity</code> and executes it. Returns the number of rows
+affected.
+  
+
+</dd>
+
+        <dt id="updateOneAsync" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/updateOneAsync.html">updateOneAsync</a></span><span class="signature">(<wbr><span class="parameter" id="updateOneAsync-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span>, </span><span class="parameter" id="updateOneAsync-param-originalValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">originalValues</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  (async): the async counterpart of
+<a href="../d_rocket/DbSet/updateOne.html">updateOne</a>. Runs the same <code>UPDATE … SET …</code> SQL through
+the <a href="../d_rocket/AsyncQueryProvider-class.html">AsyncQueryProvider</a>.
+  
+
+</dd>
+
+        <dt id="updateOneWith" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/updateOneWith.html">updateOneWith</a></span><span class="signature">(<wbr><span class="parameter" id="updateOneWith-param-entity"><span class="type-annotation">T</span> <span class="parameter-name">entity</span>, </span><span class="parameter" id="updateOneWith-param-originalValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">originalValues</span>, </span><span class="parameter" id="updateOneWith-param-exec"><span class="type-annotation"><a href="../d_rocket/MigrationExecutor.html">MigrationExecutor</a></span> <span class="parameter-name">exec</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  : variant of <a href="../d_rocket/DbSet/updateOne.html">updateOne</a> that runs the SQL
+through a <a href="../d_rocket/MigrationExecutor.html">MigrationExecutor</a>. See <a href="../d_rocket/DbSet/insertOneWith.html">insertOneWith</a>.
+  
+
+</dd>
+
+        <dt id="watch" class="callable">
+  <span class="name"><a href="../d_rocket/DbSet/watch.html">watch</a></span><span class="signature">(<wbr>{<span class="parameter" id="watch-param-pollInterval"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">pollInterval</span> = <span class="default-value">const Duration(seconds: 1)</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Stream-class.html">Stream</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  : returns a <code>Stream&lt;List&lt;T&gt;&gt;</code> that
+emits the current rows of this DbSet, then
+re-emits on every <code>pollInterval</code> tick.
+  
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">d_rocket</a></li>
+    <li><a href="../d_rocket/">d_rocket</a></li>
+    <li class="self-crumb">DbSet<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class</li>
+</ol>
+
+    <h5>d_rocket library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

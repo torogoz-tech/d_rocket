@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../identity/identity_session_manager.dart';
+import '../identity/identity_status.dart';
 import 'sse_connection.dart';
 import 'sse_event.dart';
 import 'sse_http_exception.dart';
@@ -15,21 +17,39 @@ class SseReconnector {
     this.headers,
     this.headersProvider,
     this.onUnauthorized,
+    this.identity,
     Duration initialBackoff = const Duration(seconds: 1),
     int maxAttempts = 5,
     this.inactivityTimeout,
     this.manualAcknowledge = false,
+    this.deduplicateEventIds = true,
+    this.maxRememberedEventIds = 1024,
     this.metrics,
   })  : _initialBackoff = initialBackoff,
-        _maxAttempts = maxAttempts;
+        _maxAttempts = maxAttempts,
+        assert(maxAttempts > 0),
+        assert(maxRememberedEventIds > 0) {
+    _identitySubscription = identity?.statuses.listen((IdentityStatus status) {
+      if (status == IdentityStatus.loggedOut) unawaited(stop());
+    });
+  }
 
   final SseConnection Function() factory;
   final Uri url;
   final Map<String, String>? headers;
   final FutureOr<Map<String, String>> Function()? headersProvider;
   final FutureOr<bool> Function()? onUnauthorized;
+
+  /// Optional coordinated identity session. Logout stops this stream.
+  final IdentitySessionManager? identity;
   final Duration? inactivityTimeout;
   final bool manualAcknowledge;
+
+  /// Suppresses repeated events with the same non-null SSE id.
+  final bool deduplicateEventIds;
+
+  /// Maximum number of event ids retained for duplicate detection.
+  final int maxRememberedEventIds;
   final RealtimeMetrics? metrics;
   final Duration _initialBackoff;
   final int _maxAttempts;
@@ -47,11 +67,13 @@ class SseReconnector {
   Duration? _serverRetry;
   int _attempt = 0;
   int _generation = 0;
+  StreamSubscription<IdentityStatus>? _identitySubscription;
   bool _stopped = true;
   bool _disposed = false;
   bool _connected = false;
   SseReconnectorState _state = SseReconnectorState.stopped;
   int? _statusCode;
+  final Set<String> _rememberedEventIds = <String>{};
 
   Stream<SseEvent> get events => _events.stream;
   Stream<RealtimeEnvelope<SseEvent>> get envelopes => events.map(
@@ -87,15 +109,28 @@ class SseReconnector {
     _setState(SseReconnectorState.stopped);
   }
 
+  /// Temporarily pauses delivery while preserving the resume cursor and
+  /// duplicate-detection history. Call [resume] after the owner returns to the
+  /// foreground.
+  Future<void> pause() => stop();
+
+  /// Resumes a paused connection with the preserved cursor.
+  Future<void> resume() => start();
+
   Future<void> dispose() async {
     if (_disposed) return;
     await stop();
     _disposed = true;
+    await _identitySubscription?.cancel();
+    _identitySubscription = null;
     await _events.close();
     await _states.close();
   }
 
   void clearLastEventId() => _lastEventId = null;
+
+  /// Clears the bounded duplicate-detection history.
+  void clearRememberedEventIds() => _rememberedEventIds.clear();
 
   /// Commits an event id after its payload has been processed successfully.
   void acknowledge(SseEvent event) {
@@ -120,6 +155,7 @@ class SseReconnector {
       final Map<String, String> resolvedHeaders = <String, String>{
         ...?headers,
         ...?await headersProvider?.call(),
+        ...?await identity?.headers(),
       };
       if (!_isCurrent(generation)) {
         await connection.close();
@@ -200,6 +236,16 @@ class SseReconnector {
   ) {
     if (!_isCurrent(generation) || !identical(_connection, connection)) return;
     _armInactivityTimer(connection, generation);
+    // In manual-acknowledge mode an event remains eligible for redelivery
+    // until the consumer confirms it. Recording its id before acknowledgement
+    // would drop the replayed event after a reconnect despite the preserved
+    // Last-Event-ID cursor.
+    if (deduplicateEventIds && !manualAcknowledge && event.id != null) {
+      if (!_rememberedEventIds.add(event.id!)) return;
+      while (_rememberedEventIds.length > maxRememberedEventIds) {
+        _rememberedEventIds.remove(_rememberedEventIds.first);
+      }
+    }
     if (!manualAcknowledge && event.id != null) _lastEventId = event.id;
     if (event.retry != null) _serverRetry = event.retry;
     _events.add(event);

@@ -5,6 +5,7 @@ export 'enumerable_query_provider.dart';
 export 'expr.dart';
 export 'i_query_provider.dart';
 export 'i_queryable.dart';
+export 'natural_predicate_query.dart';
 export 'operators/aggregates.dart';
 export 'operators/concat.dart';
 export 'operators/conversions.dart';

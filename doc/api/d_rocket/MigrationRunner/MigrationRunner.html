@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MigrationRunner.new constructor from Class MigrationRunner from the d_rocket library, for the Dart programming language.">
+  <title>MigrationRunner.new constructor - MigrationRunner - d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket.dart</a></li>
+    <li><a href="../../d_rocket/MigrationRunner-class.html">MigrationRunner</a></li>
+    <li class="self-crumb">MigrationRunner.new constructor</li>
+  </ol>
+  <div class="self-name">MigrationRunner.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="d_rocket&#47;MigrationRunner-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">MigrationRunner</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">MigrationRunner</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="param-createExecutor"><span>required</span> <span class="type-annotation"><a href="../../d_rocket/MigrationExecutor.html">MigrationExecutor</a></span> <span class="parameter-name">createExecutor</span>(), </span></li>
+<li><span class="parameter" id="param-createSelector"><span class="type-annotation"><a href="../../d_rocket/MigrationSelector.html">MigrationSelector</a></span> <span class="parameter-name">createSelector</span>()?, </span></li>
+<li><span class="parameter" id="param-createTransaction"><span class="type-annotation"><a href="../../d_rocket/MigrationTransactionFactory.html">MigrationTransactionFactory</a>?</span> <span class="parameter-name">createTransaction</span>, </span></li>
+<li><span class="parameter" id="param-createAsyncExecutor"><span class="type-annotation"><a href="../../d_rocket/AsyncMigrationExecutor.html">AsyncMigrationExecutor</a></span> <span class="parameter-name">createAsyncExecutor</span>()?, </span></li>
+<li><span class="parameter" id="param-createAsyncSelector"><span class="type-annotation"><a href="../../d_rocket/AsyncMigrationSelector.html">AsyncMigrationSelector</a></span> <span class="parameter-name">createAsyncSelector</span>()?, </span></li>
+<li><span class="parameter" id="param-createAsyncTransaction"><span class="type-annotation"><a href="../../d_rocket/AsyncMigrationTransactionFactory.html">AsyncMigrationTransactionFactory</a>?</span> <span class="parameter-name">createAsyncTransaction</span>, </span></li>
+<li><span class="parameter" id="param-now"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">now</span>() = <span class="default-value">_defaultNow</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a runner.</p>
+<p><code>createExecutor</code> is called once per <code>run</code> /
+<code>rollback</code> invocation and returns a fresh
+<a href="../../d_rocket/MigrationExecutor.html">MigrationExecutor</a> for the migration body to use.</p>
+<p><code>createSelector</code> is optional. When provided, the
+runner uses it to query the
+<code>_d_rocket_migrations</code> table before each <code>run</code>, so
+already-applied migrations are skipped. When omitted,
+the runner only tracks applied migrations in
+this instance (so re-using the same runner
+instance + the same list is a no-op; re-using the
+runner instance with a different list works but
+re-applying a previously-applied migration will
+throw a <code>PRIMARY KEY</code> violation from SQLite).</p>
+<p><code>createTransaction</code> is optional . When
+provided, the runner wraps each <code>up</code> / <code>down</code> in
+a transaction. The factory must return a fresh
+<a href="../../d_rocket/MigrationTransaction-class.html">MigrationTransaction</a> per invocation. The runner
+calls <code>commit</code> on success and <code>rollback</code> on
+exception. Without it, the runner is not
+transactional — the user is responsible for
+atomicity inside their own <code>up</code> / <code>down</code>.</p>
+<p><code>now</code> returns the current timestamp as an ISO-8601
+string; exposed for testability.</p>
+<p><code>createAsyncExecutor</code> / <code>createAsyncSelector</code> /
+<code>createAsyncTransaction</code> are optional (
+5.0+4). When set, the runner can also drive
+<code>runAsync</code> / <code>rollbackAsync</code>. When omitted, the
+runner auto-wraps the sync factories into async
+ones (handy for SQLite where the underlying
+provider is sync but the user wants to call
+<code>runAsync</code> for parity with the Postgres / MySQL
+path).</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">MigrationRunner({
+  required this.createExecutor,
+  this.createSelector,
+  this.createTransaction,
+  this.createAsyncExecutor,
+  this.createAsyncSelector,
+  this.createAsyncTransaction,
+  this.now = _defaultNow,
+});</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket</a></li>
+    <li><a href="../../d_rocket/MigrationRunner-class.html">MigrationRunner</a></li>
+    <li class="self-crumb">MigrationRunner.new constructor</li>
+</ol>
+
+    <h5>MigrationRunner class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

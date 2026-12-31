@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the saveChangesAsync method from the DbContext class, for the Dart programming language.">
+  <title>saveChangesAsync method - DbContext class - d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket.dart</a></li>
+    <li><a href="../../d_rocket/DbContext-class.html">DbContext</a></li>
+    <li class="self-crumb">saveChangesAsync method</li>
+  </ol>
+  <div class="self-name">saveChangesAsync</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="d_rocket&#47;DbContext-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">saveChangesAsync</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span>
+<span class="name ">saveChangesAsync</span>(<wbr>)
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>(async): the async counterpart of
+<a href="../../d_rocket/DbContext/saveChanges.html">saveChanges</a>. Returns a <code>Future&lt;int&gt;</code> with the total
+number of rows affected.</p>
+<p>Throws <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> if no <a href="../../d_rocket/AsyncQueryProvider-class.html">AsyncQueryProvider</a> is
+attached (configure <a href="../../d_rocket/DbContext/asyncProvider.html">asyncProvider</a> on the
+surrounding subclass).</p>
+<p>The batch is wrapped in a transaction via the
+<a href="../../d_rocket/AsyncQueryProvider-class.html">AsyncQueryProvider</a>'s <code>beginTransactionAsync</code> /
+<code>commitAsync</code> / <code>rollbackAsync</code> methods. On
+exception, the transaction is rolled back, the change
+tracker entries remain in their original states, and
+the exception is rethrown. The auto-PK
+back-propagation of any entity whose <code>INSERT</code>
+already ran is lost on rollback.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">Future&lt;int&gt; saveChangesAsync() async {
+  final AsyncQueryProvider? provider = asyncProvider;
+  if (provider == null) {
+    throw StateError(
+      &#39;DbContext.saveChangesAsync() requires an &#39;
+      &#39;AsyncQueryProvider. Override the asyncProvider getter &#39;
+      &#39;on your DbContext subclass (the same way you &#39;
+      &#39;override sqliteProvider).&#39;,
+    );
+  }
+  &#47;&#47; + fix-5.13.1: snapshot the
+  &#47;&#47; entries that are about to be committed (so
+  &#47;&#47; we can build SyncChanges for them post-commit
+  &#47;&#47; without re-processing the whole tracker).
+  &#47;&#47; Includes `removed` entries so the push
+  &#47;&#47; pipeline can emit delete SyncChanges to the
+  &#47;&#47; server. (The pre-fix 5.11 code only
+  &#47;&#47; snapshotted Added + Modified, which meant
+  &#47;&#47; deletes were silently dropped from the push
+  &#47;&#47; queue — the server never knew a row was
+  &#47;&#47; deleted locally.)
+  final List&lt;TrackedEntry&gt; entriesToSync = changeTracker.entries
+      .where((TrackedEntry e) =&gt;
+          e.state == EntityState.added ||
+          e.state == EntityState.modified ||
+          e.state == EntityState.removed)
+      .toList();
+  &#47;&#47; (Phase 3.7): build the ChangeSet
+  &#47;&#47; snapshot for the interceptor hooks.
+  &#47;&#47; The ChangeEntry for each entity carries
+  &#47;&#47; the entity, its state, and its meta —
+  &#47;&#47; the same shape that the
+  &#47;&#47; onEntitySaving &#47; onEntitySaved hooks
+  &#47;&#47; see (so the per-entity interceptor
+  &#47;&#47; and the batch interceptor agree on
+  &#47;&#47; what&#39;s about to be saved).
+  final List&lt;ChangeEntry&gt; changeEntries = &lt;ChangeEntry&gt;[
+    for (final TrackedEntry e in entriesToSync)
+      ChangeEntry(
+        state: e.state,
+        entity: e.entity,
+        meta: entityMetaForRaw(e.entity),
+      ),
+  ];
+  final ChangeSet changeSet = ChangeSet(
+    entries: changeEntries,
+    context: this,
+    batchId: _nextBatchId++,
+  );
+  &#47;&#47; (Phase 3.7): onSaveChangesStart —
+  &#47;&#47; fires once per saveChanges() call,
+  &#47;&#47; BEFORE the transaction begins. The
+  &#47;&#47; interceptor can do global validation
+  &#47;&#47; (reject the whole batch on a violated
+  &#47;&#47; invariant) or set common fields on
+  &#47;&#47; all entities.
+  for (final DbInterceptor i in interceptors.interceptors) {
+    await i.onSaveChangesStart(changeSet);
+  }
+  await provider.beginTransactionAsync();
+  int affected = 0;
+  final Map&lt;TrackedEntry, int&gt; insertedPks = &lt;TrackedEntry, int&gt;{};
+  try {
+    &#47;&#47; 1. Inserts first (so the auto-PK of a freshly
+    &#47;&#47; inserted row is available for any subsequent
+    &#47;&#47; UPDATE in the same batch).
+    for (final TrackedEntry entry in changeTracker.entries.toList()) {
+      if (entry.state != EntityState.added) continue;
+      final DbSet&lt;Object&gt; set = _dbSetForEntity(entry.entity);
+      await set.insertOneAsync(entry.entity);
+      final int? pk = await set.lastInsertedPkAsync();
+      if (pk != null) {
+        insertedPks[entry] = pk;
+      }
+      affected += 1;
+    }
+
+    &#47;&#47; 2. Updates.
+    for (final TrackedEntry entry in changeTracker.entries.toList()) {
+      if (entry.state != EntityState.modified) continue;
+      final DbSet&lt;Object&gt; set = _dbSetForEntity(entry.entity);
+      await set.updateOneAsync(
+          entry.entity, entry.originalValues ?? const &lt;String, Object?&gt;{});
+      affected += 1;
+    }
+
+    &#47;&#47; 3. Deletes.
+    for (final TrackedEntry entry in changeTracker.entries.toList()) {
+      if (entry.state != EntityState.removed) continue;
+      final DbSet&lt;Object&gt; set = _dbSetForEntity(entry.entity);
+      await set.deleteOneAsync(entry.entity);
+      affected += 1;
+    }
+
+    &#47;&#47; (push queue, fix-1.1.1): persist a
+    &#47;&#47; [SyncChange] for every entry that was
+    &#47;&#47; committed IN THIS SAVE, INSIDE the same
+    &#47;&#47; transaction as the data writes. When a
+    &#47;&#47; [SyncQueueStore] is wired (the production
+    &#47;&#47; path, set by `\_SqliteRocketContext`),
+    &#47;&#47; the INSERT runs through the same provider
+    &#47;&#47; as the data writes so the two are
+    &#47;&#47; committed atomically. When the store is
+    &#47;&#47; not wired (the abstract-base path used by
+    &#47;&#47; some unit tests), we still build the
+    &#47;&#47; SyncChange list and append to the
+    &#47;&#47; in-memory cache, so the legacy
+    &#47;&#47; &quot;list-of-changes&quot; contract is preserved
+    &#47;&#47; for those tests. The in-memory cache is
+    &#47;&#47; always updated after commit; if the
+    &#47;&#47; transaction rolls back, the cache and
+    &#47;&#47; the persistent queue are both unchanged.
+    final SyncQueueStore? store = queueStore;
+    final List&lt;SyncChange&gt; newChanges = &lt;SyncChange&gt;[];
+    for (final TrackedEntry entry in entriesToSync) {
+      final DbSet&lt;Object&gt; set = _dbSetForEntity(entry.entity);
+      &#47;&#47; fix-5.13.1: emit a delete SyncChange
+      &#47;&#47; for removed entries (with a null
+      &#47;&#47; payload) instead of an upsert.
+      final SyncChangeType type = entry.state == EntityState.removed
+          ? SyncChangeType.delete
+          : SyncChangeType.upsert;
+      final SyncChange change = _buildSyncChangeFor(
+        entry.entity,
+        set.meta.tableName,
+        set.meta.pkOf(entry.entity),
+        type,
+      );
+      if (store != null) {
+        await store.enqueue(change);
+      }
+      newChanges.add(change);
+    }
+
+    &#47;&#47; The transaction is fully constructed. Commit it.
+    await provider.commitAsync();
+
+    &#47;&#47; Post-commit bookkeeping (back-propagate PKs with
+    &#47;&#47; the per-entity PK captured during the inserts
+    &#47;&#47; loop, mark entries as Unchanged, untrack deletes).
+    for (final TrackedEntry entry in changeTracker.entries.toList()) {
+      if (entry.state == EntityState.added) {
+        final DbSet&lt;Object&gt; set = _dbSetForEntity(entry.entity);
+        final int? pk = insertedPks[entry];
+        if (pk != null) {
+          try {
+            set.meta.setId?.call(entry.entity, pk);
+          } on StateError {
+            &#47;&#47; The codegen did not emit a `setId` hook
+            &#47;&#47; (e.g. the user wrote a hand-rolled
+            &#47;&#47; EntityMeta). Skip the back-propagation.
+          }
+        }
+        entry.state = EntityState.unchanged;
+      } else if (entry.state == EntityState.modified) {
+        entry.state = EntityState.unchanged;
+      } else if (entry.state == EntityState.removed) {
+        final DbSet&lt;Object&gt; set = _dbSetForEntity(entry.entity);
+        final Object? pk = set.meta.pkOf(entry.entity);
+        changeTracker.untrack(pk);
+      }
+    }
+    &#47;&#47;: fire a `Saved` event on the
+    &#47;&#47; tracker so `DbSet.watch` re-emits
+    &#47;&#47; immediately (instead of waiting for the
+    &#47;&#47; next `pollInterval` tick).
+    changeTracker.emitSaved();
+    &#47;&#47; (push queue, post-commit): update the
+    &#47;&#47; in-memory cache that backs
+    &#47;&#47; [pendingSyncChanges] now that the data +
+    &#47;&#47; queue INSERTs have committed. The cache
+    &#47;&#47; is a read-through view of the persistent
+    &#47;&#47; queue; it does not need to be rehydrated
+    &#47;&#47; from disk because every entry we just
+    &#47;&#47; appended is already in `newChanges`.
+    _pendingSyncChanges.addAll(newChanges);
+    queueHydrated = true;
+    &#47;&#47; (Phase 3.7): onSaveChangesEnd —
+    &#47;&#47; fires once per saveChanges() call,
+    &#47;&#47; AFTER the transaction has committed
+    &#47;&#47; successfully. The interceptor can
+    &#47;&#47; publish events, write audit logs,
+    &#47;&#47; send notifications. `error: null`
+    &#47;&#47; means the save succeeded.
+    for (final DbInterceptor i in interceptors.interceptors) {
+      await i.onSaveChangesEnd(changeSet, null);
+    }
+    return affected;
+  } catch (e, st) {
+    &#47;&#47; Roll back the transaction; the change tracker
+    &#47;&#47; entries stay in their original states (Added,
+    &#47;&#47; Modified, Removed), so the user can fix the
+    &#47;&#47; cause and re-run `saveChangesAsync`.
+    await provider.rollbackAsync();
+    &#47;&#47; (Phase 3.7): onSaveChangesEnd —
+    &#47;&#47; also fires on failure. The
+    &#47;&#47; interceptor receives the error
+    &#47;&#47; (re-thrown below) so it can log,
+    &#47;&#47; notify, or compensate. The rethrow
+    &#47;&#47; is done after the interceptor so
+    &#47;&#47; the hook can observe the error
+    &#47;&#47; before it bubbles up.
+    for (final DbInterceptor i in interceptors.interceptors) {
+      await i.onSaveChangesEnd(changeSet, e);
+    }
+    Error.throwWithStackTrace(e, st);
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket</a></li>
+    <li><a href="../../d_rocket/DbContext-class.html">DbContext</a></li>
+    <li class="self-crumb">saveChangesAsync method</li>
+</ol>
+
+    <h5>DbContext class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

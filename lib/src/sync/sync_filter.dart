@@ -50,7 +50,7 @@ import 'sync_change.dart';
 ///   default. Every change is included.
 /// * [TableNameSyncFilter] — include only
 ///   changes for the given table(s).
-/// * [ExpressionSyncFilter<T>] — include only
+/// * `ExpressionSyncFilter<T>` — include only
 ///   changes whose rows match a predicate
 ///   (record-level filter).
 /// * [ScopedSyncFilter] — compose multiple
@@ -63,7 +63,7 @@ import 'sync_change.dart';
 /// NOT hold state. To make a filter dynamic
 /// (e.g. "the current user's id"), wrap it in a
 /// closure or use a function-based filter
-/// ([FilterBuilder]).
+/// (a function-based filter builder).
 abstract interface class SyncFilter {
   /// `true` if [change] should be included in
   /// the round-trip. The sync layer calls this

@@ -86,7 +86,8 @@ void main() {
       expect(field.rawValue, '42');
     });
 
-    test('bindRaw reports null for a non-nullable field as conversion error', () {
+    test('bindRaw reports null for a non-nullable field as conversion error',
+        () {
       final FormFieldState<int> field = FormFieldState<int>();
 
       field.bindRaw()(null);

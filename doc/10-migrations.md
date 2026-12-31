@@ -506,8 +506,9 @@ runtime plan. Review and edit it when the schema change
 requires data transformation, backfill logic, or a deliberate
 destructive operation.
 
-Without `--db` and `--entities`, the generated file remains a
-manual skeleton:
+Without `--db` and `--entities`, the generated file is a safe,
+reversible no-op scaffold. Add explicit SQL when the migration changes
+schema or data, or regenerate with the schema metadata:
 
 ```dart
 class M005CreateInventoryTable extends Migration {
@@ -522,12 +523,12 @@ class M005CreateInventoryTable extends Migration {
 
   @override
   void up(MigrationExecutor exec) {
-    // TODO: implement up.
+    // No-op: no schema diff was available at scaffold time.
   }
 
   @override
   void down(MigrationExecutor exec) {
-    // TODO: implement down.
+    // No-op: there is no forward operation to roll back.
   }
 }
 ```

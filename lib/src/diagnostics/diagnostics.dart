@@ -1,5 +1,12 @@
 export 'diagnostic_category.dart';
+export 'diagnostic_classification.dart';
 export 'diagnostic_event.dart';
+export 'diagnostic_exporter.dart';
+export 'diagnostic_snapshot.dart';
 export 'diagnostic_policy.dart';
+export 'diagnostic_span.dart';
+export 'diagnostic_span_exporter.dart';
+export 'diagnostic_span_status.dart';
+export 'diagnostic_threshold_policy.dart';
 export 'drocket_devtools_bridge.dart';
 export 'drocket_diagnostics.dart';

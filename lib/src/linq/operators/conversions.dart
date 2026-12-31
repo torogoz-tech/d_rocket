@@ -35,8 +35,19 @@ extension ConversionsOp<T> on IQueryable<T> {
   ///),
   ///);
   /// ```
-  Map<TKey, T> toMap_<TKey>({required Expr keySelector}) {
-    final lambda = _requireKey('toMap_', keySelector);
+  Map<TKey, T> toMap_<TKey>({required Object keySelector}) {
+    if (keySelector is TKey Function(T)) {
+      final Map<TKey, T> result = <TKey, T>{};
+      for (final T item in this) {
+        final TKey key = keySelector(item);
+        if (result.containsKey(key)) {
+          throw StateError('toMap_: duplicate key $key');
+        }
+        result[key] = item;
+      }
+      return result;
+    }
+    final lambda = _requireKey('toMap_', keySelector as Expr);
     final paramName = lambda.params.first.name;
     final body = lambda.body;
     final out = <TKey, T>{};

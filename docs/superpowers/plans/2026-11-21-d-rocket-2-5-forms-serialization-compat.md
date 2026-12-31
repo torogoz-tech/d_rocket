@@ -1,5 +1,9 @@
 # d_rocket 2.5.0 Forms, Serialization and Compatibility Plan
 
+> Historical implementation plan. The 2.5.0 work is complete and this file
+> records the constraints that applied during implementation; current release
+> status is tracked by the package changelog and release metadata.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
 **Goal:** Add async forms, structured serializer failures and reproducible SDK/package compatibility checks to 2.5.0.
@@ -12,7 +16,8 @@
 
 ## Global Constraints
 
-- No push or publish.
+- The implementation phase did not authorize repository or package release
+  operations.
 - Preserve `validate()` and `build()` behavior.
 - Do not edit generated `.g.dart` files manually.
 - Keep compatibility with existing `WebSocketConnection`, enum, UUID and decimal policies.

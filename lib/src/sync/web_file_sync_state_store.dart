@@ -17,6 +17,8 @@
 // site does not need to change.
 
 import 'sync_state_store.dart';
+import '../identity/identity_logout_registration.dart';
+import '../identity/identity_session_manager.dart';
 
 class FileSyncStateStore implements SyncStateStore {
   FileSyncStateStore();
@@ -42,4 +44,11 @@ class FileSyncStateStore implements SyncStateStore {
 
   @override
   Future<void> clearAsync() async => _unsupported();
+
+  @override
+  IdentityLogoutRegistration registerIdentityLogout(
+    IdentitySessionManager identity,
+  ) {
+    return identity.registerLogoutHandler(clearAsync);
+  }
 }

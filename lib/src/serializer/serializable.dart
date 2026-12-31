@@ -26,6 +26,9 @@ class Serializable {
   /// Generates an opt-in typed `copyWith` extension.
   final bool copyWith;
 
+  /// Generates an opt-in recursive copy extension for collection fields.
+  final bool deepCopy;
+
   /// Generates an opt-in equality mixin using [ValueEquality].
   final bool equality;
 
@@ -36,6 +39,7 @@ class Serializable {
     this.unknownKeyPolicy = UnknownKeyPolicy.ignore,
     this.naming = JsonNaming.none,
     this.copyWith = false,
+    this.deepCopy = false,
     this.equality = false,
   });
 }

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the RestMultipartResponse.parse constructor from Class RestMultipartResponse from the d_rocket library, for the Dart programming language.">
+  <title>RestMultipartResponse.parse constructor - RestMultipartResponse - d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket.dart</a></li>
+    <li><a href="../../d_rocket/RestMultipartResponse-class.html">RestMultipartResponse</a></li>
+    <li class="self-crumb">RestMultipartResponse.parse factory constructor</li>
+  </ol>
+  <div class="self-name">RestMultipartResponse.parse</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="d_rocket&#47;RestMultipartResponse-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">RestMultipartResponse.parse</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">RestMultipartResponse.parse</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="parse-param-bytes"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">bytes</span>, {</span></li>
+<li><span class="parameter" id="parse-param-contentType"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">contentType</span>, </span></li>
+<li><span class="parameter" id="parse-param-maxParts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxParts</span> = <span class="default-value">100</span>, </span></li>
+<li><span class="parameter" id="parse-param-maxBytes"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">maxBytes</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Parses a multipart response while preserving binary part bytes.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">factory RestMultipartResponse.parse(
+  List&lt;int&gt; bytes, {
+  required String contentType,
+  int maxParts = 100,
+  int? maxBytes,
+}) {
+  if (maxParts &lt; 1) {
+    throw ArgumentError.value(maxParts, &#39;maxParts&#39;, &#39;must be positive&#39;);
+  }
+  if (maxBytes != null &amp;&amp; maxBytes &lt; 0) {
+    throw ArgumentError.value(maxBytes, &#39;maxBytes&#39;, &#39;must not be negative&#39;);
+  }
+  if (maxBytes != null &amp;&amp; bytes.length &gt; maxBytes) {
+    throw RestMultipartException(
+      &#39;Multipart response exceeds the $maxBytes byte limit&#39;,
+    );
+  }
+  final String boundary = _extractBoundary(contentType);
+  final List&lt;int&gt; delimiter = utf8.encode(&#39;--$boundary&#39;);
+  final int firstDelimiter = _indexOf(bytes, delimiter, 0);
+  if (firstDelimiter &lt; 0) {
+    throw RestMultipartException(&#39;Multipart boundary was not found&#39;);
+  }
+
+  int cursor = firstDelimiter + delimiter.length;
+  if (_startsWith(bytes, cursor, _closingMarker)) {
+    return RestMultipartResponse(boundary: boundary, parts: const []);
+  }
+  cursor = _consumeLineBreak(bytes, cursor);
+
+  final List&lt;RestMultipartResponsePart&gt; parts = &lt;RestMultipartResponsePart&gt;[];
+  while (true) {
+    final int headerEnd = _indexOf(bytes, _headerSeparator, cursor);
+    if (headerEnd &lt; 0) {
+      throw RestMultipartException(&#39;Multipart part headers are incomplete&#39;);
+    }
+    final Map&lt;String, String&gt; headers = _parseHeaders(
+      bytes.sublist(cursor, headerEnd),
+    );
+    final int bodyStart = headerEnd + _headerSeparator.length;
+    final int boundaryStart = _findPartBoundary(
+      bytes,
+      delimiter,
+      bodyStart,
+    );
+    if (boundaryStart &lt; 0) {
+      throw RestMultipartException(
+        &#39;Multipart closing boundary was not found&#39;,
+      );
+    }
+    if (parts.length &gt;= maxParts) {
+      throw RestMultipartException(
+        &#39;Multipart response exceeds the $maxParts part limit&#39;,
+      );
+    }
+
+    parts.add(
+      RestMultipartResponsePart(
+        headers: headers,
+        bytes: bytes.sublist(bodyStart, boundaryStart),
+      ),
+    );
+
+    cursor = boundaryStart + _lineBreak.length + delimiter.length;
+    if (_startsWith(bytes, cursor, _closingMarker)) {
+      return RestMultipartResponse(boundary: boundary, parts: parts);
+    }
+    cursor = _consumeLineBreak(bytes, cursor);
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket</a></li>
+    <li><a href="../../d_rocket/RestMultipartResponse-class.html">RestMultipartResponse</a></li>
+    <li class="self-crumb">RestMultipartResponse.parse factory constructor</li>
+</ol>
+
+    <h5>RestMultipartResponse class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

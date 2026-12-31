@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the watch method from the Queryable class, for the Dart programming language.">
+  <title>watch method - Queryable class - d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket.dart</a></li>
+    <li><a href="../../d_rocket/Queryable-class.html">Queryable<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">watch method</li>
+  </ol>
+  <div class="self-name">watch</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="d_rocket&#47;Queryable-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">watch</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-async/Stream-class.html">Stream</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+<span class="name ">watch</span>(<wbr>)
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>(reactive queries): returns a
+<code>Stream&lt;List&lt;T&gt;&gt;</code> that emits the initial result
+immediately, then re-runs the query on every
+<a href="../../d_rocket/ChangeEvent-class.html">ChangeEvent</a> from the underlying <a href="../../d_rocket/ChangeTracker-class.html">ChangeTracker</a>
+and emits the new result list.</p>
+<p>Requires that the queryable was constructed with a
+<a href="../../d_rocket/ChangeTracker-class.html">ChangeTracker</a> (the <code>DbSet.asQueryable</code>
+bridge wires this automatically). Throws
+<a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> otherwise.</p>
+<p>Use case: the user subscribes once at startup
+and rebuilds their UI / triggers a re-fetch on
+every emit:</p>
+<pre class="language-dart"><code class="language-dart">final stream = ctx.books.asQueryable.watch;
+stream.listen((List`&lt;Book&gt;` books) {
+print('books: ${books.length}');
+});
+// ...later, in any saveChanges batch:
+ctx.books.add(Book(...));
+ctx.saveChanges;
+// → the stream fires with the new list.
+</code></pre>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">Stream&lt;List&lt;T&gt;&gt; watch() {
+  final ChangeTracker? tracker = _changeTracker;
+  if (tracker == null) {
+    throw StateError(
+      &#39;Queryable.watch() requires a ChangeTracker. &#39;
+      &#39;Construct the queryable via DbSet.asQueryable() &#39;
+      &#39;(which wires the tracker from the surrounding &#39;
+      &#39;DbContext) instead of calling &#39;
+      &#39;Queryable(...) directly.&#39;,
+    );
+  }
+  &#47;&#47; Use a `StreamController` so the consumer can cancel
+  &#47;&#47; (which also cancels the subscription to the
+  &#47;&#47; change tracker).
+  late final StreamController&lt;List&lt;T&gt;&gt; controller;
+  late final StreamSubscription&lt;ChangeEvent&gt; sub;
+  controller = StreamController&lt;List&lt;T&gt;&gt;(
+    onListen: () {
+      &#47;&#47; Emit the initial snapshot synchronously.
+      controller.add(toList_());
+      &#47;&#47; Subscribe to the tracker; re-run the query on
+      &#47;&#47; every event.
+      sub = tracker.changes.listen((ChangeEvent _) {
+        try {
+          controller.add(toList_());
+        } catch (e, st) {
+          controller.addError(e, st);
+        }
+      });
+    },
+    onCancel: () =&gt; sub.cancel(),
+  );
+  return controller.stream;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket</a></li>
+    <li><a href="../../d_rocket/Queryable-class.html">Queryable<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">watch method</li>
+</ol>
+
+    <h5>Queryable class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

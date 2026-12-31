@@ -9,7 +9,8 @@ class FormGroup {
 
   final Map<String, Object> _controls;
 
-  Map<String, Object> get controls => Map<String, Object>.unmodifiable(_controls);
+  Map<String, Object> get controls =>
+      Map<String, Object>.unmodifiable(_controls);
 
   Map<String, Object?> get value => _controls.map(
         (String name, Object control) => MapEntry<String, Object?>(
@@ -138,15 +139,23 @@ class FormGroup {
 
   static bool _controlIsValid(Object control) {
     if (control is FormFieldState<Object?>) return !control.hasError;
-    if (control is FormGroup) return control.validationState == FormValidationState.valid;
-    if (control is FormArray) return control.validationState == FormValidationState.valid;
+    if (control is FormGroup) {
+      return control.validationState == FormValidationState.valid;
+    }
+    if (control is FormArray) {
+      return control.validationState == FormValidationState.valid;
+    }
     return false;
   }
 
   static bool _validateControl(Object control) {
     if (control is FormFieldState<Object?>) return control.validate();
-    if (control is FormGroup) return control.validate();
-    if (control is FormArray) return control.validate();
+    if (control is FormGroup) {
+      return control.validate();
+    }
+    if (control is FormArray) {
+      return control.validate();
+    }
     return false;
   }
 

@@ -28,6 +28,7 @@
 library;
 
 import '../expr.dart';
+import '../enumerable_query.dart';
 import '../i_query_provider.dart';
 import '../i_queryable.dart';
 
@@ -60,9 +61,33 @@ extension SelectManyOp<T> on IQueryable<T> {
   /// //   from every order
   /// ```
   IQueryable<TResult> selectMany_<TCollection, TResult>(
-    Expr collectionSelector, {
-    Expr? resultSelector,
+    Object collectionSelector, {
+    Object? resultSelector,
   }) {
+    if (collectionSelector is Iterable<TCollection> Function(T)) {
+      if (resultSelector == null) {
+        return EnumerableQuery<TResult>(
+          expand((T item) => collectionSelector(item).cast<TResult>()),
+        );
+      }
+      if (resultSelector is TResult Function(T, TCollection)) {
+        return EnumerableQuery<TResult>(
+          expand(
+            (T outer) => collectionSelector(outer).map(
+              (TCollection inner) => resultSelector(outer, inner),
+            ),
+          ),
+        );
+      }
+      throw ArgumentError(
+        'selectMany_ resultSelector must be a closure with two parameters',
+      );
+    }
+    if (collectionSelector is! Expr) {
+      throw ArgumentError(
+        'selectMany_ collectionSelector must be a closure or Expr',
+      );
+    }
     if (collectionSelector is! LambdaExpr) {
       throw ArgumentError(
         'selectMany_ collectionSelector must be a LambdaExpr, '

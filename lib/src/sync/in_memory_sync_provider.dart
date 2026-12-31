@@ -1,6 +1,8 @@
 import 'sync_change.dart';
 import 'sync_envelope.dart';
 import 'sync_provider.dart';
+import '../rest/cancel_token.dart';
+import 'sync_cancellation.dart';
 
 /// In-memory [SyncProvider] that buffers changes
 /// between "clients". Useful for tests and local
@@ -39,7 +41,11 @@ class InMemorySyncProvider implements SyncProvider {
   final List<SyncEnvelope> pushLog = <SyncEnvelope>[];
 
   @override
-  Future<SyncEnvelope> syncAsync(SyncEnvelope envelope) async {
+  Future<SyncEnvelope> syncAsync(
+    SyncEnvelope envelope, {
+    CancelToken? cancelToken,
+  }) async {
+    SyncCancellation.throwIfCancelled(cancelToken);
     pushLog.add(envelope);
     final Set<String> accepted = _acceptedChangeIds.putIfAbsent(
       envelope.clientId,
@@ -50,6 +56,7 @@ class InMemorySyncProvider implements SyncProvider {
     // a consistent ordering, regardless of what
     // the client sent).
     for (final SyncChange c in envelope.changes) {
+      SyncCancellation.throwIfCancelled(cancelToken);
       if (!accepted.add(c.idempotencyKey)) continue;
       _watermark++;
       _history.add(SyncChange(
@@ -77,6 +84,7 @@ class InMemorySyncProvider implements SyncProvider {
       filtered.add(c);
     }
     _clientWatermarks[envelope.clientId] = _watermark;
+    SyncCancellation.throwIfCancelled(cancelToken);
     return SyncEnvelope(
       clientId: envelope.clientId,
       since: _watermark,
@@ -85,7 +93,10 @@ class InMemorySyncProvider implements SyncProvider {
   }
 
   @override
-  Future<int> currentWatermarkAsync() async => _watermark;
+  Future<int> currentWatermarkAsync({CancelToken? cancelToken}) async {
+    SyncCancellation.throwIfCancelled(cancelToken);
+    return _watermark;
+  }
 
   /// Clear all state (for `setUp`).
   void reset() {

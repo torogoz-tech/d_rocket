@@ -10,12 +10,11 @@
 /// no equivalent in the future libsql_wasm
 /// engine (WASM is async-only).
 ///
-/// In d_rocket 2.0.0, the canonical LINQ API
-/// is async (`toListAsync_`, `countAsync_`,
-/// etc.) and is engine-agnostic. The legacy
-/// sync API (`toList_`, `count_`, `first_`,
-/// `sum_`, `min_`, `max_`) is **engine-
-/// specific**: only engines that have a
+/// The async LINQ API (`toListAsync_`,
+/// `countAsync_`, etc.) is engine-agnostic. The
+/// synchronous API (`toList_`, `count_`,
+/// `first_`, `sum_`, `min_`, `max_`) is
+/// engine-specific: only engines that have a
 /// synchronous query path expose it.
 ///
 /// An engine exposes the legacy sync API by
@@ -45,11 +44,9 @@
 ///
 /// ## Migration
 ///
-/// The legacy sync API is scheduled for
-/// removal in 3.0.0. New code should use
-/// `toListAsync_` etc. The legacy methods
-/// are kept in 2.0.0 for back-compat with
-/// 1.x code that hasn't been migrated yet.
+/// Synchronous engines such as SQLite can use
+/// the sync methods directly. Async-only engines
+/// must use the `*Async_` methods.
 library;
 
 /// The legacy sync query provider contract.

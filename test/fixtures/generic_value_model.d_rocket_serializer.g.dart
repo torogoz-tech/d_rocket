@@ -8,7 +8,7 @@ part of 'generic_value_model.dart';
 // **************************************************************************
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: non_constant_identifier_names, unused_element, unnecessary_cast
 
 GenericValue<T> GenericValueFromJson<T>(
     Map<String, dynamic> json, T Function(Object?) decodeT) {
@@ -100,8 +100,18 @@ Map<String, Object?> GenericValueJsonSchema() {
     'title': 'GenericValue',
     'type': 'object',
     'properties': <String, Object?>{
-      'data': <String, Object?>{'type': 'object'},
-      'message': <String, Object?>{'type': 'string'},
+      'data': <String, Object?>{
+        'anyOf': <Object?>[
+          <String, Object?>{r'$ref': '#/components/schemas/T'},
+          <String, Object?>{'type': 'null'}
+        ]
+      },
+      'message': <String, Object?>{
+        'anyOf': <Object?>[
+          <String, Object?>{'type': 'string'},
+          <String, Object?>{'type': 'null'}
+        ]
+      },
     },
     'required': <String>[],
   };

@@ -118,8 +118,7 @@ class ConnectivityState {
   /// unknown). The sync layer can use this to
   /// decide to throttle.
   bool get isMetered =>
-      networkType == NetworkType.cellular ||
-      networkType == NetworkType.unknown;
+      networkType == NetworkType.cellular || networkType == NetworkType.unknown;
 
   @override
   String toString() =>

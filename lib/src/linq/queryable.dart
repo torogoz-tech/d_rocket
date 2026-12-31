@@ -19,10 +19,8 @@
 /// * `sum_(selector)` / `average_(selector)` / `min_(selector)` /
 /// `max_(selector)` — SQL-side aggregates.
 ///
-/// Phase 2.3 design note: the `groupBy_` / `join_` / `groupJoin_`
-/// operators build a `SELECT *` SQL statement on the outer table
-/// (with the chained `where_`, `orderBy_`, `take_`, `skip_`),
-/// execute it, and then perform the grouping/joining in Dart.
+/// The `groupBy_` / `join_` / `groupJoin_` operators materialize
+/// the outer pipeline and perform grouping/joining in Dart.
 /// The result is a new queryable (grouped or joined) that is
 /// itself iterable but does not support further SQL operators —
 /// the d_rocket in-memory operators (e.g. `where_(...)` from
@@ -301,7 +299,7 @@ class Queryable<T> extends IQueryable<T> {
   Queryable._(
     this._provider,
     this._dialect,
-    this._table,
+    String table,
     this._reader, {
     required EntityMeta meta,
     LambdaExpr? where,
@@ -317,7 +315,8 @@ class Queryable<T> extends IQueryable<T> {
     List<_MemOrderByClause<T>>? memOrderBy,
     Function? memProject,
     Queryable<dynamic>? memProjectSource,
-  })  : _meta = meta,
+  })  : _table = SqlIdentifier.validate(table, name: 'table'),
+        _meta = meta,
         _where = where,
         _select = select,
         _distinct = distinct,
@@ -334,6 +333,10 @@ class Queryable<T> extends IQueryable<T> {
         //: in-memory layer (closure LINQ).
         _memFilters = memFilters ?? const [],
         _memOrderBy = memOrderBy ?? const [] {
+    SqlIdentifier.validate(meta.tableName, name: 'metadata table');
+    for (final ColumnMeta column in meta.columns) {
+      SqlIdentifier.validate(column.sqlName, name: 'metadata column');
+    }
     _mapReader = (Map<String, Object?> row) {
       final fromRow = meta.fromRow;
       if (fromRow == null) return _mapReaderFallback<T>(row);
@@ -441,6 +444,10 @@ class Queryable<T> extends IQueryable<T> {
   Queryable<T> where_(Object predicate) {
     //: closure path.
     if (predicate is bool Function(T)) {
+      final bool Function(T)? previous = _combinedMemPredicate();
+      final bool Function(T) combined = previous == null
+          ? predicate
+          : (T item) => previous(item) && predicate(item);
       return Queryable._(
         _provider,
         _dialect,
@@ -455,25 +462,18 @@ class Queryable<T> extends IQueryable<T> {
         skip: _skip,
         changeTracker: _changeTracker,
         asyncProvider: _asyncProvider,
-        memFilters: <bool Function(T)>[..._memFilters, predicate],
+        memFilters: <bool Function(T)>[combined],
       );
     }
     //: SQL path (Expr → LambdaExpr).
     final lambda = _requireLambda('where_', predicate as Expr);
-    if (_where != null) {
-      throw StateError(
-        'Queryable.where_: only one SQL WHERE clause is '
-        'supported. Combine multiple Expr predicates '
-        'with AND/OR, or chain a closure `where_` after.',
-      );
-    }
     return Queryable._(
       _provider,
       _dialect,
       _table,
       _reader,
       meta: _meta,
-      where: lambda,
+      where: _where == null ? lambda : _combineLambdas(_where, lambda, '&&'),
       select: _select,
       distinct: _distinct,
       orderBy: _orderBy,
@@ -482,6 +482,90 @@ class Queryable<T> extends IQueryable<T> {
       changeTracker: _changeTracker, // **Fase 4.2**
       asyncProvider: _asyncProvider, // **Fase 5.0+3**
     );
+  }
+
+  /// Combines the current SQL predicate with [predicate] using AND.
+  Queryable<T> and_(Object predicate) {
+    if (predicate is bool Function(T)) {
+      return where_(predicate);
+    }
+    final LambdaExpr lambda = _requireLambda('and_', predicate as Expr);
+    return where_(lambda);
+  }
+
+  /// Combines the current SQL predicate with [predicate] using OR.
+  Queryable<T> or_(Object predicate) {
+    final bool Function(T) right = predicate is bool Function(T)
+        ? predicate
+        : _lambdaToPredicate(_requireLambda('or_', predicate as Expr));
+    final bool hasExistingPredicate = _where != null || _memFilters.isNotEmpty;
+    if (!hasExistingPredicate) {
+      return Queryable._(
+        _provider,
+        _dialect,
+        _table,
+        _reader,
+        meta: _meta,
+        where: null,
+        select: _select,
+        distinct: _distinct,
+        orderBy: _orderBy,
+        take: _take,
+        skip: _skip,
+        changeTracker: _changeTracker,
+        asyncProvider: _asyncProvider,
+        memFilters: <bool Function(T)>[right],
+      );
+    }
+    final bool Function(T) left = _currentPredicate();
+    return Queryable._(
+      _provider,
+      _dialect,
+      _table,
+      _reader,
+      meta: _meta,
+      where: null,
+      select: _select,
+      distinct: _distinct,
+      orderBy: _orderBy,
+      take: _take,
+      skip: _skip,
+      changeTracker: _changeTracker,
+      asyncProvider: _asyncProvider,
+      memFilters: <bool Function(T)>[
+        (T item) => left(item) || right(item),
+      ],
+    );
+  }
+
+  bool Function(T)? _combinedMemPredicate() {
+    if (_memFilters.isEmpty) return null;
+    return (T item) {
+      for (final bool Function(T) filter in _memFilters) {
+        if (!filter(item)) return false;
+      }
+      return true;
+    };
+  }
+
+  bool Function(T) _currentPredicate() {
+    final LambdaExpr? sqlPredicate = _where;
+    final bool Function(T)? memoryPredicate = _combinedMemPredicate();
+    return (T item) {
+      final bool sqlMatches =
+          sqlPredicate == null ? true : _lambdaToPredicate(sqlPredicate)(item);
+      final bool memoryMatches = memoryPredicate?.call(item) ?? true;
+      return sqlMatches && memoryMatches;
+    };
+  }
+
+  bool Function(T) _lambdaToPredicate(LambdaExpr lambda) {
+    final String parameter = lambda.params.first.name;
+    return (T item) =>
+        lambda.body.eval(<String, Object?>{
+          parameter: item,
+        }) ==
+        true;
   }
 
   /// Projects each row to a single value.
@@ -975,12 +1059,6 @@ class Queryable<T> extends IQueryable<T> {
   SqliteGroupedQueryable<TKey, T> groupBy_<TKey>({
     required Object keySelector,
   }) {
-    if (_select != null) {
-      throw StateError(
-        'groupBy_ after select_ is not supported in Fase 2.3. '
-        'Reorder so groupBy_ comes first.',
-      );
-    }
     //: closure path.
     if (keySelector is TKey Function(T)) {
       return SqliteGroupedQueryable<TKey, T>._(
@@ -1032,11 +1110,6 @@ class Queryable<T> extends IQueryable<T> {
     required Object innerKeySelector,
     required Object resultSelector,
   }) {
-    if (_select != null) {
-      throw StateError(
-        'join_ after select_ is not supported in Fase 2.3.',
-      );
-    }
     //: closure path. All three selectors must be
     // closures (Dart types them as TKey Function(T),
     // TKey Function(TInner), TResult Function(T,
@@ -1098,11 +1171,6 @@ class Queryable<T> extends IQueryable<T> {
     required Object innerKeySelector,
     required Object resultSelector,
   }) {
-    if (_select != null) {
-      throw StateError(
-        'groupJoin_ after select_ is not supported in Fase 2.3.',
-      );
-    }
     //: closure path.
     if (outerKeySelector is TKey Function(T) &&
         innerKeySelector is TKey Function(TInner) &&
@@ -1327,12 +1395,12 @@ class Queryable<T> extends IQueryable<T> {
   // sync methods continue to work (no breaking change).
 
   /// (async): the async counterpart of
-  /// [toList_]. Returns the materialized list of [T]
+  /// `toList_`. Returns the materialized list of [T]
   /// once the underlying SQL has executed through the
   /// [AsyncQueryProvider].
   ///
   /// Throws [StateError] if no [AsyncQueryProvider] is
-  /// wired (configure it via [DbSet.asQueryable] or
+  /// wired (configure it through a database set or
   /// the [DbContext.asyncProvider] getter).
   Future<List<T>> toListAsync_() async {
     if (_asyncProvider == null) {
@@ -1546,13 +1614,20 @@ class Queryable<T> extends IQueryable<T> {
   /// `where_` predicate. Equivalent to SQL `ALL`.
   /// Throws [ArgumentError] if no predicate is chained
   /// (use [anyAsync_] or [countAsync_] for that case).
-  Future<bool> allAsync_(Expr predicate) async {
+  Future<bool> allAsync_(Object predicate) async {
     if (_asyncProvider == null) {
       throw StateError(
         'Queryable<T>.allAsync_() requires an AsyncQueryProvider.',
       );
     }
-    final LambdaExpr lambda = _requireLambda('allAsync_', predicate);
+    if (predicate is bool Function(T)) {
+      final List<T> values = await toListAsync_();
+      for (final T value in values) {
+        if (!predicate(value)) return false;
+      }
+      return true;
+    }
+    final LambdaExpr lambda = _requireLambda('allAsync_', predicate as Expr);
     final LambdaExpr negated = _negateLambda(lambda);
     // Build `SELECT NOT EXISTS (SELECT 1 FROM … WHERE NOT pred)`.
     final parts = <String>['SELECT NOT EXISTS (SELECT 1 FROM "$_table"'];
@@ -2028,16 +2103,46 @@ class Queryable<T> extends IQueryable<T> {
     return v;
   }
 
-  /// `aggregate_` is not supported on `Queryable`.
+  /// Folds the materialized query with [func].
+  ///
+  /// Both a typed closure and a two-parameter [LambdaExpr] are accepted.
+  /// The fold is intentionally evaluated in Dart because a general-purpose
+  /// accumulator has no portable SQL equivalent. The query pipeline is still
+  /// respected before the first accumulator invocation.
   TResult aggregate_<TResult>({
     required TResult seed,
-    required Expr func,
+    required Object func,
   }) {
-    throw UnsupportedError(
-      'Queryable.aggregate_ is not supported: SQL has no '
-      'general-purpose fold. Use sum_, average_, min_, max_, or '
-      'count_ instead.',
-    );
+    if (func is TResult Function(TResult, T)) {
+      TResult accumulator = seed;
+      for (final T value in _materialize()) {
+        accumulator = func(accumulator, value);
+      }
+      return accumulator;
+    }
+    if (func is! LambdaExpr) {
+      throw ArgumentError(
+        'Queryable.aggregate_ func must be a closure or Expr, got '
+        '${func.runtimeType}',
+      );
+    }
+    final LambdaExpr lambda = func;
+    if (lambda.params.length != 2) {
+      throw ArgumentError(
+        'Queryable.aggregate_ func must take exactly 2 parameters '
+        '(acc, x), got ${lambda.params.length}',
+      );
+    }
+    final String accumulatorName = lambda.params[0].name;
+    final String valueName = lambda.params[1].name;
+    TResult accumulator = seed;
+    for (final T value in _materialize()) {
+      accumulator = lambda.body.eval(<String, Object?>{
+        accumulatorName: accumulator,
+        valueName: value,
+      }) as TResult;
+    }
+    return accumulator;
   }
 
   // ─── Internal SQL builders ─────────────────────────────────────────
@@ -2185,6 +2290,28 @@ class Queryable<T> extends IQueryable<T> {
     return expr;
   }
 
+  LambdaExpr _combineLambdas(
+    LambdaExpr left,
+    LambdaExpr right,
+    String operator,
+  ) {
+    if (left.params.length != 1 || right.params.length != 1) {
+      throw ArgumentError(
+          'Queryable predicate lambdas must have one parameter');
+    }
+    final String parameter = left.params.first.name;
+    final String rightParameter = right.params.first.name;
+    if (parameter != rightParameter) {
+      throw ArgumentError(
+        'Queryable predicate lambdas must use the same parameter name',
+      );
+    }
+    return LambdaExpr(
+      <ParamExpr>[ParamExpr(parameter)],
+      BinaryExpr(operator, left.body, right.body),
+    );
+  }
+
   LambdaExpr _requireResult2(String opName, Expr expr) {
     if (expr is! LambdaExpr) {
       throw ArgumentError(
@@ -2220,8 +2347,18 @@ class Queryable<T> extends IQueryable<T> {
   /// (terminal): materialises the source
   /// and groups by [keySelector]. Returns an
   /// `ILookup<TKey, T>` — a multi-valued dictionary.
-  ILookup<TKey, T> toLookup_<TKey>({required Expr keySelector}) {
-    final LambdaExpr lambda = _requireLambda('toLookup_', keySelector);
+  ILookup<TKey, T> toLookup_<TKey>({required Object keySelector}) {
+    if (keySelector is TKey Function(T)) {
+      final Map<TKey, List<T>> groups = <TKey, List<T>>{};
+      for (final T value in _materialize()) {
+        groups.putIfAbsent(keySelector(value), () => <T>[]).add(value);
+      }
+      return buildLookupFromMap<T, TKey>(groups);
+    }
+    final LambdaExpr lambda = _requireLambda(
+      'toLookup_',
+      keySelector as Expr,
+    );
     if (lambda.params.length != 1) {
       throw ArgumentError(
         'Queryable.toLookup_: keySelector must take exactly 1 '
@@ -2236,14 +2373,25 @@ class Queryable<T> extends IQueryable<T> {
   /// the async path, then groups by the
   /// [keySelector] in memory.
   ///
-  /// The 2.0.0 idiom — use this when the
+  /// Use this when the
   /// source is a SQL-backed `Queryable<T>`
   /// (so the materialisation goes through
   /// the engine, not the in-memory engine).
   Future<ILookup<TKey, T>> toLookupAsync_<TKey>({
-    required Expr keySelector,
+    required Object keySelector,
   }) async {
-    final LambdaExpr lambda = _requireLambda('toLookup_', keySelector);
+    if (keySelector is TKey Function(T)) {
+      final List<T> values = await toListAsync_();
+      final Map<TKey, List<T>> groups = <TKey, List<T>>{};
+      for (final T value in values) {
+        groups.putIfAbsent(keySelector(value), () => <T>[]).add(value);
+      }
+      return buildLookupFromMap<T, TKey>(groups);
+    }
+    final LambdaExpr lambda = _requireLambda(
+      'toLookup_',
+      keySelector as Expr,
+    );
     if (lambda.params.length != 1) {
       throw ArgumentError(
         'Queryable.toLookupAsync_: keySelector must take exactly 1 '
@@ -2312,7 +2460,7 @@ class Queryable<T> extends IQueryable<T> {
 
   /// (Phase 1a.5): async terminal. Same as
   /// [sequenceEqual_] but materialises both sides
-  /// via the async path. The 2.0.0 idiom is to
+  /// via the async path.
   /// use this for any queryable that runs SQL.
   Future<bool> sequenceEqualAsync_<TInner>(
     Queryable<TInner> other, {
@@ -2450,12 +2598,10 @@ class SqliteGroupedQueryable<TKey, T> extends IQueryable<IGrouping<TKey, T>> {
         'Use groupBy_Async() (when available) for async-only engines.',
       );
     }
-    final frag = _source.buildSelect();
-    final rows = p.selectWithBinds(frag.sql, frag.binds);
+    final List<T> values = _source._materialize();
     final groups = <Object, List<T>>{};
     final order = <Object>[];
-    for (final row in rows) {
-      final t = _source.reader(row);
+    for (final T t in values) {
       //: dispatch on the key selector form.
       final Object k;
       if (_closureKey != null) {
@@ -2655,9 +2801,14 @@ class SqliteJoinedQueryable<R> extends IQueryable<R> {
 /// the inner `Queryable<TInner>` and the result selector
 /// `(T, TInner) => TResult`.
 class _SelectManyOp<TInner> {
-  _SelectManyOp(this.inner, this.result);
+  _SelectManyOp(
+    this.inner, {
+    this.result,
+    this.resultClosure,
+  });
   final IQueryable<TInner> inner;
-  final Expr result;
+  final Expr? result;
+  final Function? resultClosure;
 }
 
 ///: the iterable wrapper for `selectMany_`.
@@ -2692,8 +2843,8 @@ class SqliteSelectManyQueryable<R> extends IQueryable<R> {
   List<R> _execute() {
     // Materialise the inner side first.
     final innerList = _op.inner.toList();
-    // Materialise the outer side via SQL (respects
-    // chained where_/orderBy_/take_/skip_ on the source).
+    // Materialise the complete outer pipeline, including
+    // closure filters, ordering, pagination and projections.
     final LegacySyncQueryProvider? p = _source.db;
     if (p == null) {
       throw StateError(
@@ -2701,11 +2852,20 @@ class SqliteSelectManyQueryable<R> extends IQueryable<R> {
         'Use selectManyAsync_() (when available) for async-only engines.',
       );
     }
-    final outerFrag = _source.buildSelect();
-    final outerRows = p.selectWithBinds(outerFrag.sql, outerFrag.binds);
+    final List<dynamic> outerEntities = _source._materialize();
     final out = <R>[];
+    if (_op.resultClosure != null) {
+      final List<R> out = <R>[];
+      for (final dynamic outer in outerEntities) {
+        for (final dynamic inner in innerList) {
+          out.add(
+              Function.apply(_op.resultClosure!, <Object?>[outer, inner]) as R);
+        }
+      }
+      return out;
+    }
     final LambdaExpr resultLambda = _op.result is LambdaExpr
-        ? _op.result as LambdaExpr
+        ? _op.result! as LambdaExpr
         : throw ArgumentError(
             'selectMany_: resultSelector must be a LambdaExpr',
           );
@@ -2715,8 +2875,7 @@ class SqliteSelectManyQueryable<R> extends IQueryable<R> {
       // (outer, inner) — one result per pair.
       final oName = resultParams[0].name;
       final iName = resultParams[1].name;
-      for (final row in outerRows) {
-        final o = _source.reader(row);
+      for (final dynamic o in outerEntities) {
         for (final i in innerList) {
           out.add(body.eval({oName: o, iName: i}) as R);
         }
@@ -2748,11 +2907,26 @@ extension QueryableSelectManyOnQueryable<T> on Queryable<T> {
   /// selector `(outer, inner) => TResult`.
   SqliteSelectManyQueryable<R> selectMany_<TInner, R>({
     required IQueryable<TInner> inner,
-    required Expr resultSelector,
+    required Object resultSelector,
   }) {
+    if (resultSelector is R Function(T, TInner)) {
+      return SqliteSelectManyQueryable<R>._(
+        source: this,
+        op: _SelectManyOp<TInner>(
+          inner,
+          resultClosure: (dynamic outer, TInner value) =>
+              resultSelector(outer as T, value),
+        ),
+      );
+    }
+    if (resultSelector is! Expr) {
+      throw ArgumentError(
+        'selectMany_ resultSelector must be a closure or Expr',
+      );
+    }
     return SqliteSelectManyQueryable<R>._(
       source: this,
-      op: _SelectManyOp<TInner>(inner, resultSelector),
+      op: _SelectManyOp<TInner>(inner, result: resultSelector),
     );
   }
 }

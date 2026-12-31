@@ -4,8 +4,73 @@ import 'package:d_rocket/d_rocket.dart';
 import 'package:test/test.dart';
 
 import '../support/request_capture_http_client.dart';
+import '../support/cookie_http_client.dart';
 
 void main() {
+  test('CookieJar preserves scoped cookies across REST calls', () async {
+    final CookieJar jar = CookieJar();
+    jar.save(
+      Uri.parse('https://example.test/api/login'),
+      const <String>['session=abc; Path=/api; Secure'],
+    );
+    expect(
+        jar.headerFor(Uri.parse('https://example.test/api/me')), 'session=abc');
+    expect(jar.headerFor(Uri.parse('https://example.test/public')), isNull);
+    expect(jar.headerFor(Uri.parse('http://example.test/api/me')), isNull);
+    jar.clear();
+    expect(jar.headerFor(Uri.parse('https://example.test/api/me')), isNull);
+  });
+
+  test('HttpPackageClient captures Set-Cookie and sends it on the next call',
+      () async {
+    final CookieHttpClient transport = CookieHttpClient();
+    final CookieJar jar = CookieJar();
+    await CookieJarInterceptor(jar).onResponse(
+      RestResponse<dynamic>(
+        statusCode: 200,
+        headers: <String, String>{
+          'set-cookie': 'session=direct; Path=/; Secure',
+        },
+        rawBody: '',
+        request: RestRequest(
+          method: 'GET',
+          baseUrl: 'https://example.test',
+          path: '/login',
+        ),
+      ),
+    );
+    expect(jar.headerFor(Uri.parse('https://example.test/profile')),
+        'session=direct');
+    jar.clear();
+    final HttpPackageClient client = HttpPackageClient(
+      client: transport,
+      cookieJar: jar,
+    );
+
+    await client.execute(
+      const RestRequest(
+        method: 'GET',
+        baseUrl: 'https://example.test',
+        path: '/login',
+      ),
+      decoder: (dynamic value) => value,
+    );
+    await client.execute(
+      const RestRequest(
+        method: 'GET',
+        baseUrl: 'https://example.test',
+        path: '/profile',
+      ),
+      decoder: (dynamic value) => value,
+    );
+
+    expect(jar.headerFor(Uri.parse('https://example.test/profile')),
+        'session=abc');
+    expect(transport.requests[1].headers['Cookie'], 'session=abc');
+    await client.close();
+    expect(transport.wasClosed, isFalse);
+  });
+
   test('GzipHttpClient compresses request bodies and marks the headers',
       () async {
     final RequestCaptureHttpClient inner = _capture();
@@ -73,6 +138,31 @@ void main() {
     await client.execute(request, decoder: (dynamic value) => value);
 
     expect(inner.calls, 1);
+  });
+
+  test('EtagCacheHttpClient clears on identity logout', () async {
+    final RequestCaptureHttpClient inner = _capture(
+      headers: const <String, String>{'ETag': 'event-v1'},
+    );
+    final IdentitySessionManager identity = IdentitySessionManager(
+      session: IdentitySession(
+        accessToken: 'token',
+        expiresAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+      ),
+    );
+    final EtagCacheHttpClient client = EtagCacheHttpClient(
+      inner: inner,
+      identity: identity,
+    );
+    const RestRequest request = RestRequest(method: 'GET', path: '/events');
+
+    await client.execute(request, decoder: (dynamic value) => value);
+    await identity.logout();
+    await client.execute(request, decoder: (dynamic value) => value);
+
+    expect(inner.calls, 2);
+    await client.close();
+    await identity.dispose();
   });
 }
 

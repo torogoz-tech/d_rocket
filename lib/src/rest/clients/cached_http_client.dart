@@ -23,6 +23,8 @@ library;
 import '../../diagnostics/diagnostic_category.dart';
 import '../../diagnostics/diagnostic_event.dart';
 import '../../diagnostics/drocket_diagnostics.dart';
+import '../../identity/identity_logout_registration.dart';
+import '../../identity/identity_session_manager.dart';
 
 /// A cache entry: body + ETag + last-fetched
 /// time.
@@ -54,13 +56,20 @@ class HttpCache {
   /// Creates an [HttpCache] with [maxEntries]
   /// (default 1000) and [maxAge] (default
   /// 1 hour).
-  HttpCache({this.maxEntries = 1000, this.maxAge = const Duration(hours: 1)});
+  HttpCache({
+    this.maxEntries = 1000,
+    this.maxAge = const Duration(hours: 1),
+    IdentitySessionManager? identity,
+  }) {
+    _identityRegistration = identity?.registerLogoutHandler(clear);
+  }
 
   /// Maximum number of entries.
   final int maxEntries;
 
   /// Maximum age before revalidation.
   final Duration maxAge;
+  IdentityLogoutRegistration? _identityRegistration;
 
   final Map<String, CacheEntry> _cache = <String, CacheEntry>{};
   int _hits = 0;
@@ -83,6 +92,12 @@ class HttpCache {
   /// Empties the cache.
   void clear() {
     _cache.clear();
+  }
+
+  /// Clears cached data and stops observing the identity lifecycle.
+  void dispose() {
+    _identityRegistration?.dispose();
+    clear();
   }
 
   /// The cache key for a `method + url`

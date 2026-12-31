@@ -65,7 +65,8 @@ void main() {
       Serializer.encodeDynamic,
     );
     final IntegrationResponse<IntegrationVehicleResponse> restored =
-        IntegrationResponseFromJson<IntegrationVehicleResponse>(json, (Object? value) {
+        IntegrationResponseFromJson<IntegrationVehicleResponse>(json,
+            (Object? value) {
       return Serializer.fromDynamic<IntegrationVehicleResponse>(value);
     });
 
@@ -73,7 +74,8 @@ void main() {
     expect(
       IntegrationResponseFromJson<IntegrationVehicleResponse>(
         <String, dynamic>{'data': null},
-        (Object? value) => Serializer.fromDynamic<IntegrationVehicleResponse>(value),
+        (Object? value) =>
+            Serializer.fromDynamic<IntegrationVehicleResponse>(value),
       ).data,
       isNull,
     );
@@ -93,7 +95,8 @@ void main() {
       config: RestClientConfig(client: IntegrationVehicleHttpClient()),
     );
 
-    final IntegrationResponse<IntegrationVehicleResponse> created = await client.add(
+    final IntegrationResponse<IntegrationVehicleResponse> created =
+        await client.add(
       IntegrationVehicleRequest(
         type: IntegrationVehicleType.truck,
         plate: 'AB-1A',

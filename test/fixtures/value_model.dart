@@ -2,7 +2,7 @@ import 'package:d_rocket/d_rocket.dart';
 
 part 'value_model.d_rocket_serializer.g.dart';
 
-@Serializable(copyWith: true, equality: true)
+@Serializable(copyWith: true, deepCopy: true, equality: true)
 class ValueModel with _$ValueModelEquality {
   const ValueModel({
     required this.id,

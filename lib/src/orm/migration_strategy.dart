@@ -83,7 +83,7 @@ class MigrationStrategy {
 
   ///: imperative-mode callback. Invoked
   /// when the database is being upgraded from
-  /// [oldVersion] (0 ≤ oldV < newV). The user
+  /// `oldVersion` (0 ≤ oldV < newV). The user
   /// typically branches on `oldV`:
   ///
   /// ```dart
@@ -104,7 +104,7 @@ class MigrationStrategy {
 
   ///: imperative-mode callback. Invoked
   /// when the database is being downgraded from
-  /// [oldVersion] (newV < oldV). The user typically
+  /// `oldVersion` (newV < oldV). The user typically
   /// branches on `oldV`:
   ///
   /// ```dart

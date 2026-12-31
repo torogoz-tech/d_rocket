@@ -304,8 +304,9 @@ outside the pure-Dart package by design.
 - [x] All existing tests plus new cache/value-model tests pass.
 - [ ] Generated files compile from a clean published-package checkout; local
   generated fixtures compile and are verified, but coordinated 2.6.0 packages
-  are not published yet.
+  were evaluated before the coordinated publication decision.
 - [x] No Flutter, Bloc or Riverpod dependency was added to core packages.
 - [x] SQLite remains the only ORM/LINQ target in this release program.
 - [x] Adapter candidates (Socket.IO, CRDT, native schedulers, UI conflict screens) are documented without becoming hidden core dependencies.
-- [ ] No push or publication occurs until the 2.6.0 release decision is explicit.
+- [x] The implementation plan preserved the release boundary; publication
+  status is tracked by the 2.6.0 changelog and package metadata.

@@ -27,4 +27,20 @@ void main() {
     await subscription.cancel();
     await queue.close();
   });
+
+  test('identity logout closes delivery queue', () async {
+    final IdentitySessionManager identity = IdentitySessionManager(
+      session: IdentitySession(
+        accessToken: 'secret',
+        expiresAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+      ),
+    );
+    final RealtimeDeliveryQueue<String> queue =
+        RealtimeDeliveryQueue<String>(identity: identity);
+
+    await identity.logout();
+
+    expect(queue.isClosed, isTrue);
+    await identity.dispose();
+  });
 }

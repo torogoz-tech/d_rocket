@@ -1,3 +1,6 @@
+import '../identity/identity_logout_registration.dart';
+import '../identity/identity_session_manager.dart';
+
 /// The persistence contract for sync state
 /// (clientId + watermark).
 ///
@@ -26,4 +29,13 @@ abstract class SyncStateStore {
   /// Clears all state (for tests or for the user
   /// to reset their identity).
   Future<void> clearAsync();
+
+  /// Registers this store to clear its persisted identity state during logout.
+  ///
+  /// The default implementation is a no-op so existing custom stores remain
+  /// source-compatible. Built-in stores override it to unregister safely.
+  IdentityLogoutRegistration? registerIdentityLogout(
+    IdentitySessionManager identity,
+  ) =>
+      null;
 }

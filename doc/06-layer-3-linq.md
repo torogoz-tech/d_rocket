@@ -24,8 +24,10 @@ provider translates it to a `WHERE` / `ORDER BY` /
 - [Quickstart](#quickstart)
 - [The `IQueryable<T>` interface](#the-iqueryablet-interface)
 - [The 40+ operators](#the-40-operators)
-- [Two forms: closure vs explicit AST](#two-forms-closure-vs-explicit-ast)
+- [Two forms: natural closures and explicit AST](#two-forms-natural-closures-and-explicit-ast)
+- [Natural closure API](#natural-closure-api)
 - [The `Expr` DSL](#the-expr-dsl)
+- [SQL injection protection](#sql-injection-protection)
 - [The visitor pattern](#the-visitor-pattern)
 - [Async terminals](#async-terminals)
 - [API reference](#api-reference)
@@ -85,9 +87,80 @@ void main() {
 }
 ```
 
-There is no closure-sugar builder in the runtime
-(yet — it was removed). The canonical form is the
-explicit `Expr.lambda(...)` chain.
+The runtime keeps `Expr.lambda(...)` as the explicit
+SQL translation form, while the public API also accepts
+typed closures for natural in-memory composition.
+
+## Natural closure API
+
+The public LINQ surface also accepts typed Dart closures for
+the in-memory provider. This is the recommended form for
+queries that are intentionally evaluated in memory:
+
+```dart
+final result = users
+    .where_((User user) => user.active)
+    .and_((User user) => user.age >= 18)
+    .or_((User user) => user.role == 'admin')
+    .orderBy_((User user) => user.name)
+    .thenByDescending_((User user) => user.createdAt)
+    .select_<String>((User user) => user.name)
+    .toList_();
+```
+
+The same closure form is available for projections,
+ordering, grouping, joins, `selectMany_`, aggregates,
+quantifiers, element operators, `takeWhile_`,
+`skipWhile_`, `toMap_`, and `toLookup_`. These closures execute lazily
+against the current provider.
+
+For SQLite, a closure is an in-memory fallback unless the
+d_rocket builder/transformer has converted the supported
+expression-bodied closure to the internal expression tree.
+The generated tree is then translated to parameterized SQL.
+This distinction is intentional: Dart cannot inspect an
+arbitrary closure at runtime. d_rocket never claims that a
+normal closure is automatically SQL-translatable.
+
+`Expr.lambda(...)` remains available for generated code,
+advanced providers, and compatibility. It is not required
+for normal in-memory LINQ usage.
+
+## SQL injection protection
+
+The SQLite LINQ provider separates SQL structure from
+runtime values:
+
+- Filter, projection and method-call values are emitted as
+  bound parameters (`?`) and never concatenated into SQL.
+- Generated table names, column names and aliases are
+  validated as conservative SQL identifiers before they can
+  be interpolated.
+- Quotes, comments, separators, whitespace and multi-statement
+  payloads are rejected as identifiers.
+
+For example, a value containing SQL syntax remains data:
+
+```dart
+final query = users.where_(Expr.lambda(
+  <Expr>[Expr.param('u')],
+  Expr.binary(
+    '==',
+    Expr.member(Expr.param('u'), 'name'),
+    Expr.const_("' OR 1=1 --"),
+  ),
+));
+```
+
+The generated fragment is equivalent to
+`(name = ?)` with the suspicious string in `binds`.
+It is never inserted into the SQL text.
+
+`SqliteQuery.select` and `SqliteQuery.execute` remain an
+advanced raw-SQL escape hatch. They reject empty input and
+multiple statements, but callers must still parameterize any
+dynamic values passed to those APIs. LINQ-generated SQL does
+not use that escape hatch for filters or model metadata.
 
 ## The `IQueryable<T>` interface
 
@@ -131,16 +204,16 @@ one file per category.
 
 | Operator | Signature | Behavior |
 |---|---|---|
-| `where_(predicate)` | `IQueryable<T> where_(Expr predicate)` | Keep elements for which the single-parameter `LambdaExpr` returns `true`. Throws if the predicate is not a `LambdaExpr` with exactly 1 parameter. |
+| `where_(predicate)` | `IQueryable<T> where_(Object predicate)` | Accepts a typed closure for in-memory evaluation or a single-parameter `LambdaExpr` for provider translation. |
 | `ofType_<TResult>()` | `IQueryable<TResult> ofType_<TResult>()` | Keep elements whose runtime type is a subtype of `TResult`. |
-| `takeWhile_(predicate)` | `IQueryable<T> takeWhile_(Expr predicate)` | Take from the start while the predicate holds; stop at the first `false` (do not skip the false element). |
-| `skipWhile_(predicate)` | `IQueryable<T> skipWhile_(Expr predicate)` | Skip from the start while the predicate holds; keep from the first `false` (include the false element). |
+| `takeWhile_(predicate)` | `IQueryable<T> takeWhile_(Object predicate)` | Accepts a typed closure or a single-parameter `LambdaExpr`; take from the start while the predicate holds. |
+| `skipWhile_(predicate)` | `IQueryable<T> skipWhile_(Object predicate)` | Accepts a typed closure or a single-parameter `LambdaExpr`; keep from the first `false` element. |
 
 ### Project
 
 | Operator | Signature | Behavior |
 |---|---|---|
-| `select_<TResult>(selector)` | `IQueryable<TResult> select_<TResult>(Expr selector)` | Project each element through a single-parameter `LambdaExpr`. The result type may differ from the source type. |
+| `select_<TResult>(selector)` | `IQueryable<TResult> select_<TResult>(Object selector)` | Accepts a typed closure for in-memory projection or a single-parameter `LambdaExpr` for provider translation. |
 
 ### Page
 
@@ -153,10 +226,10 @@ one file per category.
 
 | Operator | Signature | Behavior |
 |---|---|---|
-| `orderBy_(keySelector)` | `IQueryable<T> orderBy_(Expr keySelector)` | Ascending sort by the selector's value. |
-| `orderByDescending_(keySelector)` | `IQueryable<T> orderByDescending_(Expr keySelector)` | Descending sort by the selector's value. |
-| `thenBy_(keySelector)` | `IQueryable<T> thenBy_(Expr keySelector)` | Secondary ascending sort. Must follow `orderBy_`, `orderByDescending_`, or another `thenBy_`. Throws if the source is not ordered. |
-| `thenByDescending_(keySelector)` | `IQueryable<T> thenByDescending_(Expr keySelector)` | Secondary descending sort. |
+| `orderBy_(keySelector)` | `IQueryable<T> orderBy_(Object keySelector)` | Accepts a typed closure or a `LambdaExpr`; ascending sort by the selector's value. |
+| `orderByDescending_(keySelector)` | `IQueryable<T> orderByDescending_(Object keySelector)` | Accepts a typed closure or a `LambdaExpr`; descending sort by the selector's value. |
+| `thenBy_(keySelector)` | `IQueryable<T> thenBy_(Object keySelector)` | Accepts a typed closure or a `LambdaExpr`; secondary ascending sort. |
+| `thenByDescending_(keySelector)` | `IQueryable<T> thenByDescending_(Object keySelector)` | Accepts a typed closure or a `LambdaExpr`; secondary descending sort. |
 | `reverse_()` | `IQueryable<T> reverse_()` | Inverts the order of the elements. SQL: flips the ASC/DESC on each existing `ORDER BY` key in `_buildSelect` (portable across engines). **Requires a preceding `orderBy_()` or `orderByDescending_()`** — throws `StateError` at `toListAsync_()` time otherwise. Composable with `thenBy_` / `thenByDescending_` (all keys are flipped). |
 
 The sort materialises the source (no streaming sort
@@ -177,37 +250,37 @@ in the in-memory provider). The SQL provider emits
 
 | Operator | Signature | Behavior |
 |---|---|---|
-| `any_({where})` | `bool any_({Expr? where})` | `true` if at least one element exists, or if at least one element satisfies the optional `where` predicate. Short-circuits. |
-| `all_(predicate)` | `bool all_(Expr predicate)` | `true` if every element satisfies the predicate. Vacuously true for empty source. Short-circuits. |
-| `allAsync_(predicate)` | `Future<bool> allAsync_(Expr predicate)` | Async variant of `all_`. Requires an `AsyncQueryProvider` (throws `StateError` otherwise — see [Legacy sync / async split](#legacy-sync--async-split)). |
+| `any_({where})` | `bool any_({Object? where})` | `true` if at least one element exists, or if at least one element satisfies the optional closure or `LambdaExpr` predicate. Short-circuits. |
+| `all_(predicate)` | `bool all_(Object predicate)` | Accepts a typed closure or a `LambdaExpr`; `true` if every element satisfies the predicate. |
+| `allAsync_(predicate)` | `Future<bool> allAsync_(Object predicate)` | Async variant of `all_`; accepts a typed closure or a `LambdaExpr`. |
 | `contains_(value)` | `bool contains_(T value)` | `true` if `value` is an element of the source (using `==` / `hashCode`). |
 
 The `any_` two-form dispatch is via the `where:`
 named parameter, because Dart does not allow method
-overloading. `allAsync_` is the preferred idiom in
-2.0.0 — `all_` is kept for parity but goes through
-the legacy sync path.
+overloading. `allAsync_` is preferred for async-only
+providers; `all_` remains available for synchronous and
+in-memory queries.
 
 ### Aggregate
 
 | Operator | Signature | Behavior |
 |---|---|---|
-| `count_({where})` | `int count_({Expr? where})` | Number of elements. With `where:`, counts only those matching. |
-| `longCount_({where})` | `int longCount_({Expr? where})` | Same as `count_` (kept for C# naming parity; on the Dart VM `int` is 64-bit so there is no overflow risk). |
-| `sum_(selector)` | `num sum_(Expr selector)` | Sum of selector values. Selector must return `num` (int or double). Returns `0` for empty source. |
-| `average_(selector)` | `double average_(Expr selector)` | Arithmetic mean. Throws `StateError` on empty source. |
-| `min_(selector)` | `Object? min_(Expr selector)` | Smallest value. Throws `StateError` on empty source. |
-| `max_(selector)` | `Object? max_(Expr selector)` | Largest value. Throws `StateError` on empty source. |
-| `aggregate_<TResult>({seed, func})` | `TResult aggregate_<TResult>({required TResult seed, required Expr func})` | Custom reduction. `func` is a 2-parameter `LambdaExpr` `(acc, x) => nextAcc`. |
+| `count_({where})` | `int count_({Object? where})` | Number of elements. With `where:`, accepts a closure or `LambdaExpr` and counts only matching elements. |
+| `longCount_({where})` | `int longCount_({Object? where})` | Same as `count_` (kept for C# naming parity). |
+| `sum_(selector)` | `num sum_(Object selector)` | Accepts a typed closure or a `LambdaExpr`; selector must return `num`. |
+| `average_(selector)` | `double average_(Object selector)` | Accepts a typed closure or a `LambdaExpr`; throws `StateError` on an empty source. |
+| `min_(selector)` | `Object? min_(Object selector)` | Accepts a typed closure or a `LambdaExpr`; returns the smallest value. |
+| `max_(selector)` | `Object? max_(Object selector)` | Accepts a typed closure or a `LambdaExpr`; returns the largest value. |
+| `aggregate_<TResult>({seed, func})` | `TResult aggregate_<TResult>({required TResult seed, required Object func})` | Accepts a two-argument closure or `LambdaExpr` `(acc, x) => nextAcc`. |
 
 ### Element
 
 | Operator | Signature | Behavior |
 |---|---|---|
-| `first_({where})` | `T first_({Expr? where})` | First element. Throws `StateError` if empty. |
-| `firstOrDefault_({where})` | `T? firstOrDefault_({Expr? where})` | First element or `null`. |
-| `single_({where})` | `T single_({Expr? where})` | Exactly one element. Throws if 0 or 2+. |
-| `singleOrDefault_({where})` | `T? singleOrDefault_({Expr? where})` | Zero or one element, else `null`. Throws if 2+. |
+| `first_({where})` | `T first_({Object? where})` | First element, optionally matching a closure or `LambdaExpr`. |
+| `firstOrDefault_({where})` | `T? firstOrDefault_({Object? where})` | First matching element or `null`. |
+| `single_({where})` | `T single_({Object? where})` | Exactly one matching element. Throws if 0 or 2+. |
+| `singleOrDefault_({where})` | `T? singleOrDefault_({Object? where})` | Zero or one matching element, else `null`. |
 | `elementAt_(index)` | `T elementAt_(int index)` | Element at `index`. Throws `RangeError` on out-of-range. |
 | `elementAtOrDefault_(index)` | `T? elementAtOrDefault_(int index)` | Element at `index`, or `null`. |
 
@@ -230,7 +303,7 @@ no-arg and predicate forms.
 |---|---|---|
 | `toList_()` | `List<T> toList_()` | Materialise as a `List<T>`. (Kept for C# naming parity with `Iterable.toList`.) |
 | `toSet_()` | `Set<T> toSet_()` | Materialise as a `Set<T>`. |
-| `toMap_<TKey>({keySelector})` | `Map<TKey, T> toMap_<TKey>({required Expr keySelector})` | Materialise as a `Map<TKey, T>`. Throws `StateError` on duplicate keys. |
+| `toMap_<TKey>({keySelector})` | `Map<TKey, T> toMap_<TKey>({required Object keySelector})` | Accepts a typed closure or a `LambdaExpr`; materialise as a map and throw on duplicate keys. |
 | `asEnumerable_()` | `Iterable<T> asEnumerable_()` | Re-cast as a plain `Iterable<T>`. Useful at the boundary with `dart:core` collection APIs. |
 | `cast_<TResult>()` | `IQueryable<TResult> cast_<TResult>()` | Cast each element to `TResult`. Throws `TypeError` on mismatch. |
 
@@ -238,7 +311,7 @@ no-arg and predicate forms.
 
 | Operator | Signature | Behavior |
 |---|---|---|
-| `groupBy_<TKey>({keySelector})` | `IQueryable<IGrouping<TKey, T>> groupBy_<TKey>({required Expr keySelector})` | Group by selector. The result is an `IQueryable<IGrouping<TKey, T>>`. Each `IGrouping` exposes `key` and is iterable over its elements. |
+| `groupBy_<TKey>({keySelector})` | `IQueryable<IGrouping<TKey, T>> groupBy_<TKey>({required Object keySelector})` | Accepts a typed closure or a `LambdaExpr`; groups by selector. |
 | `join_<TInner, TKey, TResult>({inner, outerKeySelector, innerKeySelector, resultSelector})` | `IQueryable<TResult> join_<...>(...)` | INNER JOIN. `resultSelector` is a 2-parameter `LambdaExpr` `(outer, inner) => result`. |
 | `groupJoin_<TInner, TKey, TResult>({inner, outerKeySelector, innerKeySelector, resultSelector})` | `IQueryable<TResult> groupJoin_<...>(...)` | LEFT OUTER JOIN. `resultSelector` is a 3-parameter `LambdaExpr` `(outer, inners, key) => result` where `inners` is a `List<TInner>`. |
 
@@ -246,8 +319,8 @@ no-arg and predicate forms.
 
 | Operator | Signature | Behavior |
 |---|---|---|
-| `toLookup_<TKey>({keySelector})` | `ILookup<TKey, T> toLookup_<TKey>({required Expr keySelector})` | Build a multi-valued dictionary. The result is `ILookup<TKey, T>` with `containsKey`, `operator []` (returns empty iterable for missing keys), `keys`, and `length`. **Sync terminal** — materialises the source via `toList_()`. |
-| `toLookupAsync_<TKey>({keySelector})` | `Future<ILookup<TKey, T>> toLookupAsync_<TKey>({required Expr keySelector})` | Async terminal variant of `toLookup_<TKey>`. **The 2.0.0 idiom** — materialises the source via `toListAsync_()`. |
+| `toLookup_<TKey>({keySelector})` | `ILookup<TKey, T> toLookup_<TKey>({required Object keySelector})` | Accepts a typed closure or a `LambdaExpr`; builds a multi-valued dictionary. **Sync terminal**. |
+| `toLookupAsync_<TKey>({keySelector})` | `Future<ILookup<TKey, T>> toLookupAsync_<TKey>({required Object keySelector})` | Async terminal variant accepting a typed closure or a `LambdaExpr`. |
 
 `ILookup` is the `toDictionary` / `toLookup` of C#
 LINQ — like a `Map<TKey, List<T>>` with explicit
@@ -258,35 +331,35 @@ LINQ — like a `Map<TKey, List<T>>` with explicit
 | Operator | Signature | Behavior |
 |---|---|---|
 | `zip_<TInner>(other)` | `List<(T, TInner)> zip_<TInner>(IQueryable<TInner> other)` | Element-wise combine of `this` and `other`. Returns a list of `(T, TInner)` pairs, stopping at the shorter of the two. **Sync terminal** — materialises both sides via `toList_()`. |
-| `zipAsync_<TInner, R>(other, combiner)` | `Future<List<R>> zipAsync_<TInner, R>(IQueryable<TInner> other, R Function(T, TInner) combiner)` | Async terminal variant of `zip_<TInner>`. The `combiner` is a function `(left, right) => R`. **The 2.0.0 idiom** — materialises both sides via `toListAsync_()`. |
+| `zipAsync_<TInner, R>(other, combiner)` | `Future<List<R>> zipAsync_<TInner, R>(IQueryable<TInner> other, R Function(T, TInner) combiner)` | Async terminal variant of `zip_<TInner>`. The `combiner` is a function `(left, right) => R`; it materialises both sides via `toListAsync_()`. |
 | `sequenceEqual_<TInner>(other, {equals})` | `bool sequenceEqual_<TInner>(IQueryable<TInner> other, {bool Function(T, TInner)? equals})` | Returns `true` if the source and `other` have the same length and all corresponding elements are equal (per the optional `equals` comparator; defaults to `==`). **Sync terminal**. |
-| `sequenceEqualAsync_<TInner>(other, {equals})` | `Future<bool> sequenceEqualAsync_<TInner>(IQueryable<TInner> other, {bool Function(T, TInner)? equals})` | Async terminal variant of `sequenceEqual_<TInner>`. **The 2.0.0 idiom**. |
+| `sequenceEqualAsync_<TInner>(other, {equals})` | `Future<bool> sequenceEqualAsync_<TInner>(IQueryable<TInner> other, {bool Function(T, TInner)? equals})` | Async terminal variant of `sequenceEqual_<TInner>`. |
 | `defaultIfEmpty_(defaultValue)` | `Queryable<T> defaultIfEmpty_(T defaultValue)` | Returns a `Queryable<T>` that materialises to `[defaultValue]` if the source is empty, or the source itself otherwise. Implemented as a `Queryable<T>` subclass that delegates the SQL emission to the source and applies the default-if-empty logic in `toListAsync_` (and via the iterator for the sync path). |
 
-## Two forms: explicit AST (the current runtime)
+## Two forms: natural closures and explicit AST
 
-The runtime accepts a single form for every
-operator argument: an `Expr` value, built
-explicitly with the [`Expr` DSL](#the-expr-dsl)
-factories. The user constructs the tree by hand
-and the operator dispatches on its type:
+Every operator accepts the natural closure form when it
+is evaluated in memory. Operators that can be pushed into
+SQLite also accept an `Expr` value, built explicitly with
+the [`Expr` DSL](#the-expr-dsl) factories. The user chooses
+the execution boundary deliberately:
 
 | Operator | Argument | Example |
 |---|---|---|
-| `where_` | `Expr` (a single-param `LambdaExpr`) | `.where_(Expr.lambda([Expr.param('b')], Expr.binary('==', Expr.member(Expr.param('b'), 'name'), Expr.const_('Name'))))` |
-| `select_<TResult>` | `Expr` (single-param `LambdaExpr`) | `.select_<String>(Expr.lambda([Expr.param('b')], Expr.member(Expr.param('b'), 'title')))` |
-| `orderBy_` / `orderByDescending_` | `Expr` (single-param `LambdaExpr`) | `.orderByDescending_(Expr.lambda([Expr.param('b')], Expr.member(Expr.param('b'), 'price')))` |
+| `where_` | closure or `Expr` | `.where_((b) => b.name == 'Name')` or the `Expr.lambda(...)` form |
+| `select_<TResult>` | closure or `Expr` | `.select_<String>((b) => b.title)` or the `Expr.lambda(...)` form |
+| `orderBy_` / `orderByDescending_` | closure or `Expr` | `.orderByDescending_((b) => b.price)` or the `Expr.lambda(...)` form |
 | `take_` / `skip_` | `int` (no Expr) | `.take_(3)`, `.skip_(10)` |
-| `groupBy_<TKey>` | `Expr` (keySelector) | `.groupBy_<int>(keySelector: Expr.lambda([Expr.param('b')], Expr.member(Expr.param('b'), 'authorId')))` |
+| `groupBy_<TKey>` | closure or `Expr` | `.groupBy_<int>(keySelector: (b) => b.authorId)` or the `Expr.lambda(...)` form |
 | `join_<...>` | three `Expr`s (all required to be single-param `LambdaExpr`s) | `.join_<Author,int,String>(inner: q, outerKeySelector: Expr.lambda([Expr.param('b')], Expr.member(Expr.param('b'), 'authorId')), innerKeySelector: Expr.lambda([Expr.param('a')], Expr.member(Expr.param('a'), 'id')), resultSelector: Expr.lambda([Expr.param('b'), Expr.param('a')], Expr.binary('+', Expr.binary('+', Expr.member(Expr.param('a'), 'name'), Expr.const_(': ')), Expr.member(Expr.param('b'), 'title'))))` |
 | `groupJoin_<...>` | three `Expr`s (resultSelector is a 3-param `LambdaExpr`) | (same shape, resultSelector takes `(o, i, k)`) |
-| `sum_` / `average_` | `Expr` (single-param `LambdaExpr` returning `num`) | `.sum_(Expr.lambda([Expr.param('b')], Expr.member(Expr.param('b'), 'price')))` |
-| `min_` / `max_` | `Expr` (single-param `LambdaExpr`) | `.min_(Expr.lambda([Expr.param('b')], Expr.member(Expr.param('b'), 'year')))` |
-| `count_({where})` | `int count_({Expr? where})` | `.count_()` or `.count_(where: Expr.lambda([Expr.param('b')], Expr.binary('==', Expr.member(Expr.param('b'), 'active'), Expr.const_(true))))` |
-| `first_({where})` / `firstOrDefault_({where})` | same shape | (same) |
-| `aggregate_<TResult>({seed, func})` | `Expr` (2-param `LambdaExpr` `(acc, x) => nextAcc`) | (see aggregate tests) |
+| `sum_` / `average_` | closure or `Expr` | `.sum_((b) => b.price)` or the `Expr.lambda(...)` form |
+| `min_` / `max_` | closure or `Expr` | `.min_((b) => b.year)` or the `Expr.lambda(...)` form |
+| `count_({where})` | closure or `Expr` | `.count_()` or `.count_(where: (b) => b.active)` |
+| `first_({where})` / `firstOrDefault_({where})` | closure or `Expr` | `.first_(where: (b) => b.active)` or the `Expr.lambda(...)` form |
+| `aggregate_<TResult>({seed, func})` | closure or `Expr` | `func: (acc, value) => acc + value` or the `Expr.lambda(...)` form |
 
-### Why AST-only, not the closure form?
+### Why does SQLite still need an AST for push-down?
 
 Dart does not have C#-style expression trees. A
 Dart closure `(b) => b.name == 'Name'` is
@@ -298,8 +371,9 @@ have to iterate the source and evaluate the
 closure in Dart, defeating the purpose of having a
 SQL provider at all.
 
-`d_rocket` therefore carries the AST form as the
-canonical, provider-agnostic representation. The
+`d_rocket` therefore carries both forms: closures are the
+concise natural API for memory evaluation, and the AST form is
+the canonical provider-agnostic representation for SQL push-down. The
 AST self-evaluates (the in-memory provider calls
 `expr.eval(ctx)` directly) and translates to SQL
 (the SQLite provider walks the tree and emits
@@ -690,13 +764,13 @@ methods" error.
 
 ### Legacy sync / async split
 
-The d_rocket 2.0.0 LINQ surface is split into
+The current LINQ surface is split into
 three tiers, in order of preference:
 
 1. **Async terminals** (`toListAsync_`,
    `countAsync_`, `firstAsync_`, `anyAsync_`,
    `allAsync_`, etc.) — engine-agnostic. These are
-   the 2.0.0 idiom.
+   the preferred engine-agnostic path.
 2. **Sync terminals** (`toList_`, `count_`,
    `first_`, etc.) — only available when the
    provider is a `LegacySyncQueryProvider`. Engines
@@ -714,10 +788,10 @@ by SQLite works unchanged, and a Postgres-backed
 call site fails with a clear runtime error rather
 than silently dropping data.
 
-The legacy sync API is scheduled for removal in
-3.0.0. New code should use the async variants.
-The sync methods are kept in 2.0.0 for back-compat
-with 1.x code that hasn't migrated yet.
+The sync API remains supported for synchronous engines
+such as SQLite and for in-memory queries. Use the async
+variants when the selected engine is async-only or when
+the application wants one engine-agnostic terminal style.
 
 ---
 
@@ -799,6 +873,20 @@ Two getters: `provider`, `expression`.
 
 Abstract backend. Methods: `createQuery<T>(Expr)`,
 `execute<TResult>(Expr)`.
+
+In-memory expression evaluation binds every declared lambda parameter from
+the supplied context. This supports two-sided joins and accumulator
+expressions without changing the provider contract.
+
+`EnumerableQueryProvider.instance` evaluates scalar expressions. When a
+provider must create a query from a source-bound single-parameter predicate,
+use `EnumerableQueryProvider.from(<Object?>[...])`; its result remains a lazy
+`IQueryable<T>`. The normal `asQueryable()` extension is still the preferred
+entry point for fluent in-memory pipelines.
+
+`Expr.nullSafe(...)` uses the same `RecordLike`/map member dispatcher as
+`Expr.member(...)`. A nullable nested model therefore returns `null` without
+throwing, while a present nested model can be traversed in memory.
 
 ### `Expr` and the 18 concrete node types
 

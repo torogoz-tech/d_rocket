@@ -2,6 +2,7 @@ import 'package:d_rocket/d_rocket.dart';
 import 'package:test/test.dart';
 
 import '../support/recording_http_client.dart';
+import '../support/capturing_http_client.dart';
 
 void main() {
   test('RestClientConfig preserves the documented wrapper order', () async {
@@ -54,5 +55,33 @@ void main() {
         );
 
     expect(requests.single.uri.toString(), 'https://api.example.test/events');
+  });
+
+  test('configures identity headers and logout cache cleanup together',
+      () async {
+    final IdentitySessionManager identity = IdentitySessionManager(
+      session: IdentitySession(
+        accessToken: 'current',
+        expiresAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+      ),
+    );
+    final List<RestRequest> requests = <RestRequest>[];
+    final RecordingHttpClient base = RecordingHttpClient(<String>[], 'base');
+    final HttpClient client = IdentityHttpClient(
+      inner: CapturingHttpClient(requests, base),
+      identity: identity,
+    );
+    dRest.useDefaults(httpClient: client, identity: identity);
+
+    await dRest.client.execute(
+      const RestRequest(method: 'GET', path: '/account'),
+      decoder: (dynamic value) => value,
+    );
+
+    expect(requests.single.headers['Authorization'], 'Bearer current');
+    await identity.logout();
+    expect(dRest.queryCache.entryCount, 0);
+    await dRest.client.close();
+    await identity.dispose();
   });
 }

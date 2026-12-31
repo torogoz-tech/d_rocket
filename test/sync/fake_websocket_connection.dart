@@ -4,9 +4,10 @@ import 'dart:convert';
 import 'package:d_rocket/d_rocket.dart';
 
 class FakeWebSocketConnection implements WebSocketConnection {
-  FakeWebSocketConnection({this.onText});
+  FakeWebSocketConnection({this.onText, this.connectGate});
 
   final Future<void> Function(String text)? onText;
+  final Future<void>? connectGate;
   final StreamController<WebSocketMessage> _messages =
       StreamController<WebSocketMessage>.broadcast();
   Map<String, String>? connectedHeaders;
@@ -20,6 +21,7 @@ class FakeWebSocketConnection implements WebSocketConnection {
 
   @override
   Future<void> connect(Uri url, {Map<String, String>? headers}) async {
+    await connectGate;
     connectedHeaders = headers;
     _connected = true;
   }

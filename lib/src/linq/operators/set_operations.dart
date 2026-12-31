@@ -1,8 +1,8 @@
 /// The set-operation LINQ operators.
 ///
-/// * `union_(other)` — elements in either [this] or [other] (no dups).
-/// * `intersect_(other)` — elements in both [this] and [other].
-/// * `except_(other)` — elements in [this] but not in [other].
+/// * `union_(other)` — elements in either queryable (no duplicates).
+/// * `intersect_(other)` — elements present in both queryables.
+/// * `except_(other)` — elements in the first queryable but not the second.
 ///
 /// All three use Dart's `==` (and `hashCode`) for equality.
 ///
@@ -17,7 +17,8 @@ extension SetOps<T> on IQueryable<T> {
   /// Returns the set union of this queryable and [other].
   ///
   /// Duplicates are removed; the result preserves the first-occurrence
-  /// order of [this], then the first-occurrence order of [other].
+  /// order of the first queryable, then the first-occurrence order of the
+  /// other queryable.
   ///
   /// Example:
   ///
@@ -39,9 +40,9 @@ extension SetOps<T> on IQueryable<T> {
     return EnumerableQuery<T>(out);
   }
 
-  /// Returns the set intersection of this queryable and [other].
+  /// Returns the set intersection of this queryable and the other queryable.
   ///
-  /// The result preserves the first-occurrence order of [this].
+  /// The result preserves the first-occurrence order of the first queryable.
   ///
   /// Example:
   ///
@@ -62,9 +63,9 @@ extension SetOps<T> on IQueryable<T> {
   }
 
   /// Returns the set difference: elements in this queryable that are
-  /// not in [other].
+  /// not in the other queryable.
   ///
-  /// Preserves the order of [this] and deduplicates the result.
+  /// Preserves the order of the first queryable and deduplicates the result.
   ///
   /// Example:
   ///

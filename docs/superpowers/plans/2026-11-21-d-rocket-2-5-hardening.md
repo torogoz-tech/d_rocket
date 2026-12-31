@@ -1,5 +1,9 @@
 # d_rocket 2.5.0 Hardening Implementation Plan
 
+> Historical implementation plan. The 2.5.0 work is complete; this document
+> preserves the original implementation constraints rather than current
+> repository or publication status.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Harden d_rocket realtime and form/REST integration for the 2.5.0 release while preserving existing APIs.
@@ -16,7 +20,8 @@
 - Do not alter SQLite/ORM or DevTools in this plan.
 - Preserve existing WebSocket, SSE, REST, form, and validator behavior.
 - Keep one public class or enum per file.
-- No push or publish without explicit authorization.
+- Repository and package release operations were outside the implementation
+  phase unless explicitly authorized.
 
 ## Review Focus
 

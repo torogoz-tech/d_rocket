@@ -45,7 +45,8 @@ class FormArray {
 
   Object removeAt(int index) => _controls.removeAt(index);
 
-  bool validate() => _controls.map(_validateControl).every((bool valid) => valid);
+  bool validate() =>
+      _controls.map(_validateControl).every((bool valid) => valid);
 
   Future<bool> validateAsync() async {
     final List<bool> results = await Future.wait(
@@ -111,15 +112,23 @@ class FormArray {
 
   static bool _controlIsValid(Object control) {
     if (control is FormFieldState<Object?>) return !control.hasError;
-    if (control is FormGroup) return control.validationState == FormValidationState.valid;
-    if (control is FormArray) return control.validationState == FormValidationState.valid;
+    if (control is FormGroup) {
+      return control.validationState == FormValidationState.valid;
+    }
+    if (control is FormArray) {
+      return control.validationState == FormValidationState.valid;
+    }
     return false;
   }
 
   static bool _validateControl(Object control) {
     if (control is FormFieldState<Object?>) return control.validate();
-    if (control is FormGroup) return control.validate();
-    if (control is FormArray) return control.validate();
+    if (control is FormGroup) {
+      return control.validate();
+    }
+    if (control is FormArray) {
+      return control.validate();
+    }
     return false;
   }
 

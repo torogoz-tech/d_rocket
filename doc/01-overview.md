@@ -8,7 +8,7 @@ JSON, HTTP, SQL, sync, and realtime libraries that an average
 Dart/Flutter app accumulates, with **one package, one mental model,
 one generator**.
 
-The framework is organized as **seven cooperating layers**, each
+The framework is organized as **ten cooperating layers**, each
 with its own annotation dialect, its own runtime, and its own
 codegen phase. You can pick the layers you need and ignore the
 rest:
@@ -22,6 +22,9 @@ rest:
 | 5 | **Sync (offline-first)** | Push/pull against a backend | `class SyncProvider` (no annotation) |
 | 6 | **Realtime** | WebSocket / SSE | `@WebSocketClient`, `@SseClient` |
 | 7 | **Forms** | Model-driven capture and validation | `@Form`, `@FormField`, validation annotations |
+| 8 | **Trust, Security & Operations** | Identity, redaction, health and correlated diagnostics | `IdentitySessionManager`, `DiagnosticExporter` |
+| 9 | **Data Contracts & Interoperability** | Versioned schemas and compatibility reports | `ContractFingerprint`, `VersionedContract` |
+| 10 | **State & Presentation** | Lifecycle-safe operation state without a UI manager dependency | `ResourceController`, `ResourceState` |
 
 A single `initializeD()` call wires every annotated class in your
 project. There is no per-file `registerAll()`, no abstract
@@ -31,7 +34,7 @@ For an adoption-oriented guide with complete REST/cache, SQLite, forms,
 realtime and synchronization examples, see
 [Why use d_rocket?](15-use-cases.md).
 
-## The seven layers, in detail
+## The ten layers, in detail
 
 ### Layer 1 — Serialization
 
@@ -229,11 +232,11 @@ A typical project depends on both:
 
 ```yaml
 dependencies:
-  d_rocket: ^2.7.0   # runtime
-  d_rocket_engine_sqlite: ^2.7.0   # pick one engine
+  d_rocket: ^3.0.0   # runtime
+  d_rocket_engine_sqlite: ^3.0.0   # pick one engine
 
 dev_dependencies:
-  d_rocket_builder: ^2.7.0   # codegen
+  d_rocket_builder: ^3.0.0   # codegen
   build_runner: ^2.4.13
 ```
 
@@ -324,7 +327,7 @@ packages/d_rocket_engine_web/
 
 ## When to use which layer
 
-You don't have to use all seven. The framework is designed to
+You don't have to use all ten. The framework is designed to
 be picked apart.
 
 | You need... | Use these layers |
@@ -335,7 +338,7 @@ be picked apart.
 | A full offline-first app | 1 + 3 + 4 + 5 |
 | Live UI updates from a server | 1 + 4 + 6 |
 | Local-first reactive UI | 1 + 4 (with `watch()`) |
-| A complete data layer | 1 + 2 + 3 + 4 + 5 + 6 |
+| A complete data layer | 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 |
 
 Most apps fall into the "complete data layer" row. The
 layers that almost everyone uses are 1, 3, and 4. Layer 2

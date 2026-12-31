@@ -1,0 +1,12 @@
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - "**/*.g.dart"
+    - "**/*.d_rocket_*.g.dart"
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    avoid_print: false

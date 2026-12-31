@@ -8,7 +8,7 @@ import 'i_query_provider.dart';
 /// orderBy_, …) chain without materialising
 /// intermediate results.
 ///
-/// `IQueryable<T>` extends [Iterable`<T>`] so the
+/// `IQueryable<T>` extends [Iterable] so the
 /// in-memory provider can be used anywhere an
 /// `Iterable<T>` is expected. Note that this means
 /// LINQ operators use the suffixed names (`where_`,

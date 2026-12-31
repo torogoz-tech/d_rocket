@@ -102,13 +102,16 @@ abstract class SyncProvider {
   /// Receives the local envelope and returns the
   /// remote envelope (the changes that have happened
   /// on the server since `envelope.since`).
-  Future<SyncEnvelope> syncAsync(SyncEnvelope envelope);
+  Future<SyncEnvelope> syncAsync(
+    SyncEnvelope envelope, {
+    CancelToken? cancelToken,
+  });
 
   /// Returns the current server-side watermark
   /// (e.g. the latest `version` of any change).
   /// The user can use this to bootstrap the local
   /// watermark.
-  Future<int> currentWatermarkAsync();
+  Future<int> currentWatermarkAsync({CancelToken? cancelToken});
 }
 ```
 
@@ -275,8 +278,20 @@ Future<List<SyncChange>> syncAsync(
   String? clientId,           // legacy; prefer bootstrapSync()
   SyncStateStore? stateStore,
   RetryPolicy? retryPolicy,
+  CancelToken? cancelToken,
 });
 ```
+
+Pass a `CancelToken` when the sync belongs to a screen, session or background
+job that can be stopped. Cancellation propagates to REST and WebSocket
+providers, interrupts retry backoff, and is checked before remote changes are
+applied. It raises `SyncCancelledException` and leaves unacknowledged local
+changes queued for a later sync.
+
+Queue acknowledgement and watermark persistence are durable commit boundaries:
+if cancellation arrives during one of those writes, the write finishes before
+cancellation is reported. This prevents a caller from receiving cancellation
+while a durable mutation is still running in the background.
 
 Returns the list of remote changes that were
 applied. Throws `StateError` if neither the
@@ -703,6 +718,11 @@ callers get persistence with no opt-in.
 | `loadAll()` | Returns every queued change in insertion order. |
 | `clearAll()` | Empties the queue (called by `syncAsync` after a successful round-trip). |
 | `count()` | Cheap row count. |
+
+`DbContext.clearPendingSyncChangesAsync()` is the explicit opt-in operation for
+discarding unsent local mutations, including the persistent queue. It is useful
+from an identity manager's `onLogout` callback when the application has a
+user-scoped database. Logout does not invoke it implicitly.
 
 `SyncQueueStore` is not exported from the
 package barrel — it is an implementation
@@ -1164,3 +1184,30 @@ Placeholder inside a `SyncChange` for binary blobs. See [FileSync](#filesync-bin
 | `syncProgress` | `Stream<SyncProgress>` with replay-1 of the latest event. |
 | `metrics` | The `SyncMetrics` recorder for this context. |
 | `connectivity` | The `ConnectivityProvider` for this context. |
+## Persistent mutation identity
+
+The SQLite-backed sync queue persists each mutation's `changeId` together with
+its payload. When a process restarts, the rehydrated `SyncChange` keeps the
+same `idempotencyKey`, so replaying an unconfirmed mutation does not silently
+turn it into a new operation on the server. Existing queue tables are upgraded
+automatically with a nullable `change_id` column; no manual migration is
+required.
+## Scoped replication and durable queues
+
+When `syncAsync` receives `filters`, the filter is applied at the transport
+boundary. Only matching local changes are placed in the outbound
+`SyncEnvelope`. A successful round-trip removes only those acknowledged rows;
+changes outside the current scope remain durable and can be synchronized later
+with a wider scope.
+
+This makes tenant, user and partial-replication filters safe to use with the
+persistent SQLite queue. A filter cannot accidentally send an excluded row or
+silently discard it after a successful sync.
+
+### Durable replay priority
+
+Each `SyncChange` has an optional `priority` that defaults to
+`SyncPriority.normal`. The persistent queue replays `critical`, `high`,
+`normal`, `low` and `background` changes in descending priority order, while
+retaining FIFO order for changes with the same priority. Existing queue tables
+are upgraded with a zero-valued priority column automatically.

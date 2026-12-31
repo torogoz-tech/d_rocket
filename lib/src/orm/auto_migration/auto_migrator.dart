@@ -79,7 +79,7 @@ class AutoMigrationResult {
 
 ///: the auto-migrator.
 ///
-/// Created by [_SqliteRocketContext] when
+/// Created by `_SqliteRocketContext` when
 /// `autoMigrate: true` is passed to `Db.open`.
 /// Application code does not construct an
 /// `AutoMigrator` directly; it interacts with

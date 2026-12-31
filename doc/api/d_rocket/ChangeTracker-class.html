@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ChangeTracker class from the d_rocket library, for the Dart programming language.">
+  <title>ChangeTracker class - d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">d_rocket</a></li>
+    <li><a href="../d_rocket/">d_rocket.dart</a></li>
+    <li class="self-crumb">ChangeTracker class</li>
+  </ol>
+  <div class="self-name">ChangeTracker</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="d_rocket&#47;d_rocket-library-sidebar.html"
+    data-below-sidebar="d_rocket&#47;ChangeTracker-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">ChangeTracker</span> class 
+ 
+</h1></div>
+
+    
+
+
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="ChangeTracker.new" class="callable">
+          <span class="name"><a href="../d_rocket/ChangeTracker/ChangeTracker.html">ChangeTracker</a></span><span class="signature">()</span>
+        </dt>
+        <dd>
+          
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="changes" class="property">
+  <span class="name"><a href="../d_rocket/ChangeTracker/changes.html">changes</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Stream-class.html">Stream</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/ChangeEvent-class.html">ChangeEvent</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  : broadcast stream of <a href="../d_rocket/ChangeEvent-class.html">ChangeEvent</a>s. The
+stream is fed by <a href="../d_rocket/ChangeTracker/track.html">track</a>, <a href="../d_rocket/ChangeTracker/untrack.html">untrack</a>, <a href="../d_rocket/ChangeTracker/rekey.html">rekey</a>, and
+<a href="../d_rocket/ChangeTracker/clear.html">clear</a>. Subscribers (e.g. <code>dbSet.linq.watch</code>)
+re-execute their queries on every event.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="entries" class="property">
+  <span class="name"><a href="../d_rocket/ChangeTracker/entries.html">entries</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/TrackedEntry-class.html">TrackedEntry</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  Snapshot of every tracked entry, in insertion order. The
+returned list is a copy.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="length" class="property">
+  <span class="name"><a href="../d_rocket/ChangeTracker/length.html">length</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Total number of tracked entries (across all states).
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="clear" class="callable">
+  <span class="name"><a href="../d_rocket/ChangeTracker/clear.html">clear</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Drops every tracked entry. After this call, the tracker
+is empty. The user rarely needs this; tests use it for
+isolation between cases.
+  
+
+</dd>
+
+        <dt id="dispose" class="callable">
+  <span class="name"><a href="../d_rocket/ChangeTracker/dispose.html">dispose</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Closes the underlying <a href="https://api.flutter.dev/flutter/dart-async/StreamController-class.html">StreamController</a>. Call this
+from <code>DbContext.dispose</code> to release the
+stream's resources. After <a href="../d_rocket/ChangeTracker/dispose.html">dispose</a>, <a href="../d_rocket/ChangeTracker/changes.html">changes</a> is
+closed and no more events are emitted.
+  
+
+</dd>
+
+        <dt id="emitSaved" class="callable">
+  <span class="name"><a href="../d_rocket/ChangeTracker/emitSaved.html">emitSaved</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  : emits a <a href="../d_rocket/ChangeEvent-class.html">ChangeEvent</a> for a successful
+<code>saveChanges</code>. The user-facing <code>DbSet.saveChanges</code>
+/ <code>DbContext.saveChanges</code> calls this once per
+batch so <code>watch</code> subscribers know the in-memory
+state has settled.
+  
+
+</dd>
+
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="rekey" class="callable">
+  <span class="name"><a href="../d_rocket/ChangeTracker/rekey.html">rekey</a></span><span class="signature">(<wbr><span class="parameter" id="rekey-param-oldPk"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">oldPk</span>, </span><span class="parameter" id="rekey-param-newPk"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">newPk</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Re-keys the entry for <code>oldPk</code> to <code>newPk</code> in-place. Used
+by <code>SaveChanges</code> after a <code>Added</code> row has been inserted
+and the DB-assigned PK is known.
+  
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="track" class="callable">
+  <span class="name"><a href="../d_rocket/ChangeTracker/track.html">track</a></span><span class="signature">(<wbr><span class="parameter" id="track-param-entity"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">entity</span>, </span><span class="parameter" id="track-param-state"><span class="type-annotation"><a href="../d_rocket/EntityState.html">EntityState</a></span> <span class="parameter-name">state</span>, {</span><span class="parameter" id="track-param-originalValues"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">originalValues</span></span>})
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Tracks <code>entity</code> in state <code>state</code>, recording <code>originalValues</code>
+as the pre-modification snapshot (only meaningful for
+<code>Modified</code>; the tracker does not interpret the values).
+  
+
+</dd>
+
+        <dt id="untrack" class="callable">
+  <span class="name"><a href="../d_rocket/ChangeTracker/untrack.html">untrack</a></span><span class="signature">(<wbr><span class="parameter" id="untrack-param-pk"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">pk</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Removes the tracked entry whose PK is <code>pk</code> (returns
+<code>true</code> if something was removed, <code>false</code> otherwise).
+  
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="operator []" class="callable">
+  <span class="name"><a href="../d_rocket/ChangeTracker/operator_get.html">operator []</a></span><span class="signature">(<wbr><span class="parameter" id="[]-param-pk"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">pk</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/TrackedEntry-class.html">TrackedEntry</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Returns the tracked entry for <code>pk</code>, or <code>null</code> if not
+tracked. The lookup uses the <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a> rendering of <code>pk</code>
+(see the <code>_entries</code> field for the rationale).
+  
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">d_rocket</a></li>
+    <li><a href="../d_rocket/">d_rocket</a></li>
+    <li class="self-crumb">ChangeTracker class</li>
+</ol>
+
+    <h5>d_rocket library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

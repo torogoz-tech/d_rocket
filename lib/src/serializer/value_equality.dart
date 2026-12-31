@@ -14,7 +14,9 @@ class ValueEquality {
 
   static bool _equals(Object? left, Object? right, Set<int> active) {
     if (identical(left, right)) return true;
-    if (left == null || right == null || left.runtimeType != right.runtimeType) {
+    if (left == null ||
+        right == null ||
+        left.runtimeType != right.runtimeType) {
       return false;
     }
     final int identity = identityHashCode(left);
@@ -71,8 +73,8 @@ class ValueEquality {
       }
     }
     if (value is Set<Object?>) {
-      final List<int> hashes = value.map((Object? item) => _hash(item, active)).toList()
-        ..sort();
+      final List<int> hashes =
+          value.map((Object? item) => _hash(item, active)).toList()..sort();
       return hashes.fold<int>(17, _combine);
     }
     if (value is Map<Object?, Object?>) {

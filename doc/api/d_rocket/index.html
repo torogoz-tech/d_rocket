@@ -1,0 +1,4432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="d_rocket library API docs, for the Dart programming language.">
+  <title>d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">d_rocket</a></li>
+    <li class="self-crumb">d_rocket.dart</li>
+  </ol>
+  <div class="self-name">d_rocket</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar=""
+    data-below-sidebar="d_rocket&#47;d_rocket-library-sidebar.html">
+  
+    <div>
+      
+
+      <h1>
+        <span class="kind-library">d_rocket</span>
+        library 
+ 
+
+      </h1>
+    </div>
+
+    
+<section class="desc markdown">
+  <p>🚀 d_rocket — Dart's data rocket.</p>
+<p><code>d_rocket</code> is a unified package for ten data-platform layers
+in Dart/Flutter applications:</p>
+<ol>
+<li>LINQ-style queries — <code>IQueryable&lt;T&gt;</code> with deferred execution.</li>
+<li>Serialization — annotation-driven <code>toJson</code> / <code>fromJson</code>.</li>
+<li>REST with steroids — typed HTTP client with interceptors,
+wrap-around clients (retry, rate limit, circuit breaker), and
+cancelable requests.</li>
+<li>ORM (engine-agnostic) — <code>DbContext</code> / <code>DbSet&lt;T&gt;</code> /
+<code>@Table</code> / change tracking / code-first migrations /
+auto-migrations. The actual database engine is a
+separate <code>d_rocket_engine_*</code> package. <code>d_rocket</code> ships
+the engine-agnostic core + the <code>EngineRegistry</code> slot.
+To use a real database, add <code>d_rocket_engine_sqlite</code>
+(or another engine) and call its <code>register()</code> once
+at app startup.</li>
+<li>Sync (offline-first) — <code>SyncProvider</code> interface, push/pull
+pipeline, identity persistence, conflict resolution, retry
+with exponential backoff, sync triggers.</li>
+<li>Realtime — WebSocket + SSE clients with codegen.</li>
+<li>Forms — model-driven fields, bindings and validation.</li>
+<li>Trust, Security &amp; Operations — redaction, correlation and diagnostics.</li>
+<li>Data Contracts — versioned metadata and compatibility tooling.</li>
+<li>State &amp; Presentation — framework-neutral resource lifecycle state.</li>
+</ol>
+<h2 id="status">Status</h2>
+<p><code>d_rocket</code> is at 3.0.0. Core and builder are
+coordinated; engine and optional package versions are
+tracked independently. The ten data-platform layers are complete, and the 3.0
+platform work adds Trust/Security/Operations, Data Contracts and State:
+LINQ, Serializer, REST
+(with wrap-around resilience + cancelable requests),
+ORM (engine-agnostic, three engines in 2.0: SQLite,
+Postgres, IndexedDB web), Sync (offline-first with
+conflict resolution), Realtime (WebSocket + SSE with
+codegen), and model-driven Forms.</p>
+<p>See <code>CHANGELOG.md</code> for the full history.</p>
+</section>
+
+
+    <section class="summary offset-anchor" id="classes">
+      <h2>Classes</h2>
+      <dl>
+          <dt id="AggregateExpr">
+  <span class="name "><a href="../d_rocket/AggregateExpr-class.html">AggregateExpr</a></span> 
+
+</dt>
+<dd>
+  An aggregate call: <code>SUM(x)</code>, <code>COUNT(x)</code>, <code>AVG(x)</code>,
+<code>MIN(x)</code>, <code>MAX(x)</code>. The <a href="../d_rocket/AggregateExpr/function.html">function</a> is one of
+<code>"SUM"</code>, <code>"COUNT"</code>, <code>"AVG"</code>, <code>"MIN"</code>, <code>"MAX"</code>.
+<a href="../d_rocket/AggregateExpr/distinct.html">distinct</a> emits <code>DISTINCT</code> (<code>COUNT(DISTINCT x)</code>).
+</dd>
+
+          <dt id="AllowAllSyncFilter">
+  <span class="name "><a href="../d_rocket/AllowAllSyncFilter-class.html">AllowAllSyncFilter</a></span> 
+
+</dt>
+<dd>
+  A no-op filter that includes every change.
+The default for <code>DbContext.syncAsync</code> when
+no <code>filters</code> are passed.
+</dd>
+
+          <dt id="AppliedMigration">
+  <span class="name "><a href="../d_rocket/AppliedMigration-class.html">AppliedMigration</a></span> 
+
+</dt>
+<dd>
+  : a row from the <code>_d_rocket_migrations</code>
+table. Materialized into a typed struct so the user
+doesn't have to parse <code>Map&lt;String, Object?&gt;</code> rows by
+hand.
+</dd>
+
+          <dt id="AsyncMigrationTransaction">
+  <span class="name "><a href="../d_rocket/AsyncMigrationTransaction-class.html">AsyncMigrationTransaction</a></span> 
+
+</dt>
+<dd>
+  : a transactional execution context for
+the async path. Returned by an
+<a href="../d_rocket/AsyncMigrationTransactionFactory.html">AsyncMigrationTransactionFactory</a> when the user opts
+in to automatic transaction wrapping on
+<a href="../d_rocket/MigrationRunner/runAsync.html">MigrationRunner.runAsync</a> / <a href="../d_rocket/MigrationRunner/rollbackAsync.html">MigrationRunner.rollbackAsync</a>.
+</dd>
+
+          <dt id="AsyncQueryProvider">
+  <span class="name "><a href="../d_rocket/AsyncQueryProvider-class.html">AsyncQueryProvider</a></span> 
+
+</dt>
+<dd>
+  : the async-first query provider contract.
+</dd>
+
+          <dt id="AuthRefreshHandler">
+  <span class="name "><a href="../d_rocket/AuthRefreshHandler-class.html">AuthRefreshHandler</a></span> 
+
+</dt>
+<dd>
+  A handler that refreshes the auth token
+when a sync round-trip fails with 401.
+</dd>
+
+          <dt id="AutoMigrationResult">
+  <span class="name "><a href="../d_rocket/AutoMigrationResult-class.html">AutoMigrationResult</a></span> 
+
+</dt>
+<dd>
+  : the result of an auto-migration
+run. Bundles the safe diffs that were
+applied (for logging) and the unsafe diffs
+that were NOT applied (for the caller to
+surface).
+</dd>
+
+          <dt id="AutoMigrator">
+  <span class="name "><a href="../d_rocket/AutoMigrator-class.html">AutoMigrator</a></span> 
+
+</dt>
+<dd>
+  : the auto-migrator.
+</dd>
+
+          <dt id="BinaryExpr">
+  <span class="name "><a href="../d_rocket/BinaryExpr-class.html">BinaryExpr</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="Body">
+  <span class="name "><a href="../d_rocket/Body-class.html">Body</a></span> 
+
+</dt>
+<dd>
+  Serializes the argument as the request body (JSON).
+</dd>
+
+          <dt id="CacheEntry">
+  <span class="name "><a href="../d_rocket/CacheEntry-class.html">CacheEntry</a></span> 
+
+</dt>
+<dd>
+  A cache entry: body + ETag + last-fetched
+time.
+</dd>
+
+          <dt id="Cancel">
+  <span class="name "><a href="../d_rocket/Cancel-class.html">Cancel</a></span> 
+
+</dt>
+<dd>
+  Attaches a <a href="../d_rocket/CancelToken-class.html">CancelToken</a> to a generated request without serializing it.
+</dd>
+
+          <dt id="CancelToken">
+  <span class="name "><a href="../d_rocket/CancelToken-class.html">CancelToken</a></span> 
+
+</dt>
+<dd>
+  A token that can be attached to a <a href="../d_rocket/RestRequest-class.html">RestRequest</a> to
+allow the caller to cancel an in-flight HTTP
+request.
+</dd>
+
+          <dt id="ChangeEntry">
+  <span class="name "><a href="../d_rocket/ChangeEntry-class.html">ChangeEntry</a></span> 
+
+</dt>
+<dd>
+  A single entity in a <a href="../d_rocket/ChangeSet-class.html">ChangeSet</a> — the
+interceptor's view of one row about to be
+INSERTed / UPDATEd / DELETEd.
+</dd>
+
+          <dt id="ChangeEvent">
+  <span class="name "><a href="../d_rocket/ChangeEvent-class.html">ChangeEvent</a></span> 
+
+</dt>
+<dd>
+  A single change event emitted by <a href="../d_rocket/ChangeTracker-class.html">ChangeTracker</a>.
+</dd>
+
+          <dt id="ChangeSet">
+  <span class="name "><a href="../d_rocket/ChangeSet-class.html">ChangeSet</a></span> 
+
+</dt>
+<dd>
+  A snapshot of all changes about to be saved
+(or just saved) by a single <code>saveChanges()</code>
+call. Interceptors receive this in
+<code>onSaveChangesStart</code> and <code>onSaveChangesEnd</code>.
+</dd>
+
+          <dt id="ChangeTracker">
+  <span class="name "><a href="../d_rocket/ChangeTracker-class.html">ChangeTracker</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="CircuitBreakerHttpClient">
+  <span class="name "><a href="../d_rocket/CircuitBreakerHttpClient-class.html">CircuitBreakerHttpClient</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="ClientWinsConflictPolicy">
+  <span class="name "><a href="../d_rocket/ClientWinsConflictPolicy-class.html">ClientWinsConflictPolicy</a></span> 
+
+</dt>
+<dd>
+  Client-wins policy. The merged row takes every
+local value and falls back to the remote value
+for columns the local row does not have.
+</dd>
+
+          <dt id="CoalesceExpr">
+  <span class="name "><a href="../d_rocket/CoalesceExpr-class.html">CoalesceExpr</a></span> 
+
+</dt>
+<dd>
+  .e: a null-coalesce <code>a ?? b</code>.
+</dd>
+
+          <dt id="Column">
+  <span class="name "><a href="../d_rocket/Column-class.html">Column</a></span> 
+
+</dt>
+<dd>
+  Marks a field as a column of its <code>@Table</code>
+entity.
+</dd>
+
+          <dt id="ColumnMeta">
+  <span class="name "><a href="../d_rocket/ColumnMeta-class.html">ColumnMeta</a></span> 
+
+</dt>
+<dd>
+  Metadata for a single column of a <code>@Table</code>
+entity. Emitted by the codegen as part of the
+<code>EntityMeta</code> literal; the runtime never
+constructs a <code>ColumnMeta</code> by itself.
+</dd>
+
+          <dt id="CompositeInterceptor">
+  <span class="name "><a href="../d_rocket/CompositeInterceptor-class.html">CompositeInterceptor</a></span> 
+
+</dt>
+<dd>
+  Composes several interceptors in order.
+</dd>
+
+          <dt id="CompositeSseInterceptor">
+  <span class="name "><a href="../d_rocket/CompositeSseInterceptor-class.html">CompositeSseInterceptor</a></span> 
+
+</dt>
+<dd>
+  Applies SSE interceptors in registration order.
+</dd>
+
+          <dt id="CompressedBody">
+  <span class="name "><a href="../d_rocket/CompressedBody-class.html">CompressedBody</a></span> 
+
+</dt>
+<dd>
+  A marker for a request that's been
+compressed. The actual compression is
+applied by the wrapper client.
+</dd>
+
+          <dt id="ConflictPolicy">
+  <span class="name "><a href="../d_rocket/ConflictPolicy-class.html">ConflictPolicy</a></span> 
+
+</dt>
+<dd>
+  <code>ConflictPolicy</code> is the preferred API over the
+bare <a href="../d_rocket/ConflictResolver.html">ConflictResolver</a> typedef (which is still
+supported for back-compat). The typed form
+documents the four common cases as named
+constants and provides a single point of
+extensibility for custom merge logic via
+<a href="../d_rocket/ConflictPolicy/ConflictPolicy.custom.html">ConflictPolicy.custom</a>.
+</dd>
+
+          <dt id="ConnectivityProvider">
+  <span class="name "><a href="../d_rocket/ConnectivityProvider-class.html">ConnectivityProvider</a></span> 
+
+</dt>
+<dd>
+  The interface for a connectivity provider.
+</dd>
+
+          <dt id="ConnectivityState">
+  <span class="name "><a href="../d_rocket/ConnectivityState-class.html">ConnectivityState</a></span> 
+
+</dt>
+<dd>
+  A snapshot of the current connectivity state.
+</dd>
+
+          <dt id="ConstExpr">
+  <span class="name "><a href="../d_rocket/ConstExpr-class.html">ConstExpr</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="Cookie">
+  <span class="name "><a href="../d_rocket/Cookie-class.html">Cookie</a></span> 
+
+</dt>
+<dd>
+  One scoped HTTP cookie held by <a href="../d_rocket/CookieJar-class.html">CookieJar</a>.
+</dd>
+
+          <dt id="CookieJar">
+  <span class="name "><a href="../d_rocket/CookieJar-class.html">CookieJar</a></span> 
+
+</dt>
+<dd>
+  Small, platform-neutral cookie store for REST sessions.
+</dd>
+
+          <dt id="CookieJarInterceptor">
+  <span class="name "><a href="../d_rocket/CookieJarInterceptor-class.html">CookieJarInterceptor</a></span> 
+
+</dt>
+<dd>
+  Adds stored cookies to requests and captures <code>Set-Cookie</code> responses.
+</dd>
+
+          <dt id="CustomConflictPolicy">
+  <span class="name "><a href="../d_rocket/CustomConflictPolicy-class.html">CustomConflictPolicy</a></span> 
+
+</dt>
+<dd>
+  User-provided merge policy. Wraps a
+<a href="../d_rocket/ConflictResolver.html">ConflictResolver</a> callback so it can be passed
+to anything expecting a <a href="../d_rocket/ConflictPolicy-class.html">ConflictPolicy</a>.
+</dd>
+
+          <dt id="CustomConflictResolver">
+  <span class="name "><a href="../d_rocket/CustomConflictResolver-class.html">CustomConflictResolver</a></span> 
+
+</dt>
+<dd>
+  Wraps a user-provided <a href="../d_rocket/ConflictResolver.html">ConflictResolver</a>
+callback so it can be set on
+<a href="../d_rocket/EntityMeta/conflictResolver.html">EntityMeta.conflictResolver</a>.
+</dd>
+
+          <dt id="DbContext">
+  <span class="name "><a href="../d_rocket/DbContext-class.html">DbContext</a></span> 
+
+</dt>
+<dd>
+  Abstract base class for every d_rocket ORM context.
+</dd>
+
+          <dt id="DbEngine">
+  <span class="name "><a href="../d_rocket/DbEngine-class.html">DbEngine</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="DbInterceptor">
+  <span class="name "><a href="../d_rocket/DbInterceptor-class.html">DbInterceptor</a></span> 
+
+</dt>
+<dd>
+  The base class for ORM interceptors.
+</dd>
+
+          <dt id="DbSet">
+  <span class="name "><a href="../d_rocket/DbSet-class.html">DbSet</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A typed, queryable collection of <code>T</code> entities backed by a
+single SQL table.
+</dd>
+
+          <dt id="DbSetInclude">
+  <span class="name "><a href="../d_rocket/DbSetInclude-class.html">DbSetInclude</a></span> 
+
+</dt>
+<dd>
+  .e: a pending navigation include.
+</dd>
+
+          <dt id="DecorrelatedJitterRetryPolicy">
+  <span class="name "><a href="../d_rocket/DecorrelatedJitterRetryPolicy-class.html">DecorrelatedJitterRetryPolicy</a></span> 
+
+</dt>
+<dd>
+  The <a href="../d_rocket/DecorrelatedJitterRetryPolicy-class.html">DecorrelatedJitterRetryPolicy</a> from the
+AWS architecture blog. The next delay is
+uniformly distributed between
+<code>baseDelay</code> and <code>min(cap, prevDelay * 3)</code>.
+</dd>
+
+          <dt id="DefaultDialect">
+  <span class="name "><a href="../d_rocket/DefaultDialect-class.html">DefaultDialect</a></span> 
+
+</dt>
+<dd>
+  The default dialect (SQLite-flavoured).
+</dd>
+
+          <dt id="DeltaSync">
+  <span class="name "><a href="../d_rocket/DeltaSync-class.html">DeltaSync</a></span> 
+
+</dt>
+<dd>
+  Computes field-level synchronization changes between two snapshots.
+</dd>
+
+          <dt id="DiagnosticEvent">
+  <span class="name "><a href="../d_rocket/DiagnosticEvent-class.html">DiagnosticEvent</a></span> 
+
+</dt>
+<dd>
+  Immutable, serializable record of one runtime diagnostic event.
+</dd>
+
+          <dt id="DiagnosticExporter">
+  <span class="name "><a href="../d_rocket/DiagnosticExporter-class.html">DiagnosticExporter</a></span> 
+
+</dt>
+<dd>
+  Vendor-neutral destination for already-redacted diagnostic events.
+</dd>
+
+          <dt id="DiagnosticHttpClient">
+  <span class="name "><a href="../d_rocket/DiagnosticHttpClient-class.html">DiagnosticHttpClient</a></span> 
+
+</dt>
+<dd>
+  HTTP wrapper that publishes one structured event per request.
+</dd>
+
+          <dt id="DiagnosticPolicy">
+  <span class="name "><a href="../d_rocket/DiagnosticPolicy-class.html">DiagnosticPolicy</a></span> 
+
+</dt>
+<dd>
+  Configures values that must be hidden from development diagnostics.
+</dd>
+
+          <dt id="DiagnosticSnapshot">
+  <span class="name "><a href="../d_rocket/DiagnosticSnapshot-class.html">DiagnosticSnapshot</a></span> 
+
+</dt>
+<dd>
+  Portable diagnostic session that can be exported, stored and replayed.
+</dd>
+
+          <dt id="DiagnosticSpan">
+  <span class="name "><a href="../d_rocket/DiagnosticSpan-class.html">DiagnosticSpan</a></span> 
+
+</dt>
+<dd>
+  Vendor-neutral span projection for OpenTelemetry-style exporters.
+</dd>
+
+          <dt id="DiagnosticSpanExporter">
+  <span class="name "><a href="../d_rocket/DiagnosticSpanExporter-class.html">DiagnosticSpanExporter</a></span> 
+
+</dt>
+<dd>
+  Vendor-neutral destination for diagnostic span projections.
+</dd>
+
+          <dt id="DiagnosticSseConnection">
+  <span class="name "><a href="../d_rocket/DiagnosticSseConnection-class.html">DiagnosticSseConnection</a></span> 
+
+</dt>
+<dd>
+  SSE connection decorator that publishes DevTools events.
+</dd>
+
+          <dt id="DiagnosticThresholdPolicy">
+  <span class="name "><a href="../d_rocket/DiagnosticThresholdPolicy-class.html">DiagnosticThresholdPolicy</a></span> 
+
+</dt>
+<dd>
+  Classifies operations that exceed explicit application-owned thresholds.
+</dd>
+
+          <dt id="DiagnosticWebSocketConnection">
+  <span class="name "><a href="../d_rocket/DiagnosticWebSocketConnection-class.html">DiagnosticWebSocketConnection</a></span> 
+
+</dt>
+<dd>
+  WebSocket connection decorator that publishes DevTools events.
+</dd>
+
+          <dt id="DRest">
+  <span class="name "><a href="../d_rocket/DRest-class.html">DRest</a></span> 
+
+</dt>
+<dd>
+  Singleton accessible through <code>dRest.client</code>, <code>dRest.config</code> and related APIs.
+</dd>
+
+          <dt id="DrocketDevToolsBridge">
+  <span class="name "><a href="../d_rocket/DrocketDevToolsBridge-class.html">DrocketDevToolsBridge</a></span> 
+
+</dt>
+<dd>
+  Registers the VM Service endpoints consumed by a DevTools extension.
+</dd>
+
+          <dt id="DrocketDiagnostics">
+  <span class="name "><a href="../d_rocket/DrocketDiagnostics-class.html">DrocketDiagnostics</a></span> 
+
+</dt>
+<dd>
+  Development diagnostics hub shared by all d_rocket layers.
+</dd>
+
+          <dt id="Email">
+  <span class="name "><a href="../d_rocket/Email-class.html">Email</a></span> 
+
+</dt>
+<dd>
+  Requires a string value to use a valid email shape.
+</dd>
+
+          <dt id="Embedded">
+  <span class="name "><a href="../d_rocket/Embedded-class.html">Embedded</a></span> 
+
+</dt>
+<dd>
+  : marks a field as an embedded
+value object (EF Core's <code>OwnsOne</code> /
+<code>ComplexProperty</code> pattern). The fields of the
+embedded type are flattened into the parent
+table — they don't get their own table and they
+don't carry an FK.
+</dd>
+
+          <dt id="EmbeddedMeta">
+  <span class="name "><a href="../d_rocket/EmbeddedMeta-class.html">EmbeddedMeta</a></span> 
+
+</dt>
+<dd>
+  Metadata for a single <code>@Embedded</code> value object
+(EF Core's <code>OwnsOne</code> / <code>ComplexProperty</code> pattern).
+The fields of the embedded type are flattened into
+the parent table — they don't get their own table
+and they don't carry an FK.
+</dd>
+
+          <dt id="EngineRegistry">
+  <span class="name "><a href="../d_rocket/EngineRegistry-class.html">EngineRegistry</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="EntityMeta">
+  <span class="name "><a href="../d_rocket/EntityMeta-class.html">EntityMeta</a></span> 
+
+</dt>
+<dd>
+  Metadata for a single <code>@Table</code> entity.
+</dd>
+
+          <dt id="EntityRegistry">
+  <span class="name "><a href="../d_rocket/EntityRegistry-class.html">EntityRegistry</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="EnumerableQuery">
+  <span class="name "><a href="../d_rocket/EnumerableQuery-class.html">EnumerableQuery</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  An <a href="../d_rocket/IQueryable-class.html">IQueryable</a> backed by an <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a>. Used as
+the root of every in-memory query, and also as
+the result of operators that produce a new
+queryable (e.g. <code>where_</code>).
+</dd>
+
+          <dt id="EnumerableQueryProvider">
+  <span class="name "><a href="../d_rocket/EnumerableQueryProvider-class.html">EnumerableQueryProvider</a></span> 
+
+</dt>
+<dd>
+  The default in-memory provider. Singleton.
+</dd>
+
+          <dt id="EtagCacheHttpClient">
+  <span class="name "><a href="../d_rocket/EtagCacheHttpClient-class.html">EtagCacheHttpClient</a></span> 
+
+</dt>
+<dd>
+  Caches successful GET responses per URL and revalidates stale entries with
+<code>If-None-Match</code> when the server provides an ETag.
+</dd>
+
+          <dt id="ExponentialBackoffRetryPolicy">
+  <span class="name "><a href="../d_rocket/ExponentialBackoffRetryPolicy-class.html">ExponentialBackoffRetryPolicy</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="Expr">
+  <span class="name "><a href="../d_rocket/Expr-class.html">Expr</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="ExprVisitor">
+  <span class="name "><a href="../d_rocket/ExprVisitor-class.html">ExprVisitor</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="FibonacciBackoffRetryPolicy">
+  <span class="name "><a href="../d_rocket/FibonacciBackoffRetryPolicy-class.html">FibonacciBackoffRetryPolicy</a></span> 
+
+</dt>
+<dd>
+  Fibonacci-spaced delays: 1, 1, 2, 3, 5, 8,
+13, ... * unitDelay.
+</dd>
+
+          <dt id="Field">
+  <span class="name "><a href="../d_rocket/Field-class.html">Field</a></span> 
+
+</dt>
+<dd>
+  Sends the argument as <code>application/x-www-form-urlencoded</code> data.
+</dd>
+
+          <dt id="FileSyncReference">
+  <span class="name "><a href="../d_rocket/FileSyncReference-class.html">FileSyncReference</a></span> 
+
+</dt>
+<dd>
+  A reference to a binary file/blob stored
+in cloud storage. An application-specific
+provider is responsible for the actual
+upload/download.
+</dd>
+
+          <dt id="FileSyncStateStore">
+  <span class="name "><a href="../d_rocket/FileSyncStateStore-class.html">FileSyncStateStore</a></span> 
+
+</dt>
+<dd>
+  Dart VM / server file-backed <a href="../d_rocket/SyncStateStore-class.html">SyncStateStore</a>
+that persists the state to a JSON file. The
+file is created lazily on the first write.
+</dd>
+
+          <dt id="ForeignKey">
+  <span class="name "><a href="../d_rocket/ForeignKey-class.html">ForeignKey</a></span> 
+
+</dt>
+<dd>
+  Marks a field as a foreign key referencing
+another <code>@Table</code>.
+</dd>
+
+          <dt id="Form">
+  <span class="name "><a href="../d_rocket/Form-class.html">Form</a></span> 
+
+</dt>
+<dd>
+  Marks a model for generated form state.
+</dd>
+
+          <dt id="FormArray">
+  <span class="name "><a href="../d_rocket/FormArray-class.html">FormArray</a></span> 
+
+</dt>
+<dd>
+  A dynamically sized ordered collection of form controls.
+</dd>
+
+          <dt id="Format">
+  <span class="name "><a href="../d_rocket/Format-class.html">Format</a></span> 
+
+</dt>
+<dd>
+  Field-level formatter configuration.
+</dd>
+
+          <dt id="FormBinding">
+  <span class="name "><a href="../d_rocket/FormBinding-class.html">FormBinding</a></span> 
+
+</dt>
+<dd>
+  Declares the model fields populated by one composite control.
+</dd>
+
+          <dt id="FormError">
+  <span class="name "><a href="../d_rocket/FormError-class.html">FormError</a></span> 
+
+</dt>
+<dd>
+  A stable validation failure associated with a form field.
+</dd>
+
+          <dt id="FormField">
+  <span class="name "><a href="../d_rocket/FormField-class.html">FormField</a></span> 
+
+</dt>
+<dd>
+  Describes how a model field is presented by a form adapter.
+</dd>
+
+          <dt id="FormFieldChange">
+  <span class="name "><a href="../d_rocket/FormFieldChange-class.html">FormFieldChange</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Describes a value change emitted by a form field.
+</dd>
+
+          <dt id="FormFieldDefinition">
+  <span class="name "><a href="../d_rocket/FormFieldDefinition-class.html">FormFieldDefinition</a></span> 
+
+</dt>
+<dd>
+  Describes the capture metadata generated for one form field.
+</dd>
+
+          <dt id="FormFieldSnapshot">
+  <span class="name "><a href="../d_rocket/FormFieldSnapshot-class.html">FormFieldSnapshot</a></span> 
+
+</dt>
+<dd>
+  Serializable restoration data for one form field.
+</dd>
+
+          <dt id="FormFieldState">
+  <span class="name "><a href="../d_rocket/FormFieldState-class.html">FormFieldState</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Holds the typed and raw state of one generated form field.
+</dd>
+
+          <dt id="FormGroup">
+  <span class="name "><a href="../d_rocket/FormGroup-class.html">FormGroup</a></span> 
+
+</dt>
+<dd>
+  A dynamically composable group of fields and nested form controls.
+</dd>
+
+          <dt id="FormResourceController">
+  <span class="name "><a href="../d_rocket/FormResourceController-class.html">FormResourceController</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Coordinates form submission with the common resource state contract.
+</dd>
+
+          <dt id="FormState">
+  <span class="name "><a href="../d_rocket/FormState-class.html">FormState</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Coordinates generated field states and safely constructs a model.
+</dd>
+
+          <dt id="FormStateSnapshot">
+  <span class="name "><a href="../d_rocket/FormStateSnapshot-class.html">FormStateSnapshot</a></span> 
+
+</dt>
+<dd>
+  Immutable, JSON-safe restoration data for a form.
+</dd>
+
+          <dt id="FormStep">
+  <span class="name "><a href="../d_rocket/FormStep-class.html">FormStep</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  One framework-neutral step in a multi-step form.
+</dd>
+
+          <dt id="FormValidationResult">
+  <span class="name "><a href="../d_rocket/FormValidationResult-class.html">FormValidationResult</a></span> 
+
+</dt>
+<dd>
+  Immutable result of validating a form and its fields.
+</dd>
+
+          <dt id="FormValidators">
+  <span class="name "><a href="../d_rocket/FormValidators-class.html">FormValidators</a></span> 
+
+</dt>
+<dd>
+  Reusable validators for rules that involve more than one form value.
+</dd>
+
+          <dt id="FormValueParser">
+  <span class="name "><a href="../d_rocket/FormValueParser-class.html">FormValueParser</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Converts raw control values for a typed form field.
+</dd>
+
+          <dt id="FormWizard">
+  <span class="name "><a href="../d_rocket/FormWizard-class.html">FormWizard</a></span> 
+
+</dt>
+<dd>
+  Coordinates validation and navigation across independent form steps.
+</dd>
+
+          <dt id="GatedConnectivityProvider">
+  <span class="name "><a href="../d_rocket/GatedConnectivityProvider-class.html">GatedConnectivityProvider</a></span> 
+
+</dt>
+<dd>
+  A <a href="../d_rocket/ConnectivityProvider-class.html">ConnectivityProvider</a> that gates sync
+based on a predicate. Used to express rules
+like "sync only on wifi" or "sync on any
+network, but skip when in airplane mode".
+</dd>
+
+          <dt id="GroupByExpr">
+  <span class="name "><a href="../d_rocket/GroupByExpr-class.html">GroupByExpr</a></span> 
+
+</dt>
+<dd>
+  A <code>GROUP BY</code> clause with optional post-aggregation
+filter (HAVING). In SQL this is
+<code>SELECT key[, element] FROM source GROUP BY key [HAVING pred]</code>.
+</dd>
+
+          <dt id="GzipCodec">
+  <span class="name "><a href="../d_rocket/GzipCodec-class.html">GzipCodec</a></span> 
+
+</dt>
+<dd>
+  A codec for gzip compression / decompression.
+</dd>
+
+          <dt id="GzipHttpClient">
+  <span class="name "><a href="../d_rocket/GzipHttpClient-class.html">GzipHttpClient</a></span> 
+
+</dt>
+<dd>
+  Compresses request bodies with gzip before forwarding them to <a href="../d_rocket/GzipHttpClient/inner.html">inner</a>.
+</dd>
+
+          <dt id="HavingExpr">
+  <span class="name "><a href="../d_rocket/HavingExpr-class.html">HavingExpr</a></span> 
+
+</dt>
+<dd>
+  A <code>HAVING</code> predicate (post-aggregation filter).
+</dd>
+
+          <dt id="Header">
+  <span class="name "><a href="../d_rocket/Header-class.html">Header</a></span> 
+
+</dt>
+<dd>
+  Sends the argument as an HTTP header (<code>name</code> or <code>name: value</code>).
+</dd>
+
+          <dt id="HealthCheck">
+  <span class="name "><a href="../d_rocket/HealthCheck-class.html">HealthCheck</a></span> 
+
+</dt>
+<dd>
+  Named asynchronous readiness probe.
+</dd>
+
+          <dt id="HealthRegistry">
+  <span class="name "><a href="../d_rocket/HealthRegistry-class.html">HealthRegistry</a></span> 
+
+</dt>
+<dd>
+  Coordinates named readiness probes without coupling them to an engine.
+</dd>
+
+          <dt id="HealthReport">
+  <span class="name "><a href="../d_rocket/HealthReport-class.html">HealthReport</a></span> 
+
+</dt>
+<dd>
+  Serializable result of one engine, identity, sync or realtime probe.
+</dd>
+
+          <dt id="HealthSnapshot">
+  <span class="name "><a href="../d_rocket/HealthSnapshot-class.html">HealthSnapshot</a></span> 
+
+</dt>
+<dd>
+  Aggregated readiness result for a set of named probes.
+</dd>
+
+          <dt id="HmacSha256Signer">
+  <span class="name "><a href="../d_rocket/HmacSha256Signer-class.html">HmacSha256Signer</a></span> 
+
+</dt>
+<dd>
+  An HMAC signer. Computes HMAC signatures
+over HTTP requests using a shared secret.
+</dd>
+
+          <dt id="HmacSignedHttpClient">
+  <span class="name "><a href="../d_rocket/HmacSignedHttpClient-class.html">HmacSignedHttpClient</a></span> 
+
+</dt>
+<dd>
+  Adds an HMAC signature and timestamp header to every outgoing request.
+</dd>
+
+          <dt id="HttpCache">
+  <span class="name "><a href="../d_rocket/HttpCache-class.html">HttpCache</a></span> 
+
+</dt>
+<dd>
+  An in-memory ETag cache for HTTP
+responses. Thread-safe (uses a lock-free
+single-threaded model — Dart is
+single-threaded per isolate).
+</dd>
+
+          <dt id="HttpClient">
+  <span class="name "><a href="../d_rocket/HttpClient-class.html">HttpClient</a></span> 
+
+</dt>
+<dd>
+  Abstract contract implemented by every HTTP backend.
+</dd>
+
+          <dt id="HttpDelete">
+  <span class="name "><a href="../d_rocket/HttpDelete-class.html">HttpDelete</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="HttpGet">
+  <span class="name "><a href="../d_rocket/HttpGet-class.html">HttpGet</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="HttpHead">
+  <span class="name "><a href="../d_rocket/HttpHead-class.html">HttpHead</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="HttpOptions">
+  <span class="name "><a href="../d_rocket/HttpOptions-class.html">HttpOptions</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="HttpPackageClient">
+  <span class="name "><a href="../d_rocket/HttpPackageClient-class.html">HttpPackageClient</a></span> 
+
+</dt>
+<dd>
+  Default <a href="../d_rocket/HttpClient-class.html">HttpClient</a> implementation backed by <code>package:http</code>.
+</dd>
+
+          <dt id="HttpPatch">
+  <span class="name "><a href="../d_rocket/HttpPatch-class.html">HttpPatch</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="HttpPost">
+  <span class="name "><a href="../d_rocket/HttpPost-class.html">HttpPost</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="HttpPut">
+  <span class="name "><a href="../d_rocket/HttpPut-class.html">HttpPut</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="HttpSseClient">
+  <span class="name "><a href="../d_rocket/HttpSseClient-class.html">HttpSseClient</a></span> 
+
+</dt>
+<dd>
+  An SSE client backed by <code>package:http</code>.
+</dd>
+
+          <dt id="HttpVerb">
+  <span class="name "><a href="../d_rocket/HttpVerb-class.html">HttpVerb</a></span> 
+
+</dt>
+<dd>
+  HTTP verb. Each annotation maps to one specific <code>HttpMethod</code> value.
+</dd>
+
+          <dt id="IdentityHttpClient">
+  <span class="name "><a href="../d_rocket/IdentityHttpClient-class.html">IdentityHttpClient</a></span> 
+
+</dt>
+<dd>
+  Adds coordinated identity headers to REST requests.
+</dd>
+
+          <dt id="IdentityLogoutRegistration">
+  <span class="name "><a href="../d_rocket/IdentityLogoutRegistration-class.html">IdentityLogoutRegistration</a></span> 
+
+</dt>
+<dd>
+  A removable callback registration owned by an <a href="../d_rocket/IdentitySessionManager-class.html">IdentitySessionManager</a>.
+</dd>
+
+          <dt id="IdentitySession">
+  <span class="name "><a href="../d_rocket/IdentitySession-class.html">IdentitySession</a></span> 
+
+</dt>
+<dd>
+  Provider-neutral credentials and identity metadata for one session.
+</dd>
+
+          <dt id="IdentitySessionManager">
+  <span class="name "><a href="../d_rocket/IdentitySessionManager-class.html">IdentitySessionManager</a></span> 
+
+</dt>
+<dd>
+  Supplies, refreshes and clears credentials for all data transports.
+</dd>
+
+          <dt id="IGrouping">
+  <span class="name "><a href="../d_rocket/IGrouping-class.html">IGrouping</a><span class="signature">&lt;<wbr><span class="type-parameter">TKey</span>, <span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A group of elements sharing a key.
+</dd>
+
+          <dt id="ILookup">
+  <span class="name "><a href="../d_rocket/ILookup-class.html">ILookup</a><span class="signature">&lt;<wbr><span class="type-parameter">TKey</span>, <span class="type-parameter">TElement</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  : the public interface for a lookup.
+The <code>toLookup_</code> operator returns a <code>_Lookup</code> (the
+concrete impl in <code>lib/src/sqlite/queryable.dart</code>).
+</dd>
+
+          <dt id="IncludeMany">
+  <span class="name "><a href="../d_rocket/IncludeMany-class.html">IncludeMany</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">R</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="IncludeOne">
+  <span class="name "><a href="../d_rocket/IncludeOne-class.html">IncludeOne</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">R</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="IncludeRelation">
+  <span class="name "><a href="../d_rocket/IncludeRelation-class.html">IncludeRelation</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">R</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A relation to be eager-loaded by
+<code>DbSet&lt;T&gt;.findById(id, joins: [...])</code>.
+</dd>
+
+          <dt id="Index">
+  <span class="name "><a href="../d_rocket/Index-class.html">Index</a></span> 
+
+</dt>
+<dd>
+  Marks a field (or set of fields, in a future)
+for indexing. The MVP does not emit the
+<code>CREATE INDEX</code> DDL; the annotation is metadata-only
+and surfaces in the <code>ColumnMeta</code> for downstream
+tooling.
+</dd>
+
+          <dt id="InMemoryOAuth2TokenStore">
+  <span class="name "><a href="../d_rocket/InMemoryOAuth2TokenStore-class.html">InMemoryOAuth2TokenStore</a></span> 
+
+</dt>
+<dd>
+  A volatile in-memory token store. Good for
+tests and for short-lived CLI tools.
+</dd>
+
+          <dt id="InMemorySyncProvider">
+  <span class="name "><a href="../d_rocket/InMemorySyncProvider-class.html">InMemorySyncProvider</a></span> 
+
+</dt>
+<dd>
+  In-memory <a href="../d_rocket/SyncProvider-class.html">SyncProvider</a> that buffers changes
+between "clients". Useful for tests and local
+development without a network.
+</dd>
+
+          <dt id="InMemorySyncStateStore">
+  <span class="name "><a href="../d_rocket/InMemorySyncStateStore-class.html">InMemorySyncStateStore</a></span> 
+
+</dt>
+<dd>
+  Test / dev in-memory <a href="../d_rocket/SyncStateStore-class.html">SyncStateStore</a> backed
+by a <code>Map&lt;String, Object?&gt;</code>. No I/O.
+</dd>
+
+          <dt id="InterceptorRegistry">
+  <span class="name "><a href="../d_rocket/InterceptorRegistry-class.html">InterceptorRegistry</a></span> 
+
+</dt>
+<dd>
+  Holds the ordered list of <a href="../d_rocket/DbInterceptor-class.html">DbInterceptor</a>s
+for a <a href="../d_rocket/DbContext-class.html">DbContext</a>. Interceptors are invoked
+in insertion order.
+</dd>
+
+          <dt id="Invalidates">
+  <span class="name "><a href="../d_rocket/Invalidates-class.html">Invalidates</a></span> 
+
+</dt>
+<dd>
+  Marks a successful REST mutation as invalidating query <a href="../d_rocket/Invalidates/tags.html">tags</a>.
+</dd>
+
+          <dt id="IOWebSocketClient">
+  <span class="name "><a href="../d_rocket/IOWebSocketClient-class.html">IOWebSocketClient</a></span> 
+
+</dt>
+<dd>
+  WebSocket client backed by <code>dart:io</code>'s built-in
+<a href="https://api.flutter.dev/flutter/dart-io/WebSocket-class.html">WebSocket</a>. Works on the Dart VM (server-side +
+tests) and Flutter (iOS / Android / desktop).
+</dd>
+
+          <dt id="IQueryable">
+  <span class="name "><a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A queryable source of <code>T</code> with deferred execution.
+</dd>
+
+          <dt id="IQueryProvider">
+  <span class="name "><a href="../d_rocket/IQueryProvider-class.html">IQueryProvider</a></span> 
+
+</dt>
+<dd>
+  A backend that can execute LINQ expressions.
+</dd>
+
+          <dt id="JoinExpr">
+  <span class="name "><a href="../d_rocket/JoinExpr-class.html">JoinExpr</a></span> 
+
+</dt>
+<dd>
+  A <code>JOIN</code> clause. The <a href="../d_rocket/JoinExpr/joinType.html">joinType</a> is <code>"INNER"</code>,
+<code>"LEFT"</code>, <code>"RIGHT"</code>, or <code>"FULL"</code>.
+</dd>
+
+          <dt id="JsonConverter">
+  <span class="name "><a href="../d_rocket/JsonConverter-class.html">JsonConverter</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">R</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Converts one declared Dart type to and from a JSON-compatible value.
+</dd>
+
+          <dt id="JsonConverterBinding">
+  <span class="name "><a href="../d_rocket/JsonConverterBinding-class.html">JsonConverterBinding</a></span> 
+
+</dt>
+<dd>
+  Binds a registered converter expression to a Dart type for a generated
+serializable model.
+</dd>
+
+          <dt id="JsonKey">
+  <span class="name "><a href="../d_rocket/JsonKey-class.html">JsonKey</a></span> 
+
+</dt>
+<dd>
+  Field-level serialisation customisations.
+</dd>
+
+          <dt id="LambdaExpr">
+  <span class="name "><a href="../d_rocket/LambdaExpr-class.html">LambdaExpr</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="LegacySyncQueryProvider">
+  <span class="name "><a href="../d_rocket/LegacySyncQueryProvider-class.html">LegacySyncQueryProvider</a></span> 
+
+</dt>
+<dd>
+  The legacy sync query provider contract.
+</dd>
+
+          <dt id="Length">
+  <span class="name "><a href="../d_rocket/Length-class.html">Length</a></span> 
+
+</dt>
+<dd>
+  Validates the length of a string value.
+</dd>
+
+          <dt id="LinearBackoffRetryPolicy">
+  <span class="name "><a href="../d_rocket/LinearBackoffRetryPolicy-class.html">LinearBackoffRetryPolicy</a></span> 
+
+</dt>
+<dd>
+  Fixed delay between attempts.
+</dd>
+
+          <dt id="ListExpr">
+  <span class="name "><a href="../d_rocket/ListExpr-class.html">ListExpr</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="LoggingInterceptor">
+  <span class="name "><a href="../d_rocket/LoggingInterceptor-class.html">LoggingInterceptor</a></span> 
+
+</dt>
+<dd>
+  The default configuration is conservative (method,
+URL, status — no headers, no bodies) so it is safe
+to drop in production without exposing secrets.
+Headers and bodies are opt-in via the
+<a href="../d_rocket/LoggingInterceptor/includeHeaders.html">includeHeaders</a> and <a href="../d_rocket/LoggingInterceptor/includeBodies.html">includeBodies</a> flags.
+</dd>
+
+          <dt id="LwwConflictPolicy">
+  <span class="name "><a href="../d_rocket/LwwConflictPolicy-class.html">LwwConflictPolicy</a></span> 
+
+</dt>
+<dd>
+  Server-wins policy. The merged row takes every
+remote value and falls back to the local value
+for columns the remote did not include.
+</dd>
+
+          <dt id="LwwConflictResolver">
+  <span class="name "><a href="../d_rocket/LwwConflictResolver-class.html">LwwConflictResolver</a></span> 
+
+</dt>
+<dd>
+  The default strategy — Last Write Wins. The
+remote row is applied verbatim (no merging).
+</dd>
+
+          <dt id="ManualSyncTrigger">
+  <span class="name "><a href="../d_rocket/ManualSyncTrigger-class.html">ManualSyncTrigger</a></span> 
+
+</dt>
+<dd>
+  Manual trigger that exposes <a href="../d_rocket/SignalSyncTrigger/fire.html">SignalSyncTrigger.fire</a>
+so the user can integrate it with their own event
+sources (e.g. a custom network-reconnect listener,
+an app-lifecycle observer, etc.). Same as
+<a href="../d_rocket/SignalSyncTrigger-class.html">SignalSyncTrigger</a> but documented as "manual" to
+make the intent clearer.
+</dd>
+
+          <dt id="MapLiteralExpr">
+  <span class="name "><a href="../d_rocket/MapLiteralExpr-class.html">MapLiteralExpr</a></span> 
+
+</dt>
+<dd>
+  .e: a map literal
+<code>{'a': 1, 'b': 2}</code>. Stored as a flat list of
+<code>MapEntry&lt;Expr, Expr&gt;</code> for stable ordering and
+duplicate-key support in the parser.
+</dd>
+
+          <dt id="MemberAccess">
+  <span class="name "><a href="../d_rocket/MemberAccess-class.html">MemberAccess</a></span> 
+
+</dt>
+<dd>
+  Dispatches a member access (<code>obj.field</code>) for the in-memory
+provider.
+</dd>
+
+          <dt id="MemberAccessExpr">
+  <span class="name "><a href="../d_rocket/MemberAccessExpr-class.html">MemberAccessExpr</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="MergeStrategies">
+  <span class="name "><a href="../d_rocket/MergeStrategies-class.html">MergeStrategies</a></span> 
+
+</dt>
+<dd>
+  Pre-built merge strategies for common cases.
+</dd>
+
+          <dt id="MethodCall">
+  <span class="name "><a href="../d_rocket/MethodCall-class.html">MethodCall</a></span> 
+
+</dt>
+<dd>
+  Dispatches a method call for the in-memory provider. Minimal
+coverage in; will be extended in .
+</dd>
+
+          <dt id="MethodCallExpr">
+  <span class="name "><a href="../d_rocket/MethodCallExpr-class.html">MethodCallExpr</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="Migration">
+  <span class="name "><a href="../d_rocket/Migration-class.html">Migration</a></span> 
+
+</dt>
+<dd>
+  : marks a top-level function as a
+code-first migration. The codegen emits a
+<code>MigrationBase</code> subclass (see <code>migration.dart</code>)
+with the given <a href="../d_rocket/Migration/id.html">id</a> and <a href="../d_rocket/Migration/name.html">name</a>, and an <code>up</code> that
+runs <code>entityMeta.createTableDdl</code> for every
+<code>@Table</code> class in the same library.
+</dd>
+
+          <dt id="MigrationBase">
+  <span class="name "><a href="../d_rocket/MigrationBase-class.html">MigrationBase</a></span> 
+
+</dt>
+<dd>
+  Abstract base for a code-first migration. The
+user-facing annotation <code>@Migration</code> (in
+<code>rocket_migration.dart</code>) generates a concrete
+subclass of this class.
+</dd>
+
+          <dt id="MigrationRunner">
+  <span class="name "><a href="../d_rocket/MigrationRunner-class.html">MigrationRunner</a></span> 
+
+</dt>
+<dd>
+  Runs a list of <a href="../d_rocket/MigrationBase-class.html">MigrationBase</a>s in order against a
+provider-agnostic <a href="../d_rocket/MigrationExecutor.html">MigrationExecutor</a>.
+</dd>
+
+          <dt id="MigrationStrategy">
+  <span class="name "><a href="../d_rocket/MigrationStrategy-class.html">MigrationStrategy</a></span> 
+
+</dt>
+<dd>
+  : a version-tagged, callback-driven
+migration declaration. The <code>version</code> is the
+target schema version (not the number of
+migrations applied). On a fresh install the runner
+applies every migration whose <code>version</code> is <code>&lt;= this.version</code>.
+</dd>
+
+          <dt id="MigrationTransaction">
+  <span class="name "><a href="../d_rocket/MigrationTransaction-class.html">MigrationTransaction</a></span> 
+
+</dt>
+<dd>
+  A transactional execution context. Returned by a
+<a href="../d_rocket/MigrationTransactionFactory.html">MigrationTransactionFactory</a> when the user opts in to
+automatic transaction wrapping.
+</dd>
+
+          <dt id="MultiTenantSyncStateStore">
+  <span class="name "><a href="../d_rocket/MultiTenantSyncStateStore-class.html">MultiTenantSyncStateStore</a><span class="signature">&lt;<wbr><span class="type-parameter">S</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A map of <code>TenantId -&gt; value</code>. The
+<a href="../d_rocket/MultiTenantSyncStateStore-class.html">MultiTenantSyncStateStore</a> wraps a
+single-tenant <a href="../d_rocket/SyncStateStore-class.html">SyncStateStore</a> and
+dispatches by tenant.
+</dd>
+
+          <dt id="MultiTransportSyncProvider">
+  <span class="name "><a href="../d_rocket/MultiTransportSyncProvider-class.html">MultiTransportSyncProvider</a></span> 
+
+</dt>
+<dd>
+  A <a href="../d_rocket/SyncProvider-class.html">SyncProvider</a> that combines multiple
+transports.
+</dd>
+
+          <dt id="MutationCommand">
+  <span class="name "><a href="../d_rocket/MutationCommand-class.html">MutationCommand</a></span> 
+
+</dt>
+<dd>
+  An INSERT / UPDATE / DELETE command about
+to be executed. Same pattern as <a href="../d_rocket/QueryCommand-class.html">QueryCommand</a>:
+interceptors can transform SQL and binds.
+</dd>
+
+          <dt id="MutationResult">
+  <span class="name "><a href="../d_rocket/MutationResult-class.html">MutationResult</a></span> 
+
+</dt>
+<dd>
+  The result of a mutation. Interceptors
+receive this in <code>onMutationComplete</code>.
+</dd>
+
+          <dt id="NaturalPredicateQueryable">
+  <span class="name "><a href="../d_rocket/NaturalPredicateQueryable-class.html">NaturalPredicateQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  In-memory predicate pipeline used by the natural closure LINQ API.
+</dd>
+
+          <dt id="NavigationMeta">
+  <span class="name "><a href="../d_rocket/NavigationMeta-class.html">NavigationMeta</a></span> 
+
+</dt>
+<dd>
+  .a: metadata for a single navigation
+property. Constructed by the codegen and read by
+the runtime; the runtime never constructs one
+itself.
+</dd>
+
+          <dt id="NavigationPopulator">
+  <span class="name "><a href="../d_rocket/NavigationPopulator-class.html">NavigationPopulator</a></span> 
+
+</dt>
+<dd>
+  .c: a static helper for populating a
+navigation property on a list of entities. Fetches
+the related entities in one batched query and writes
+them into the <a href="../d_rocket/NavigationRegistry-class.html">NavigationRegistry</a>.
+</dd>
+
+          <dt id="NavigationRegistry">
+  <span class="name "><a href="../d_rocket/NavigationRegistry-class.html">NavigationRegistry</a></span> 
+
+</dt>
+<dd>
+  .b: a per-instance map for navigation
+properties on entities. Used by the codegen-emitted
+<code>extension XxxNavigation on Xxx</code> getters to read
+the populated values, and by the framework (via
+<code>set</code>) to populate them after a fetch or <code>.include_</code>.
+</dd>
+
+          <dt id="NavRef">
+  <span class="name "><a href="../d_rocket/NavRef-class.html">NavRef</a></span> 
+
+</dt>
+<dd>
+  .d: an Expr that represents a
+navigation property reference. The SQL
+translator sees a <code>NavRef</code> and:
+</dd>
+
+          <dt id="NoopConnectivityProvider">
+  <span class="name "><a href="../d_rocket/NoopConnectivityProvider-class.html">NoopConnectivityProvider</a></span> 
+
+</dt>
+<dd>
+  The default <a href="../d_rocket/ConnectivityProvider-class.html">ConnectivityProvider</a>. Always
+returns <a href="../d_rocket/ConnectivityState/wifi-constant.html">ConnectivityState.wifi</a>. Good for
+tests and desktop/server apps.
+</dd>
+
+          <dt id="NoRetryPolicy">
+  <span class="name "><a href="../d_rocket/NoRetryPolicy-class.html">NoRetryPolicy</a></span> 
+
+</dt>
+<dd>
+  Retry policy that always gives up. Use this to
+opt out of the default exponential backoff
+(e.g. for tests, or for transient-error-free
+environments).
+</dd>
+
+          <dt id="NullExpr">
+  <span class="name "><a href="../d_rocket/NullExpr-class.html">NullExpr</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="NullSafeAccessExpr">
+  <span class="name "><a href="../d_rocket/NullSafeAccessExpr-class.html">NullSafeAccessExpr</a></span> 
+
+</dt>
+<dd>
+  .e: a null-safe member access <code>a?.b</code>.
+</dd>
+
+          <dt id="OAuth2HttpClient">
+  <span class="name "><a href="../d_rocket/OAuth2HttpClient-class.html">OAuth2HttpClient</a></span> 
+
+</dt>
+<dd>
+  The real OAuth2 HTTP wrapper.
+</dd>
+
+          <dt id="OAuth2RefreshCoordinator">
+  <span class="name "><a href="../d_rocket/OAuth2RefreshCoordinator-class.html">OAuth2RefreshCoordinator</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Coordinates concurrent OAuth2 refreshes into one operation.
+</dd>
+
+          <dt id="OAuth2Token">
+  <span class="name "><a href="../d_rocket/OAuth2Token-class.html">OAuth2Token</a></span> 
+
+</dt>
+<dd>
+  An OAuth2 access token + refresh token +
+expiry.
+</dd>
+
+          <dt id="OAuth2TokenStore">
+  <span class="name "><a href="../d_rocket/OAuth2TokenStore-class.html">OAuth2TokenStore</a></span> 
+
+</dt>
+<dd>
+  A persistent token store. The default
+(<a href="../d_rocket/InMemoryOAuth2TokenStore-class.html">InMemoryOAuth2TokenStore</a>) is volatile —
+the user can plug in a Keychain /
+shared_preferences / file-based store.
+</dd>
+
+          <dt id="OrmResourceController">
+  <span class="name "><a href="../d_rocket/OrmResourceController-class.html">OrmResourceController</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Projects an ORM <code>watch()</code> stream into the common resource state contract.
+</dd>
+
+          <dt id="Parameter">
+  <span class="name "><a href="../d_rocket/Parameter-class.html">Parameter</a></span> 
+
+</dt>
+<dd>
+  Parameter annotations that determine where a request value comes from.
+</dd>
+
+          <dt id="ParamExpr">
+  <span class="name "><a href="../d_rocket/ParamExpr-class.html">ParamExpr</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="Part">
+  <span class="name "><a href="../d_rocket/Part-class.html">Part</a></span> 
+
+</dt>
+<dd>
+  Sends the argument as a <code>multipart/form-data</code> part.
+</dd>
+
+          <dt id="Path">
+  <span class="name "><a href="../d_rocket/Path-class.html">Path</a></span> 
+
+</dt>
+<dd>
+  Replaces a <code>{name}</code> placeholder in the method route.
+</dd>
+
+          <dt id="Pattern">
+  <span class="name "><a href="../d_rocket/Pattern-class.html">Pattern</a></span> 
+
+</dt>
+<dd>
+  Validates a string value against a regular expression.
+</dd>
+
+          <dt id="PeriodicSyncTrigger">
+  <span class="name "><a href="../d_rocket/PeriodicSyncTrigger-class.html">PeriodicSyncTrigger</a></span> 
+
+</dt>
+<dd>
+  Periodic timer trigger. The user provides an
+<a href="../d_rocket/PeriodicSyncTrigger/interval.html">interval</a> and a <a href="../d_rocket/PeriodicSyncTrigger/jitter.html">jitter</a> (default 10% of the
+interval). The trigger fires every
+<code>interval + jitter</code> (jitter avoids synchronised
+spikes when many devices wake up at the same
+time).
+</dd>
+
+          <dt id="PrimaryKey">
+  <span class="name "><a href="../d_rocket/PrimaryKey-class.html">PrimaryKey</a></span> 
+
+</dt>
+<dd>
+  Marks a field as the primary key of its
+<code>@Table</code>.
+</dd>
+
+          <dt id="Progress">
+  <span class="name "><a href="../d_rocket/Progress-class.html">Progress</a></span> 
+
+</dt>
+<dd>
+  Attaches a transfer-progress callback to a generated REST request.
+</dd>
+
+          <dt id="PushedSyncChange">
+  <span class="name "><a href="../d_rocket/PushedSyncChange-class.html">PushedSyncChange</a></span> 
+
+</dt>
+<dd>
+  A server-pushed <a href="../d_rocket/SyncChange-class.html">SyncChange</a> received over
+the WebSocket. Includes the time it was
+received (for telemetry + clock-skew
+detection).
+</dd>
+
+          <dt id="Query">
+  <span class="name "><a href="../d_rocket/Query-class.html">Query</a></span> 
+
+</dt>
+<dd>
+  Sends the argument as <code>?{name}={value}</code>. When <code>name</code> is <code>null</code>, the Dart
+parameter name is used.
+</dd>
+
+          <dt id="Queryable">
+  <span class="name "><a href="../d_rocket/Queryable-class.html">Queryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A SQL-backed <a href="../d_rocket/IQueryable-class.html">IQueryable</a> over a single table.
+</dd>
+
+          <dt id="QueryCache">
+  <span class="name "><a href="../d_rocket/QueryCache-class.html">QueryCache</a></span> 
+
+</dt>
+<dd>
+  Marks a <code>Stream&lt;T&gt;</code> REST method as a reactive cached query.
+</dd>
+
+          <dt id="QueryCommand">
+  <span class="name "><a href="../d_rocket/QueryCommand-class.html">QueryCommand</a></span> 
+
+</dt>
+<dd>
+  A SELECT command about to be executed.
+</dd>
+
+          <dt id="QueryResult">
+  <span class="name "><a href="../d_rocket/QueryResult-class.html">QueryResult</a></span> 
+
+</dt>
+<dd>
+  The result of a SELECT. Interceptors receive
+this in <code>onQueryComplete</code> (with <code>error: null</code>)
+or with <code>error: &lt;some exception&gt;</code> (the query
+failed).
+</dd>
+
+          <dt id="Range">
+  <span class="name "><a href="../d_rocket/Range-class.html">Range</a></span> 
+
+</dt>
+<dd>
+  Validates that a numeric value is within an inclusive range.
+</dd>
+
+          <dt id="RateLimitedHttpClient">
+  <span class="name "><a href="../d_rocket/RateLimitedHttpClient-class.html">RateLimitedHttpClient</a></span> 
+
+</dt>
+<dd>
+  : an <a href="../d_rocket/HttpClient-class.html">HttpClient</a> that wraps an
+<a href="../d_rocket/RateLimitedHttpClient/inner.html">inner</a> client and rate-limits the requests
+using a token bucket. If the bucket is empty,
+requests block until a token is available.
+</dd>
+
+          <dt id="RawBody">
+  <span class="name "><a href="../d_rocket/RawBody-class.html">RawBody</a></span> 
+
+</dt>
+<dd>
+  Raw body (<code>String</code> or <code>List&lt;int&gt;</code>). It is sent unchanged instead of being
+serialized as JSON.
+</dd>
+
+          <dt id="RealtimeChannel">
+  <span class="name "><a href="../d_rocket/RealtimeChannel-class.html">RealtimeChannel</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A transport-neutral typed channel or room.
+</dd>
+
+          <dt id="RealtimeChannelMessage">
+  <span class="name "><a href="../d_rocket/RealtimeChannelMessage-class.html">RealtimeChannelMessage</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A typed message delivered through a <a href="../d_rocket/RealtimeChannel-class.html">RealtimeChannel</a>.
+</dd>
+
+          <dt id="RealtimeDelivery">
+  <span class="name "><a href="../d_rocket/RealtimeDelivery-class.html">RealtimeDelivery</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A queued realtime payload that must be acknowledged by its consumer.
+</dd>
+
+          <dt id="RealtimeDeliveryQueue">
+  <span class="name "><a href="../d_rocket/RealtimeDeliveryQueue-class.html">RealtimeDeliveryQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Bounded realtime delivery queue with explicit acknowledgement.
+</dd>
+
+          <dt id="RealtimeEnvelope">
+  <span class="name "><a href="../d_rocket/RealtimeEnvelope-class.html">RealtimeEnvelope</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Transport-neutral envelope for a realtime payload.
+</dd>
+
+          <dt id="RealtimeEventCodec">
+  <span class="name "><a href="../d_rocket/RealtimeEventCodec-class.html">RealtimeEventCodec</a></span> 
+
+</dt>
+<dd>
+  Encodes and decodes the event envelope used by generated WebSocket APIs.
+</dd>
+
+          <dt id="RealtimeMetrics">
+  <span class="name "><a href="../d_rocket/RealtimeMetrics-class.html">RealtimeMetrics</a></span> 
+
+</dt>
+<dd>
+  Counters collected by a realtime reconnector.
+</dd>
+
+          <dt id="RealtimeMultiplexer">
+  <span class="name "><a href="../d_rocket/RealtimeMultiplexer-class.html">RealtimeMultiplexer</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Routes realtime payloads to independent named channels.
+</dd>
+
+          <dt id="RealtimeOutboundMessage">
+  <span class="name "><a href="../d_rocket/RealtimeOutboundMessage-class.html">RealtimeOutboundMessage</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  An outbound realtime payload waiting for transport acknowledgement.
+</dd>
+
+          <dt id="RealtimeOutboundQueue">
+  <span class="name "><a href="../d_rocket/RealtimeOutboundQueue-class.html">RealtimeOutboundQueue</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Bounded outbound queue with explicit acknowledgement and retry policy.
+</dd>
+
+          <dt id="RealtimePresenceMember">
+  <span class="name "><a href="../d_rocket/RealtimePresenceMember-class.html">RealtimePresenceMember</a></span> 
+
+</dt>
+<dd>
+  A member currently observed in a realtime presence room.
+</dd>
+
+          <dt id="RealtimePresenceSnapshot">
+  <span class="name "><a href="../d_rocket/RealtimePresenceSnapshot-class.html">RealtimePresenceSnapshot</a></span> 
+
+</dt>
+<dd>
+  Immutable presence state for a realtime room.
+</dd>
+
+          <dt id="RealtimePresenceTracker">
+  <span class="name "><a href="../d_rocket/RealtimePresenceTracker-class.html">RealtimePresenceTracker</a></span> 
+
+</dt>
+<dd>
+  Tracks presence for one realtime room without coupling to a protocol.
+</dd>
+
+          <dt id="RealtimeResourceController">
+  <span class="name "><a href="../d_rocket/RealtimeResourceController-class.html">RealtimeResourceController</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Projects an SSE or WebSocket event stream into the resource state contract.
+</dd>
+
+          <dt id="Record">
+  <span class="name "><a href="../d_rocket/Record-class.html">Record</a></span> 
+
+</dt>
+<dd>
+  Base class for <code>RecordLike</code> types whose field accessors are
+registered at startup by codegen.
+</dd>
+
+          <dt id="RecordLike">
+  <span class="name "><a href="../d_rocket/RecordLike-class.html">RecordLike</a></span> 
+
+</dt>
+<dd>
+  Implemented by user models to expose their fields to the
+expression-tree evaluator.
+</dd>
+
+          <dt id="RecordSyncFilter">
+  <span class="name "><a href="../d_rocket/RecordSyncFilter-class.html">RecordSyncFilter</a></span> 
+
+</dt>
+<dd>
+  A filter that includes only changes whose
+row matches a predicate. The predicate is a
+<code>(Map&lt;String, Object?&gt; row) -&gt; bool</code> — the
+row is the column-value map for the change.
+</dd>
+
+          <dt id="Required">
+  <span class="name "><a href="../d_rocket/Required-class.html">Required</a></span> 
+
+</dt>
+<dd>
+  Requires a value that is not null, empty or whitespace-only.
+</dd>
+
+          <dt id="ResourceCancellation">
+  <span class="name "><a href="../d_rocket/ResourceCancellation-class.html">ResourceCancellation</a></span> 
+
+</dt>
+<dd>
+  Cooperative cancellation signal supplied to a resource loader.
+</dd>
+
+          <dt id="ResourceController">
+  <span class="name "><a href="../d_rocket/ResourceController-class.html">ResourceController</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Owns the lifecycle and ordering guarantees for one data resource.
+</dd>
+
+          <dt id="ResourceState">
+  <span class="name "><a href="../d_rocket/ResourceState-class.html">ResourceState</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Immutable state emitted by a <a href="../d_rocket/ResourceController-class.html">ResourceController</a>.
+</dd>
+
+          <dt id="ResourceStateController">
+  <span class="name "><a href="../d_rocket/ResourceStateController-class.html">ResourceStateController</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Common state owner contract consumed by framework-neutral and Flutter code.
+</dd>
+
+          <dt id="ResourceStreamController">
+  <span class="name "><a href="../d_rocket/ResourceStreamController-class.html">ResourceStreamController</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Owns a long-lived stream subscription and exposes its lifecycle safely.
+</dd>
+
+          <dt id="RestClient">
+  <span class="name "><a href="../d_rocket/RestClient-class.html">RestClient</a></span> 
+
+</dt>
+<dd>
+  Marks an abstract class as a generated typed HTTP client for
+<code>d_rocket_builder</code>.
+</dd>
+
+          <dt id="RestClientConfig">
+  <span class="name "><a href="../d_rocket/RestClientConfig-class.html">RestClientConfig</a></span> 
+
+</dt>
+<dd>
+  Optional per-instance configuration for a generated <code>@RestClient</code>.
+</dd>
+
+          <dt id="RestConfig">
+  <span class="name "><a href="../d_rocket/RestConfig-class.html">RestConfig</a></span> 
+
+</dt>
+<dd>
+  Global configuration for the <code>d_rocket</code> runtime (Layer 2 — REST with
+steroids). Applications commonly use one instance per API boundary.
+(<a href="../d_rocket/dRest.html">dRest</a>).
+</dd>
+
+          <dt id="RestInterceptor">
+  <span class="name "><a href="../d_rocket/RestInterceptor-class.html">RestInterceptor</a></span> 
+
+</dt>
+<dd>
+  Refit/OkHttp-style interceptor. Lets you transform
+requests (e.g. add an <code>Authorization</code> header) and
+responses (e.g. refresh a token on 401).
+</dd>
+
+          <dt id="RestLinkHeader">
+  <span class="name "><a href="../d_rocket/RestLinkHeader-class.html">RestLinkHeader</a></span> 
+
+</dt>
+<dd>
+  Parsed RFC 8288 links commonly used by REST pagination responses.
+</dd>
+
+          <dt id="RestMultipartBody">
+  <span class="name "><a href="../d_rocket/RestMultipartBody-class.html">RestMultipartBody</a></span> 
+
+</dt>
+<dd>
+  Encodes multipart parts into a request body accepted by <code>package:http</code>.
+</dd>
+
+          <dt id="RestMultipartPart">
+  <span class="name "><a href="../d_rocket/RestMultipartPart-class.html">RestMultipartPart</a></span> 
+
+</dt>
+<dd>
+  One field or binary part in a multipart REST body.
+</dd>
+
+          <dt id="RestMultipartResponse">
+  <span class="name "><a href="../d_rocket/RestMultipartResponse-class.html">RestMultipartResponse</a></span> 
+
+</dt>
+<dd>
+  Parsed representation of a <code>multipart/*</code> HTTP response.
+</dd>
+
+          <dt id="RestMultipartResponsePart">
+  <span class="name "><a href="../d_rocket/RestMultipartResponsePart-class.html">RestMultipartResponsePart</a></span> 
+
+</dt>
+<dd>
+  One part returned by a multipart HTTP response.
+</dd>
+
+          <dt id="RestPage">
+  <span class="name "><a href="../d_rocket/RestPage-class.html">RestPage</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A transport-neutral page contract for cursor or count-based REST APIs.
+</dd>
+
+          <dt id="RestProblemDetails">
+  <span class="name "><a href="../d_rocket/RestProblemDetails-class.html">RestProblemDetails</a></span> 
+
+</dt>
+<dd>
+  Typed view of an RFC 9457 problem-details REST error payload.
+</dd>
+
+          <dt id="RestQueryCache">
+  <span class="name "><a href="../d_rocket/RestQueryCache-class.html">RestQueryCache</a></span> 
+
+</dt>
+<dd>
+  Reactive, instance-scoped cache for network-first REST queries.
+</dd>
+
+          <dt id="RestQueryCacheOptions">
+  <span class="name "><a href="../d_rocket/RestQueryCacheOptions-class.html">RestQueryCacheOptions</a></span> 
+
+</dt>
+<dd>
+  Defaults used by an instance of <a href="../d_rocket/RestQueryCache-class.html">RestQueryCache</a>.
+</dd>
+
+          <dt id="RestQueryResourceController">
+  <span class="name "><a href="../d_rocket/RestQueryResourceController-class.html">RestQueryResourceController</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Projects one reactive REST query-cache entry into the state contract.
+</dd>
+
+          <dt id="RestRequest">
+  <span class="name "><a href="../d_rocket/RestRequest-class.html">RestRequest</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="RestResourceController">
+  <span class="name "><a href="../d_rocket/RestResourceController-class.html">RestResourceController</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Resource controller that propagates lifecycle cancellation to HTTP.
+</dd>
+
+          <dt id="RestResponse">
+  <span class="name "><a href="../d_rocket/RestResponse-class.html">RestResponse</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="RestResult">
+  <span class="name "><a href="../d_rocket/RestResult-class.html">RestResult</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  An opt-in typed outcome for REST operations.
+</dd>
+
+          <dt id="RestRetryAfter">
+  <span class="name "><a href="../d_rocket/RestRetryAfter-class.html">RestRetryAfter</a></span> 
+
+</dt>
+<dd>
+  Parsed value of an HTTP <code>Retry-After</code> response header.
+</dd>
+
+          <dt id="RestStreamingBody">
+  <span class="name "><a href="../d_rocket/RestStreamingBody-class.html">RestStreamingBody</a></span> 
+
+</dt>
+<dd>
+  A chunked request body for large REST uploads.
+</dd>
+
+          <dt id="RestSyncProvider">
+  <span class="name "><a href="../d_rocket/RestSyncProvider-class.html">RestSyncProvider</a></span> 
+
+</dt>
+<dd>
+  +: an HTTP + JSON
+<a href="../d_rocket/SyncProvider-class.html">SyncProvider</a> backed by the high-level
+<a href="../d_rocket/HttpClient-class.html">HttpClient</a> interface.
+</dd>
+
+          <dt id="RestTransferProgress">
+  <span class="name "><a href="../d_rocket/RestTransferProgress-class.html">RestTransferProgress</a></span> 
+
+</dt>
+<dd>
+  Progress snapshot for a REST upload or download.
+</dd>
+
+          <dt id="ResumableAttachmentChunk">
+  <span class="name "><a href="../d_rocket/ResumableAttachmentChunk-class.html">ResumableAttachmentChunk</a></span> 
+
+</dt>
+<dd>
+  One immutable chunk in a resumable attachment transfer.
+</dd>
+
+          <dt id="ResumableAttachmentState">
+  <span class="name "><a href="../d_rocket/ResumableAttachmentState-class.html">ResumableAttachmentState</a></span> 
+
+</dt>
+<dd>
+  Progress checkpoint for a resumable attachment upload or download.
+</dd>
+
+          <dt id="ResumableDownloadClient">
+  <span class="name "><a href="../d_rocket/ResumableDownloadClient-class.html">ResumableDownloadClient</a></span> 
+
+</dt>
+<dd>
+  Downloads an attachment in resumable chunks.
+</dd>
+
+          <dt id="ResumableUploadClient">
+  <span class="name "><a href="../d_rocket/ResumableUploadClient-class.html">ResumableUploadClient</a></span> 
+
+</dt>
+<dd>
+  Uploads a byte buffer in resumable, acknowledged HTTP chunks.
+</dd>
+
+          <dt id="RetryDecision">
+  <span class="name "><a href="../d_rocket/RetryDecision-class.html">RetryDecision</a></span> 
+
+</dt>
+<dd>
+  The decision returned by a <a href="../d_rocket/RetryPolicy/shouldRetry.html">RetryPolicy.shouldRetry</a>
+call.
+</dd>
+
+          <dt id="RetryingHttpClient">
+  <span class="name "><a href="../d_rocket/RetryingHttpClient-class.html">RetryingHttpClient</a></span> 
+
+</dt>
+<dd>
+  : an <a href="../d_rocket/HttpClient-class.html">HttpClient</a> that wraps an
+<a href="../d_rocket/RetryingHttpClient/inner.html">inner</a> client and retries failed requests
+using a <a href="../d_rocket/RetryPolicy-class.html">RetryPolicy</a>. On success the
+response is returned. On failure the policy
+is consulted: if it returns
+<a href="../d_rocket/RetryDecision/RetryDecision.retry.html">RetryDecision.retry</a>, the request is re-sent
+after the given delay. If it returns
+<a href="../d_rocket/RetryDecision/RetryDecision.giveUp.html">RetryDecision.giveUp</a>, the last error is
+re-thrown.
+</dd>
+
+          <dt id="RetryPolicy">
+  <span class="name "><a href="../d_rocket/RetryPolicy-class.html">RetryPolicy</a></span> 
+
+</dt>
+<dd>
+  Pluggable retry policy. Implementations:
+</dd>
+
+          <dt id="RetryRequestContext">
+  <span class="name "><a href="../d_rocket/RetryRequestContext-class.html">RetryRequestContext</a></span> 
+
+</dt>
+<dd>
+  Request information available to a contextual retry decision.
+</dd>
+
+          <dt id="Route">
+  <span class="name "><a href="../d_rocket/Route-class.html">Route</a></span> 
+
+</dt>
+<dd>
+  Route prefix applied at class level, similar to ASP.NET Core's
+<code>[Route]</code> attribute.
+</dd>
+
+          <dt id="SchemaColumn">
+  <span class="name "><a href="../d_rocket/SchemaColumn-class.html">SchemaColumn</a></span> 
+
+</dt>
+<dd>
+  : a single column in the snapshot.
+Mirrors the relevant fields of <a href="../d_rocket/ColumnMeta-class.html">ColumnMeta</a>
+but in a JSON-friendly form.
+</dd>
+
+          <dt id="SchemaDiff">
+  <span class="name "><a href="../d_rocket/SchemaDiff-class.html">SchemaDiff</a></span> 
+
+</dt>
+<dd>
+  : a single diff entry. The fields
+depend on <a href="../d_rocket/SchemaDiff/type.html">type</a>:
+</dd>
+
+          <dt id="SchemaForeignKey">
+  <span class="name "><a href="../d_rocket/SchemaForeignKey-class.html">SchemaForeignKey</a></span> 
+
+</dt>
+<dd>
+  : foreign-key target (used inside
+<a href="../d_rocket/SchemaColumn-class.html">SchemaColumn</a>).
+</dd>
+
+          <dt id="SchemaIndex">
+  <span class="name "><a href="../d_rocket/SchemaIndex-class.html">SchemaIndex</a></span> 
+
+</dt>
+<dd>
+  : a single index in the snapshot.
+</dd>
+
+          <dt id="SchemaSnapshot">
+  <span class="name "><a href="../d_rocket/SchemaSnapshot-class.html">SchemaSnapshot</a></span> 
+
+</dt>
+<dd>
+  : a serializable snapshot of the
+database schema. Produced by <a href="../d_rocket/computeSnapshot.html">computeSnapshot</a>
+from a list of <a href="../d_rocket/EntityMeta-class.html">EntityMeta</a> and consumed by
+the diff algorithm.
+</dd>
+
+          <dt id="SchemaState">
+  <span class="name "><a href="../d_rocket/SchemaState-class.html">SchemaState</a></span> 
+
+</dt>
+<dd>
+  : thin wrapper around the
+<code>d_rocket_schema_state</code> table. The wrapper
+is created by <a href="../d_rocket/AutoMigrator-class.html">AutoMigrator</a> and is not
+exported from the package barrel — application
+code interacts with it indirectly via
+<code>Db.pendingSchemaDiff()</code> and the
+<code>Db.open(autoMigrate: true)</code> flag.
+</dd>
+
+          <dt id="SchemaTable">
+  <span class="name "><a href="../d_rocket/SchemaTable-class.html">SchemaTable</a></span> 
+
+</dt>
+<dd>
+  : a single table in the snapshot,
+including its columns and indexes.
+</dd>
+
+          <dt id="ScopedSyncFilter">
+  <span class="name "><a href="../d_rocket/ScopedSyncFilter-class.html">ScopedSyncFilter</a></span> 
+
+</dt>
+<dd>
+  A composite filter that ANDs or ORs the
+results of <code>filters</code>.
+</dd>
+
+          <dt id="Serializable">
+  <span class="name "><a href="../d_rocket/Serializable-class.html">Serializable</a></span> 
+
+</dt>
+<dd>
+  Marks a class as serialisable by <code>d_rocket_builder</code>.
+</dd>
+
+          <dt id="SerializableUnion">
+  <span class="name "><a href="../d_rocket/SerializableUnion-class.html">SerializableUnion</a></span> 
+
+</dt>
+<dd>
+  Marks a base type as a polymorphic union root.
+</dd>
+
+          <dt id="Serializer">
+  <span class="name "><a href="../d_rocket/Serializer-class.html">Serializer</a></span> 
+
+</dt>
+<dd>
+  Static JSON serializer with type registration.
+</dd>
+
+          <dt id="SerializerSnapshot">
+  <span class="name "><a href="../d_rocket/SerializerSnapshot-class.html">SerializerSnapshot</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="SignalSyncTrigger">
+  <span class="name "><a href="../d_rocket/SignalSyncTrigger-class.html">SignalSyncTrigger</a></span> 
+
+</dt>
+<dd>
+  One-shot trigger that fires the next time the
+user manually calls <a href="../d_rocket/SignalSyncTrigger/fire.html">fire</a>. Useful for
+pull-to-refresh: the UI calls <code>fire</code> and the
+sync runs.
+</dd>
+
+          <dt id="SqlDialect">
+  <span class="name "><a href="../d_rocket/SqlDialect-class.html">SqlDialect</a></span> 
+
+</dt>
+<dd>
+  The SQL dialect contract that each
+d_rocket engine implements.
+</dd>
+
+          <dt id="SqlFragment">
+  <span class="name "><a href="../d_rocket/SqlFragment-class.html">SqlFragment</a></span> 
+
+</dt>
+<dd>
+  A SQL fragment together with its bind parameters.
+</dd>
+
+          <dt id="SqlIdentifier">
+  <span class="name "><a href="../d_rocket/SqlIdentifier-class.html">SqlIdentifier</a></span> 
+
+</dt>
+<dd>
+  Security boundary for SQL identifiers generated from model metadata.
+</dd>
+
+          <dt id="SqliteGroupedQueryable">
+  <span class="name "><a href="../d_rocket/SqliteGroupedQueryable-class.html">SqliteGroupedQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">TKey</span>, <span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A grouped queryable, produced by <code>groupBy_</code>.
+</dd>
+
+          <dt id="SqliteJoinedQueryable">
+  <span class="name "><a href="../d_rocket/SqliteJoinedQueryable-class.html">SqliteJoinedQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A joined queryable, produced by <code>join_</code> or <code>groupJoin_</code>.
+</dd>
+
+          <dt id="SqliteSelectManyQueryable">
+  <span class="name "><a href="../d_rocket/SqliteSelectManyQueryable-class.html">SqliteSelectManyQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  : the iterable wrapper for <code>selectMany_</code>.
+Mirrors the <code>SqliteJoinedQueryable</code> pattern: outer is
+fetched via SQL, inner is fetched via SQL (or materialised
+in memory), and the cartesian product is emitted through
+the result selector. Composes with <code>where_</code> / <code>orderBy_</code> /
+<code>take_</code> / <code>skip_</code> applied to the outer side.
+</dd>
+
+          <dt id="SqliteSetOpQueryable">
+  <span class="name "><a href="../d_rocket/SqliteSetOpQueryable-class.html">SqliteSetOpQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  : the iterable wrapper for set operations.
+Loads both queryables, then computes the set op in Dart.
+Returns a <code>Queryable&lt;T&gt;</code> (preserves the LINQ chain
+contract — user can chain <code>where_</code> / <code>orderBy_</code> /
+<code>toList_</code> / <code>toListAsync_</code> on the result).
+</dd>
+
+          <dt id="SqlTranslator">
+  <span class="name "><a href="../d_rocket/SqlTranslator-class.html">SqlTranslator</a></span> 
+
+</dt>
+<dd>
+  Walks an <a href="../d_rocket/Expr-class.html">Expr</a> tree and produces a <a href="../d_rocket/SqlFragment-class.html">SqlFragment</a>.
+</dd>
+
+          <dt id="SseClient">
+  <span class="name "><a href="../d_rocket/SseClient-class.html">SseClient</a></span> 
+
+</dt>
+<dd>
+  : marks an abstract class as an
+<a href="../d_rocket/HttpSseClient-class.html">HttpSseClient</a> (the user defines the URL +
+optionally lastEventId, the builder emits
+the connect + lastEventId logic).
+</dd>
+
+          <dt id="SseConnection">
+  <span class="name "><a href="../d_rocket/SseConnection-class.html">SseConnection</a></span> 
+
+</dt>
+<dd>
+  Abstract contract for an SSE connection.
+</dd>
+
+          <dt id="SseEvent">
+  <span class="name "><a href="../d_rocket/SseEvent-class.html">SseEvent</a></span> 
+
+</dt>
+<dd>
+  A single Server-Sent Event.
+</dd>
+
+          <dt id="SseInterceptor">
+  <span class="name "><a href="../d_rocket/SseInterceptor-class.html">SseInterceptor</a></span> 
+
+</dt>
+<dd>
+  Allows <a href="../d_rocket/HttpSseClient-class.html">HttpSseClient</a> to customize an SSE request lifecycle.
+</dd>
+
+          <dt id="SseReconnector">
+  <span class="name "><a href="../d_rocket/SseReconnector-class.html">SseReconnector</a></span> 
+
+</dt>
+<dd>
+  Auto-reconnecting SSE stream with authentication and cursor support.
+</dd>
+
+          <dt id="SyncCancellation">
+  <span class="name "><a href="../d_rocket/SyncCancellation-class.html">SyncCancellation</a></span> 
+
+</dt>
+<dd>
+  Cancellation helpers shared by the sync orchestrator and providers.
+</dd>
+
+          <dt id="SyncChange">
+  <span class="name "><a href="../d_rocket/SyncChange-class.html">SyncChange</a></span> 
+
+</dt>
+<dd>
+  One row in a <a href="../d_rocket/SyncEnvelope-class.html">SyncEnvelope</a>.
+</dd>
+
+          <dt id="SyncConflict">
+  <span class="name "><a href="../d_rocket/SyncConflict-class.html">SyncConflict</a></span> 
+
+</dt>
+<dd>
+  A deterministic record of one remote change that merged with a local row.
+</dd>
+
+          <dt id="SyncEnvelope">
+  <span class="name "><a href="../d_rocket/SyncEnvelope-class.html">SyncEnvelope</a></span> 
+
+</dt>
+<dd>
+  A batch of <a href="../d_rocket/SyncChange-class.html">SyncChange</a>s.
+</dd>
+
+          <dt id="SyncFilter">
+  <span class="name "><a href="../d_rocket/SyncFilter-class.html">SyncFilter</a></span> 
+
+</dt>
+<dd>
+  A filter that decides which <a href="../d_rocket/SyncChange-class.html">SyncChange</a>s
+are pushed and which remote changes are
+applied during a sync round-trip.
+</dd>
+
+          <dt id="SyncMetrics">
+  <span class="name "><a href="../d_rocket/SyncMetrics-class.html">SyncMetrics</a></span> 
+
+</dt>
+<dd>
+  A simple sync metrics recorder.
+</dd>
+
+          <dt id="SyncMetricsSnapshot">
+  <span class="name "><a href="../d_rocket/SyncMetricsSnapshot-class.html">SyncMetricsSnapshot</a></span> 
+
+</dt>
+<dd>
+  A snapshot of sync metrics at a point in
+time.
+</dd>
+
+          <dt id="SyncPriority">
+  <span class="name "><a href="../d_rocket/SyncPriority-class.html">SyncPriority</a></span> 
+
+</dt>
+<dd>
+  A sync priority. Higher = fires first.
+</dd>
+
+          <dt id="SyncProgress">
+  <span class="name "><a href="../d_rocket/SyncProgress-class.html">SyncProgress</a></span> 
+
+</dt>
+<dd>
+  A single value emitted by
+<code>DbContext.syncAsync</code> (or the trigger-driven
+version) during a sync round-trip.
+</dd>
+
+          <dt id="SyncProgressEventBus">
+  <span class="name "><a href="../d_rocket/SyncProgressEventBus-class.html">SyncProgressEventBus</a></span> 
+
+</dt>
+<dd>
+  A per-context broadcast stream of
+<a href="../d_rocket/SyncProgress-class.html">SyncProgress</a> events. Owned by <a href="../d_rocket/DbContext-class.html">DbContext</a>
+(one instance per context). Subscribers
+always see the <strong>latest</strong> event first
+(replay-1), so a late UI can show
+"currently applying" the moment it starts
+listening.
+</dd>
+
+          <dt id="SyncProvider">
+  <span class="name "><a href="../d_rocket/SyncProvider-class.html">SyncProvider</a></span> 
+
+</dt>
+<dd>
+  Contract for a sync backend.
+</dd>
+
+          <dt id="SyncQueueStore">
+  <span class="name "><a href="../d_rocket/SyncQueueStore-class.html">SyncQueueStore</a></span> 
+
+</dt>
+<dd>
+  Backing store for the persistent sync queue.
+</dd>
+
+          <dt id="SyncResourceController">
+  <span class="name "><a href="../d_rocket/SyncResourceController-class.html">SyncResourceController</a></span> 
+
+</dt>
+<dd>
+  State controller for one offline-first synchronization cycle.
+</dd>
+
+          <dt id="SyncSchemaVersion">
+  <span class="name "><a href="../d_rocket/SyncSchemaVersion-class.html">SyncSchemaVersion</a></span> 
+
+</dt>
+<dd>
+  The current schema version. The caller
+tracks this (e.g. in a <code>d_rocket_meta</code>
+table).
+</dd>
+
+          <dt id="SyncStateStore">
+  <span class="name "><a href="../d_rocket/SyncStateStore-class.html">SyncStateStore</a></span> 
+
+</dt>
+<dd>
+  The persistence contract for sync state
+(clientId + watermark).
+</dd>
+
+          <dt id="SyncTrigger">
+  <span class="name "><a href="../d_rocket/SyncTrigger-class.html">SyncTrigger</a></span> 
+
+</dt>
+<dd>
+  Base interface for a sync trigger. The user
+composes one or more triggers and hands them
+to <a href="../d_rocket/DbContext/startSyncTriggers.html">DbContext.startSyncTriggers</a>.
+</dd>
+
+          <dt id="Table">
+  <span class="name "><a href="../d_rocket/Table-class.html">Table</a></span> 
+
+</dt>
+<dd>
+  Marks a class as an entity managed by the d_rocket
+ORM.
+</dd>
+
+          <dt id="TableNameSyncFilter">
+  <span class="name "><a href="../d_rocket/TableNameSyncFilter-class.html">TableNameSyncFilter</a></span> 
+
+</dt>
+<dd>
+  A filter that includes only changes for the
+given table(s). Use this to scope a
+round-trip to a single table or a set of
+tables.
+</dd>
+
+          <dt id="TenantId">
+  <span class="name "><a href="../d_rocket/TenantId-class.html">TenantId</a></span> 
+
+</dt>
+<dd>
+  A tenant identifier used to isolate synchronisation state.
+</dd>
+
+          <dt id="TernaryExpr">
+  <span class="name "><a href="../d_rocket/TernaryExpr-class.html">TernaryExpr</a></span> 
+
+</dt>
+<dd>
+  .e: a ternary <code>cond ? then: else</code>.
+</dd>
+
+          <dt id="TrackedEntry">
+  <span class="name "><a href="../d_rocket/TrackedEntry-class.html">TrackedEntry</a></span> 
+
+</dt>
+<dd>
+  A single entity tracked by the <a href="../d_rocket/ChangeTracker-class.html">ChangeTracker</a>.
+</dd>
+
+          <dt id="TransportContract">
+  <span class="name "><a href="../d_rocket/TransportContract-class.html">TransportContract</a></span> 
+
+</dt>
+<dd>
+  Versioned metadata for a REST, realtime or sync wire contract.
+</dd>
+
+          <dt id="TransportPolicy">
+  <span class="name "><a href="../d_rocket/TransportPolicy-class.html">TransportPolicy</a></span> 
+
+</dt>
+<dd>
+  Shared request/response policy hooks for transport adapters.
+</dd>
+
+          <dt id="TransportPolicyHttpClient">
+  <span class="name "><a href="../d_rocket/TransportPolicyHttpClient-class.html">TransportPolicyHttpClient</a></span> 
+
+</dt>
+<dd>
+  Applies a <a href="../d_rocket/TransportPolicy-class.html">TransportPolicy</a> around an existing REST client.
+</dd>
+
+          <dt id="TransportPolicySseInterceptor">
+  <span class="name "><a href="../d_rocket/TransportPolicySseInterceptor-class.html">TransportPolicySseInterceptor</a></span> 
+
+</dt>
+<dd>
+  Adapts a <a href="../d_rocket/TransportPolicy-class.html">TransportPolicy</a> to the SSE interceptor lifecycle.
+</dd>
+
+          <dt id="TransportRequestContext">
+  <span class="name "><a href="../d_rocket/TransportRequestContext-class.html">TransportRequestContext</a></span> 
+
+</dt>
+<dd>
+  Immutable request data shared by REST, SSE, and streaming policies.
+</dd>
+
+          <dt id="TransportResponseContext">
+  <span class="name "><a href="../d_rocket/TransportResponseContext-class.html">TransportResponseContext</a></span> 
+
+</dt>
+<dd>
+  Immutable response data shared by REST, SSE, and streaming policies.
+</dd>
+
+          <dt id="TransportResponseDecision">
+  <span class="name "><a href="../d_rocket/TransportResponseDecision-class.html">TransportResponseDecision</a></span> 
+
+</dt>
+<dd>
+  Decision returned after a transport response is observed.
+</dd>
+
+          <dt id="TransportStreamingClient">
+  <span class="name "><a href="../d_rocket/TransportStreamingClient-class.html">TransportStreamingClient</a></span> 
+
+</dt>
+<dd>
+  Applies a shared <a href="../d_rocket/TransportPolicy-class.html">TransportPolicy</a> to streaming HTTP downloads.
+</dd>
+
+          <dt id="UnaryExpr">
+  <span class="name "><a href="../d_rocket/UnaryExpr-class.html">UnaryExpr</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="Uuid">
+  <span class="name "><a href="../d_rocket/Uuid-class.html">Uuid</a></span> 
+
+</dt>
+<dd>
+  Validates a string as a canonical UUID.
+</dd>
+
+          <dt id="ValueEquality">
+  <span class="name "><a href="../d_rocket/ValueEquality-class.html">ValueEquality</a></span> 
+
+</dt>
+<dd>
+  Dependency-free deep equality for generated value models.
+</dd>
+
+          <dt id="VectorClock">
+  <span class="name "><a href="../d_rocket/VectorClock-class.html">VectorClock</a></span> 
+
+</dt>
+<dd>
+  A vector clock — a map of
+<code>clientId -&gt; monotonic counter</code>.
+</dd>
+
+          <dt id="WebSocketClient">
+  <span class="name "><a href="../d_rocket/WebSocketClient-class.html">WebSocketClient</a></span> 
+
+</dt>
+<dd>
+  : marks an abstract class as a
+<a href="../d_rocket/IOWebSocketClient-class.html">IOWebSocketClient</a> (the user defines the URL +
+optionally headers, the builder emits the
+connection + reconnect glue).
+</dd>
+
+          <dt id="WebSocketConnection">
+  <span class="name "><a href="../d_rocket/WebSocketConnection-class.html">WebSocketConnection</a></span> 
+
+</dt>
+<dd>
+  Abstract contract for a WebSocket connection.
+</dd>
+
+          <dt id="WebSocketMessage">
+  <span class="name "><a href="../d_rocket/WebSocketMessage-class.html">WebSocketMessage</a></span> 
+
+</dt>
+<dd>
+  One WebSocket frame: either a text string or
+a binary blob. Use <a href="../d_rocket/WebSocketMessage/text.html">WebSocketMessage.text</a> and
+<a href="../d_rocket/WebSocketMessage/binary.html">WebSocketMessage.binary</a> to construct one.
+</dd>
+
+          <dt id="WebSocketReconnector">
+  <span class="name "><a href="../d_rocket/WebSocketReconnector-class.html">WebSocketReconnector</a></span> 
+
+</dt>
+<dd>
+  Auto-reconnecting wrapper for a <a href="../d_rocket/WebSocketConnection-class.html">WebSocketConnection</a>.
+</dd>
+
+          <dt id="WebSocketSyncProvider">
+  <span class="name "><a href="../d_rocket/WebSocketSyncProvider-class.html">WebSocketSyncProvider</a></span> 
+
+</dt>
+<dd>
+  A WebSocket-based <a href="../d_rocket/SyncProvider-class.html">SyncProvider</a> that also
+receives server-pushed changes.
+</dd>
+
+      </dl>
+    </section>
+
+    <section class="summary offset-anchor" id="enums">
+      <h2>Enums</h2>
+      <dl>
+          <dt id="ChangeEventType">
+  <span class="name "><a href="../d_rocket/ChangeEventType.html">ChangeEventType</a></span> 
+
+</dt>
+<dd>
+  The kind of a <a href="../d_rocket/ChangeEvent-class.html">ChangeEvent</a>.
+</dd>
+
+          <dt id="DiagnosticCategory">
+  <span class="name "><a href="../d_rocket/DiagnosticCategory.html">DiagnosticCategory</a></span> 
+
+</dt>
+<dd>
+  Runtime areas that can publish d_rocket diagnostic events.
+</dd>
+
+          <dt id="DiagnosticClassification">
+  <span class="name "><a href="../d_rocket/DiagnosticClassification.html">DiagnosticClassification</a></span> 
+
+</dt>
+<dd>
+  Deterministic classification assigned to a diagnostic event.
+</dd>
+
+          <dt id="DiagnosticSpanStatus">
+  <span class="name "><a href="../d_rocket/DiagnosticSpanStatus.html">DiagnosticSpanStatus</a></span> 
+
+</dt>
+<dd>
+  Status of a vendor-neutral diagnostic span.
+</dd>
+
+          <dt id="DiffSeverity">
+  <span class="name "><a href="../d_rocket/DiffSeverity.html">DiffSeverity</a></span> 
+
+</dt>
+<dd>
+  : severity classification for a
+<a href="../d_rocket/SchemaDiff-class.html">SchemaDiff</a>. <code>safe</code> operations are
+non-destructive and are auto-applied.
+<code>unsafe</code> operations are potentially
+destructive and are reported only.
+</dd>
+
+          <dt id="EntityState">
+  <span class="name "><a href="../d_rocket/EntityState.html">EntityState</a></span> 
+
+</dt>
+<dd>
+  The state of a <a href="../d_rocket/TrackedEntry-class.html">TrackedEntry</a> in the change
+tracker.
+</dd>
+
+          <dt id="FormInput">
+  <span class="name "><a href="../d_rocket/FormInput.html">FormInput</a></span> 
+
+</dt>
+<dd>
+  Suggested input control kinds for generated form metadata.
+</dd>
+
+          <dt id="FormSubmitState">
+  <span class="name "><a href="../d_rocket/FormSubmitState.html">FormSubmitState</a></span> 
+
+</dt>
+<dd>
+  Lifecycle state of a form submission.
+</dd>
+
+          <dt id="FormValidationMode">
+  <span class="name "><a href="../d_rocket/FormValidationMode.html">FormValidationMode</a></span> 
+
+</dt>
+<dd>
+  Determines when a field or form runs validation.
+</dd>
+
+          <dt id="FormValidationState">
+  <span class="name "><a href="../d_rocket/FormValidationState.html">FormValidationState</a></span> 
+
+</dt>
+<dd>
+  Current state of synchronous or asynchronous form validation.
+</dd>
+
+          <dt id="FormWizardStatus">
+  <span class="name "><a href="../d_rocket/FormWizardStatus.html">FormWizardStatus</a></span> 
+
+</dt>
+<dd>
+  Lifecycle of a multi-step form coordinator.
+</dd>
+
+          <dt id="HealthStatus">
+  <span class="name "><a href="../d_rocket/HealthStatus.html">HealthStatus</a></span> 
+
+</dt>
+<dd>
+  Overall result of a d_rocket health probe.
+</dd>
+
+          <dt id="HmacAlgorithm">
+  <span class="name "><a href="../d_rocket/HmacAlgorithm.html">HmacAlgorithm</a></span> 
+
+</dt>
+<dd>
+  The hash algorithm to use. The default is
+SHA-256 (recommended). SHA-1 is provided
+for compatibility with legacy systems.
+</dd>
+
+          <dt id="IdentityStatus">
+  <span class="name "><a href="../d_rocket/IdentityStatus.html">IdentityStatus</a></span> 
+
+</dt>
+<dd>
+  Lifecycle state of an application identity session.
+</dd>
+
+          <dt id="InheritanceStrategy">
+  <span class="name "><a href="../d_rocket/InheritanceStrategy.html">InheritanceStrategy</a></span> 
+
+</dt>
+<dd>
+  The inheritance strategy used by a hierarchy of
+entities. Mirrors EF Core's <code>InheritanceStrategy</code>
+enum, which has the same three values
+(<code>Tph</code>, <code>Tpt</code>, <code>Tpc</code>). d_rocket supports all three.
+</dd>
+
+          <dt id="JsonNaming">
+  <span class="name "><a href="../d_rocket/JsonNaming.html">JsonNaming</a></span> 
+
+</dt>
+<dd>
+  Naming policy applied to generated JSON keys.
+</dd>
+
+          <dt id="NetworkType">
+  <span class="name "><a href="../d_rocket/NetworkType.html">NetworkType</a></span> 
+
+</dt>
+<dd>
+  The type of network currently available.
+</dd>
+
+          <dt id="OnDeleteAction">
+  <span class="name "><a href="../d_rocket/OnDeleteAction.html">OnDeleteAction</a></span> 
+
+</dt>
+<dd>
+  <code>ON DELETE</code> policy for foreign-key columns. Maps
+directly to SQLite's <code>ON DELETE CASCADE / SET NULL / RESTRICT / NO ACTION</code> clauses (and to EF Core's
+<code>OnDelete</code> enum, for parity).
+</dd>
+
+          <dt id="ResourceStatus">
+  <span class="name "><a href="../d_rocket/ResourceStatus.html">ResourceStatus</a></span> 
+
+</dt>
+<dd>
+  Lifecycle status of a data resource operation.
+</dd>
+
+          <dt id="SchemaOperationType">
+  <span class="name "><a href="../d_rocket/SchemaOperationType.html">SchemaOperationType</a></span> 
+
+</dt>
+<dd>
+  : type of a <a href="../d_rocket/SchemaDiff-class.html">SchemaDiff</a>. Maps
+1:1 to a SQL DDL operation (with two
+exceptions: <code>modifyColumn</code> has no direct SQL
+in SQLite, and <code>renameColumn</code> is a heuristic
+that suggests a possible rename).
+</dd>
+
+          <dt id="SseReconnectorState">
+  <span class="name "><a href="../d_rocket/SseReconnectorState.html">SseReconnectorState</a></span> 
+
+</dt>
+<dd>
+  Lifecycle states exposed by <a href="../d_rocket/SseReconnector-class.html">SseReconnector</a>.
+</dd>
+
+          <dt id="SyncChangeType">
+  <span class="name "><a href="../d_rocket/SyncChangeType.html">SyncChangeType</a></span> 
+
+</dt>
+<dd>
+  The kind of change encoded in a <a href="../d_rocket/SyncChange-class.html">SyncChange</a>.
+</dd>
+
+          <dt id="SyncPhase">
+  <span class="name "><a href="../d_rocket/SyncPhase.html">SyncPhase</a></span> 
+
+</dt>
+<dd>
+  The high-level phase of a sync round-trip.
+</dd>
+
+          <dt id="SyncSchemaResult">
+  <span class="name "><a href="../d_rocket/SyncSchemaResult.html">SyncSchemaResult</a></span> 
+
+</dt>
+<dd>
+  The result of a schema check during sync.
+</dd>
+
+          <dt id="SyncTransport">
+  <span class="name "><a href="../d_rocket/SyncTransport.html">SyncTransport</a></span> 
+
+</dt>
+<dd>
+  The kind of transport a <a href="../d_rocket/SyncProvider-class.html">SyncProvider</a> uses.
+</dd>
+
+          <dt id="TransportContractKind">
+  <span class="name "><a href="../d_rocket/TransportContractKind.html">TransportContractKind</a></span> 
+
+</dt>
+<dd>
+  Kind of transport described by a generated contract manifest.
+</dd>
+
+          <dt id="UnknownKeyPolicy">
+  <span class="name "><a href="../d_rocket/UnknownKeyPolicy.html">UnknownKeyPolicy</a></span> 
+
+</dt>
+<dd>
+  Policy for handling unknown keys during
+deserialisation.
+</dd>
+
+          <dt id="UuidVersion">
+  <span class="name "><a href="../d_rocket/UuidVersion.html">UuidVersion</a></span> 
+
+</dt>
+<dd>
+  Identifies the supported UUID version policies.
+</dd>
+
+          <dt id="WebSocketMessageType">
+  <span class="name "><a href="../d_rocket/WebSocketMessageType.html">WebSocketMessageType</a></span> 
+
+</dt>
+<dd>
+  The type of a <a href="../d_rocket/WebSocketMessage-class.html">WebSocketMessage</a> frame.
+</dd>
+
+          <dt id="WebSocketReconnectorState">
+  <span class="name "><a href="../d_rocket/WebSocketReconnectorState.html">WebSocketReconnectorState</a></span> 
+
+</dt>
+<dd>
+  Lifecycle states emitted by <a href="../d_rocket/WebSocketReconnector-class.html">WebSocketReconnector</a>.
+</dd>
+
+      </dl>
+    </section>
+
+
+
+    <section class="summary offset-anchor" id="extensions">
+      <h2>Extensions</h2>
+      <dl>
+          <dt id="AggregatesOp">
+  <span class="name "><a href="../d_rocket/AggregatesOp.html">AggregatesOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="BulkOpsAsync">
+  <span class="name "><a href="../d_rocket/BulkOpsAsync.html">BulkOpsAsync</a></span>
+  on <a href="../d_rocket/AsyncQueryProvider-class.html">AsyncQueryProvider</a>
+  
+
+</dt>
+<dd>
+  (bulk update): extension on
+<a href="../d_rocket/AsyncQueryProvider-class.html">AsyncQueryProvider</a> that runs a single
+<code>UPDATE &lt;table&gt; SET col1 = ?, col2 = ? [WHERE ...]</code>
+statement.
+</dd>
+
+          <dt id="ConcatOp">
+  <span class="name "><a href="../d_rocket/ConcatOp.html">ConcatOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  The <code>concat_</code> LINQ operator.
+</dd>
+
+          <dt id="ConversionMapOps">
+  <span class="name "><a href="../d_rocket/ConversionMapOps.html">ConversionMapOps</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="ConversionsOp">
+  <span class="name "><a href="../d_rocket/ConversionsOp.html">ConversionsOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="DistinctOp">
+  <span class="name "><a href="../d_rocket/DistinctOp.html">DistinctOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  The <code>distinct_</code> LINQ operator.
+</dd>
+
+          <dt id="ElementOp">
+  <span class="name "><a href="../d_rocket/ElementOp.html">ElementOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="ExprNavRefFactory">
+  <span class="name "><a href="../d_rocket/ExprNavRefFactory.html">ExprNavRefFactory</a></span>
+  on <a href="../d_rocket/Expr-class.html">Expr</a>
+  
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="GroupByOp">
+  <span class="name "><a href="../d_rocket/GroupByOp.html">GroupByOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="InMemoryLookupOp">
+  <span class="name "><a href="../d_rocket/InMemoryLookupOp.html">InMemoryLookupOp</a></span>
+  on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  (in-memory extension): builds a
+<code>ILookup&lt;TKey, T&gt;</code> from any <code>IQueryable&lt;T&gt;</code> (this
+is the in-memory counterpart of
+<code>Queryable.toLookup_</code>). Materialises the source
+in memory.
+</dd>
+
+          <dt id="JoinOp">
+  <span class="name "><a href="../d_rocket/JoinOp.html">JoinOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">TOuter</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="MigrationExecutorExtensions">
+  <span class="name "><a href="../d_rocket/MigrationExecutorExtensions.html">MigrationExecutorExtensions</a></span>
+  on <a href="../d_rocket/MigrationExecutor.html">MigrationExecutor</a>
+  
+
+</dt>
+<dd>
+  Convenience SQL operations for hand-written migrations.
+</dd>
+
+          <dt id="OfTypeOp">
+  <span class="name "><a href="../d_rocket/OfTypeOp.html">OfTypeOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  The <code>ofType_</code> LINQ operator.
+</dd>
+
+          <dt id="OrderByOp">
+  <span class="name "><a href="../d_rocket/OrderByOp.html">OrderByOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  The <code>orderBy_</code> LINQ operator.
+</dd>
+
+          <dt id="QuantifiersOp">
+  <span class="name "><a href="../d_rocket/QuantifiersOp.html">QuantifiersOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="QueryableSelectManyOnQueryable">
+  <span class="name "><a href="../d_rocket/QueryableSelectManyOnQueryable.html">QueryableSelectManyOnQueryable</a></span>
+  on <a href="../d_rocket/Queryable-class.html">Queryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  (SQL-backed CROSS JOIN): the C#-style
+<code>from o in outer from i in inner select result(o, i)</code>.
+Composes with <code>where_</code> / <code>orderBy_</code> / <code>take_</code> / <code>skip_</code>
+applied to the outer side. The inner is materialised
+in memory (it's an <code>IQueryable</code> we iterate once).
+</dd>
+
+          <dt id="QueryableSetOpsOnQueryable">
+  <span class="name "><a href="../d_rocket/QueryableSetOpsOnQueryable.html">QueryableSetOpsOnQueryable</a></span>
+  on <a href="../d_rocket/Queryable-class.html">Queryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  (set operations): union/intersect/except.
+The result preserves the outer queryable's chain
+(so chained <code>where_</code> / <code>orderBy_</code> on the left work) and
+the right side is materialised eagerly.
+</dd>
+
+          <dt id="SelectManyOp">
+  <span class="name "><a href="../d_rocket/SelectManyOp.html">SelectManyOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  The <code>selectMany_</code> LINQ operator.
+</dd>
+
+          <dt id="SelectOp">
+  <span class="name "><a href="../d_rocket/SelectOp.html">SelectOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  The <code>select_</code> LINQ operator.
+</dd>
+
+          <dt id="SetOps">
+  <span class="name "><a href="../d_rocket/SetOps.html">SetOps</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="SkipOp">
+  <span class="name "><a href="../d_rocket/SkipOp.html">SkipOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  The <code>skip_</code> LINQ operator.
+</dd>
+
+          <dt id="SkipWhileOp">
+  <span class="name "><a href="../d_rocket/SkipWhileOp.html">SkipWhileOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  The <code>skipWhile_</code> LINQ operator.
+</dd>
+
+          <dt id="TakeOp">
+  <span class="name "><a href="../d_rocket/TakeOp.html">TakeOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  The <code>take_</code> LINQ operator.
+</dd>
+
+          <dt id="TakeWhileOp">
+  <span class="name "><a href="../d_rocket/TakeWhileOp.html">TakeWhileOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  The <code>takeWhile_</code> LINQ operator.
+</dd>
+
+          <dt id="ThenByOp">
+  <span class="name "><a href="../d_rocket/ThenByOp.html">ThenByOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  The <code>thenBy_</code> / <code>thenByDescending_</code> operators, available only on
+queryables that have already been ordered.
+</dd>
+
+          <dt id="ToQueryableExtension">
+  <span class="name "><a href="../d_rocket/ToQueryableExtension.html">ToQueryableExtension</a></span>
+  on <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  Sugar: lift an <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a> to <a href="../d_rocket/IQueryable-class.html">IQueryable</a>.
+</dd>
+
+          <dt id="WhereOp">
+  <span class="name "><a href="../d_rocket/WhereOp.html">WhereOp</a></span>
+  on <a href="../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  The <code>where_</code> LINQ operator.
+</dd>
+
+      </dl>
+    </section>
+
+    <section class="summary offset-anchor" id="constants">
+      <h2>Constants</h2>
+      <dl class="properties">
+          <dt id="dRocketMigrationsTable" class="constant">
+    <span class="name "><a href="../d_rocket/dRocketMigrationsTable-constant.html">dRocketMigrationsTable</a></span>
+  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  Internal name of the table that tracks applied
+migrations.
+  
+
+</dd>
+
+          <dt id="isAvailable" class="constant">
+    <span class="name "><a href="../d_rocket/isAvailable-constant.html">isAvailable</a></span>
+  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  <code>true</code> if gzip is available on this
+platform.
+  
+
+</dd>
+
+          <dt id="schemaStateTableDdl" class="constant">
+    <span class="name "><a href="../d_rocket/schemaStateTableDdl-constant.html">schemaStateTableDdl</a></span>
+  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  : schema for the <a href="../d_rocket/schemaStateTableName-constant.html">schemaStateTableName</a>
+table. A single row keyed by <code>id = 1</code>. The
+<code>CHECK (id = 1)</code> constraint guards against
+accidental multi-row inserts.
+  
+
+</dd>
+
+          <dt id="schemaStateTableName" class="constant">
+    <span class="name "><a href="../d_rocket/schemaStateTableName-constant.html">schemaStateTableName</a></span>
+  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  : name of the on-disk table that
+stores the last applied schema snapshot. A
+single row, keyed by <code>id = 1</code>.
+  
+
+</dd>
+
+          <dt id="serializable" class="constant">
+    <span class="name "><a href="../d_rocket/serializable-constant.html">serializable</a></span>
+  <span class="signature">&#8594; const <a href="../d_rocket/Serializable-class.html">Serializable</a></span>
+  
+
+</dt>
+<dd>
+  
+  
+
+</dd>
+
+      </dl>
+    </section>
+
+    <section class="summary offset-anchor" id="properties">
+      <h2>Properties</h2>
+      <dl class="properties">
+          <dt id="dRest" class="property">
+  <span class="name"><a href="../d_rocket/dRest.html">dRest</a></span>
+  <span class="signature">&#8594; <a href="../d_rocket/DRest-class.html">DRest</a></span>
+  
+
+</dt>
+<dd>
+  Convenience access to <code>dRest.client</code>, <code>dRest.config</code> and related settings.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+      </dl>
+    </section>
+
+    <section class="summary offset-anchor" id="functions">
+      <h2>Functions</h2>
+      <dl class="callables">
+          <dt id="buildLookup" class="callable">
+  <span class="name"><a href="../d_rocket/buildLookup.html">buildLookup</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">TKey</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="buildLookup-param-source"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">source</span>, </span><span class="parameter" id="buildLookup-param-keySelector"><span class="type-annotation"><a href="../d_rocket/LambdaExpr-class.html">LambdaExpr</a></span> <span class="parameter-name">keySelector</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/ILookup-class.html">ILookup</a><span class="signature">&lt;<wbr><span class="type-parameter">TKey</span>, <span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  (in-memory helper): builds a <a href="../d_rocket/ILookup-class.html">ILookup</a>
+from a source <code>Iterable&lt;T&gt;</code> and a key extractor.
+Reused by both the SQL-backed <code>Queryable.toLookup_</code>
+and the in-memory <code>IQueryable.toLookup_</code> extensions.
+  
+
+</dd>
+
+          <dt id="buildLookupFromMap" class="callable">
+  <span class="name"><a href="../d_rocket/buildLookupFromMap.html">buildLookupFromMap</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">TKey</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="buildLookupFromMap-param-grouped"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter">TKey</span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">grouped</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/ILookup-class.html">ILookup</a><span class="signature">&lt;<wbr><span class="type-parameter">TKey</span>, <span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds a lookup from an already grouped map. This is shared by the
+natural closure API so callers do not need to manufacture an expression
+tree for a simple key selector.
+  
+
+</dd>
+
+          <dt id="checkSchema" class="callable">
+  <span class="name"><a href="../d_rocket/checkSchema.html">checkSchema</a></span><span class="signature">(<wbr>{<span class="parameter" id="checkSchema-param-local"><span>required</span> <span class="type-annotation"><a href="../d_rocket/SyncSchemaVersion-class.html">SyncSchemaVersion</a></span> <span class="parameter-name">local</span>, </span><span class="parameter" id="checkSchema-param-remote"><span>required</span> <span class="type-annotation"><a href="../d_rocket/SyncSchemaVersion-class.html">SyncSchemaVersion</a></span> <span class="parameter-name">remote</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/SyncSchemaResult.html">SyncSchemaResult</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Checks the local and remote schema
+versions and returns a <a href="../d_rocket/SyncSchemaResult.html">SyncSchemaResult</a>.
+  
+
+</dd>
+
+          <dt id="columnToSnapshot" class="callable">
+  <span class="name"><a href="../d_rocket/columnToSnapshot.html">columnToSnapshot</a></span><span class="signature">(<wbr><span class="parameter" id="columnToSnapshot-param-c"><span class="type-annotation"><a href="../d_rocket/ColumnMeta-class.html">ColumnMeta</a></span> <span class="parameter-name">c</span>, {</span><span class="parameter" id="columnToSnapshot-param-nameOverride"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">nameOverride</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/SchemaColumn-class.html">SchemaColumn</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  : convert a <a href="../d_rocket/ColumnMeta-class.html">ColumnMeta</a> to a
+<a href="../d_rocket/SchemaColumn-class.html">SchemaColumn</a>. The conversion is
+deterministic (same input → same output).
+  
+
+</dd>
+
+          <dt id="computeSchemaDiff" class="callable">
+  <span class="name"><a href="../d_rocket/computeSchemaDiff.html">computeSchemaDiff</a></span><span class="signature">(<wbr><span class="parameter" id="computeSchemaDiff-param-old"><span class="type-annotation"><a href="../d_rocket/SchemaSnapshot-class.html">SchemaSnapshot</a></span> <span class="parameter-name">old</span>, </span><span class="parameter" id="computeSchemaDiff-param-newSnap"><span class="type-annotation"><a href="../d_rocket/SchemaSnapshot-class.html">SchemaSnapshot</a></span> <span class="parameter-name">newSnap</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/SchemaDiff-class.html">SchemaDiff</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  : compute the diff between two
+snapshots. Returns a deterministic list of
+<a href="../d_rocket/SchemaDiff-class.html">SchemaDiff</a>s. The caller decides what to do
+with <code>unsafe</code> entries (typically: log them,
+surface them via <code>Db.pendingSchemaDiff()</code>,
+and DO NOT apply them).
+  
+
+</dd>
+
+          <dt id="computeSnapshot" class="callable">
+  <span class="name"><a href="../d_rocket/computeSnapshot.html">computeSnapshot</a></span><span class="signature">(<wbr><span class="parameter" id="computeSnapshot-param-metas"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/EntityMeta-class.html">EntityMeta</a></span>&gt;</span></span> <span class="parameter-name">metas</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/SchemaSnapshot-class.html">SchemaSnapshot</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  : produce a <a href="../d_rocket/SchemaSnapshot-class.html">SchemaSnapshot</a> from a
+list of <a href="../d_rocket/EntityMeta-class.html">EntityMeta</a>s. The order of tables in
+the output is the order of the input. TPH
+subclass columns are flattened into the parent
+table (matching the on-disk shape).
+  
+
+</dd>
+
+          <dt id="defaultIsUnauthenticated" class="callable">
+  <span class="name"><a href="../d_rocket/defaultIsUnauthenticated.html">defaultIsUnauthenticated</a></span><span class="signature">(<wbr><span class="parameter" id="defaultIsUnauthenticated-param-error"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">error</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  The default 401 detector: checks if the
+error is a <code>RestHttpException</code> with status
+401, or any object that has a <code>statusCode</code>
+property equal to 401.
+  
+
+</dd>
+
+          <dt id="embedColumns" class="callable">
+  <span class="name"><a href="../d_rocket/embedColumns.html">embedColumns</a></span><span class="signature">(<wbr><span class="parameter" id="embedColumns-param-em"><span class="type-annotation"><a href="../d_rocket/EmbeddedMeta-class.html">EmbeddedMeta</a></span> <span class="parameter-name">em</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Emit the comma-separated flattened column list for
+an <a href="../d_rocket/EmbeddedMeta-class.html">EmbeddedMeta</a>'s fields, e.g.
+<code>'street TEXT NOT NULL, city TEXT NOT NULL'</code>.
+  
+
+</dd>
+
+          <dt id="fkClause" class="callable">
+  <span class="name"><a href="../d_rocket/fkClause.html">fkClause</a></span><span class="signature">(<wbr><span class="parameter" id="fkClause-param-c"><span class="type-annotation"><a href="../d_rocket/ColumnMeta-class.html">ColumnMeta</a></span> <span class="parameter-name">c</span>, {</span><span class="parameter" id="fkClause-param-quoteIdentifiers"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">quoteIdentifiers</span> = <span class="default-value">true</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Emit the <code>REFERENCES … [ON DELETE …]</code> SQL fragment
+for a <a href="../d_rocket/ColumnMeta-class.html">ColumnMeta</a> that is a foreign key. Returns
+the empty string for non-FK columns.
+  
+
+</dd>
+
+          <dt id="generateUuidV4" class="callable">
+  <span class="name"><a href="../d_rocket/generateUuidV4.html">generateUuidV4</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Generates a random UUID v4 string in the
+canonical 8-4-4-4-12 lowercase hex form
+(for example <code>f47ac10b-58cc-4372-a567-0e02b2c3d479</code>).
+  
+
+</dd>
+
+          <dt id="gzipDecode" class="callable">
+  <span class="name"><a href="../d_rocket/gzipDecode.html">gzipDecode</a></span><span class="signature">(<wbr><span class="parameter" id="gzipDecode-param-data"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">data</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Decompress <code>data</code> with gzip. Returns the
+original bytes. Equivalent to
+<code>dart:io.gzip.decode(data)</code>.
+  
+
+</dd>
+
+          <dt id="gzipEncode" class="callable">
+  <span class="name"><a href="../d_rocket/gzipEncode.html">gzipEncode</a></span><span class="signature">(<wbr><span class="parameter" id="gzipEncode-param-data"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span> <span class="parameter-name">data</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Compress <code>data</code> with gzip. Returns the
+gzipped bytes. Equivalent to
+<code>dart:io.gzip.encode(data)</code>.
+  
+
+</dd>
+
+          <dt id="httpOAuth2RefreshFn" class="callable">
+  <span class="name"><a href="../d_rocket/httpOAuth2RefreshFn.html">httpOAuth2RefreshFn</a></span><span class="signature">(<wbr>{<span class="parameter" id="httpOAuth2RefreshFn-param-tokenEndpoint"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">tokenEndpoint</span>, </span><span class="parameter" id="httpOAuth2RefreshFn-param-clientId"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">clientId</span>, </span><span class="parameter" id="httpOAuth2RefreshFn-param-clientSecret"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">clientSecret</span>, </span><span class="parameter" id="httpOAuth2RefreshFn-param-client"><span class="type-annotation"><a href="../d_rocket/HttpClient-class.html">HttpClient</a>?</span> <span class="parameter-name">client</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../d_rocket/OAuth2RefreshFn.html">OAuth2RefreshFn</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  A <a href="../d_rocket/OAuth2RefreshFn.html">OAuth2RefreshFn</a> that POSTs to an OAuth2
+token endpoint. Uses the wrapped <a href="../d_rocket/HttpClient-class.html">HttpClient</a>
+to make the refresh call. The
+<code>tokenEndpoint</code> is the URL (e.g.
+<code>https://auth.example.com/oauth2/token</code>).
+The <code>clientId</code> and <code>clientSecret</code> are sent
+in the body (as <code>application/x-www-form- urlencoded</code>, the OAuth2 standard).
+  
+
+</dd>
+
+          <dt id="httpVerbToString" class="callable">
+  <span class="name"><a href="../d_rocket/httpVerbToString.html">httpVerbToString</a></span><span class="signature">(<wbr><span class="parameter" id="httpVerbToString-param-verb"><span class="type-annotation"><a href="../d_rocket/HttpVerb-class.html">HttpVerb</a></span> <span class="parameter-name">verb</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Converts an HTTP verb annotation to its wire-format string.
+  
+
+</dd>
+
+          <dt id="indexNameFor" class="callable">
+  <span class="name"><a href="../d_rocket/indexNameFor.html">indexNameFor</a></span><span class="signature">(<wbr><span class="parameter" id="indexNameFor-param-table"><span class="type-annotation"><a href="../d_rocket/SchemaTable-class.html">SchemaTable</a></span> <span class="parameter-name">table</span>, </span><span class="parameter" id="indexNameFor-param-c"><span class="type-annotation"><a href="../d_rocket/ColumnMeta-class.html">ColumnMeta</a></span> <span class="parameter-name">c</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  : derive the index name for a
+<a href="../d_rocket/ColumnMeta-class.html">ColumnMeta</a> that has <code>isIndexed: true</code>. Same
+heuristic as <a href="../d_rocket/EntityMeta/createIndexStatements.html">EntityMeta.createIndexStatements</a>.
+  
+
+</dd>
+
+          <dt id="invokePageRequest" class="callable">
+  <span class="name"><a href="../d_rocket/invokePageRequest.html">invokePageRequest</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="invokePageRequest-param-request"><span class="type-annotation"><a href="../d_rocket/RestRequest-class.html">RestRequest</a></span> <span class="parameter-name">request</span>, </span><span class="parameter" id="invokePageRequest-param-decoder"><span class="type-annotation"><a href="../d_rocket/RestPage-class.html">RestPage</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">decoder</span>(<span class="parameter" id="param-response"><span class="type-annotation"><a href="../d_rocket/RestResponse-class.html">RestResponse</a></span> <span class="parameter-name">response</span></span>), {</span><span class="parameter" id="invokePageRequest-param-client"><span class="type-annotation"><a href="../d_rocket/HttpClient-class.html">HttpClient</a>?</span> <span class="parameter-name">client</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/RestPage-class.html">RestPage</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Invokes and decodes a <a href="../d_rocket/RestPage-class.html">RestPage</a> while preserving response headers.
+  
+
+</dd>
+
+          <dt id="invokeRequest" class="callable">
+  <span class="name"><a href="../d_rocket/invokeRequest.html">invokeRequest</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="invokeRequest-param-request"><span class="type-annotation"><a href="../d_rocket/RestRequest-class.html">RestRequest</a></span> <span class="parameter-name">request</span>, </span><span class="parameter" id="invokeRequest-param-decoder"><span class="type-annotation"><a href="../d_rocket/Decoder.html">Decoder</a></span> <span class="parameter-name">decoder</span>, {</span><span class="parameter" id="invokeRequest-param-client"><span class="type-annotation"><a href="../d_rocket/HttpClient-class.html">HttpClient</a>?</span> <span class="parameter-name">client</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Helper called by generated code to invoke the client and decode its result.
+  
+
+</dd>
+
+          <dt id="invokeResponse" class="callable">
+  <span class="name"><a href="../d_rocket/invokeResponse.html">invokeResponse</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="invokeResponse-param-request"><span class="type-annotation"><a href="../d_rocket/RestRequest-class.html">RestRequest</a></span> <span class="parameter-name">request</span>, </span><span class="parameter" id="invokeResponse-param-decoder"><span class="type-annotation">T</span> <span class="parameter-name">decoder</span>(<span class="parameter" id="param-response"><span class="type-annotation"><a href="../d_rocket/RestResponse-class.html">RestResponse</a></span> <span class="parameter-name">response</span></span>), {</span><span class="parameter" id="invokeResponse-param-client"><span class="type-annotation"><a href="../d_rocket/HttpClient-class.html">HttpClient</a>?</span> <span class="parameter-name">client</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Invokes a request whose decoder needs the complete HTTP response.
+  
+
+</dd>
+
+          <dt id="quoteIdentifier" class="callable">
+  <span class="name"><a href="../d_rocket/quoteIdentifier.html">quoteIdentifier</a></span><span class="signature">(<wbr><span class="parameter" id="quoteIdentifier-param-value"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">value</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Quotes a SQLite identifier and rejects embedded quote characters.
+  
+
+</dd>
+
+          <dt id="redactPragmaKey" class="callable">
+  <span class="name"><a href="../d_rocket/redactPragmaKey.html">redactPragmaKey</a></span><span class="signature">(<wbr><span class="parameter" id="redactPragmaKey-param-sql"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">sql</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  
+  
+
+</dd>
+
+          <dt id="registerNavLookup" class="callable">
+  <span class="name"><a href="../d_rocket/registerNavLookup.html">registerNavLookup</a></span><span class="signature">(<wbr><span class="parameter" id="registerNavLookup-param-f"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">f</span>(<span class="parameter" id="param-"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>, </span><span class="parameter" id="param-"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span></span>)</span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  .d: register the navigation lookup
+function. Called by NavigationRegistry on
+first use.
+  
+
+</dd>
+
+          <dt id="resolveRestQueryTemplate" class="callable">
+  <span class="name"><a href="../d_rocket/resolveRestQueryTemplate.html">resolveRestQueryTemplate</a></span><span class="signature">(<wbr><span class="parameter" id="resolveRestQueryTemplate-param-template"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">template</span>, </span><span class="parameter" id="resolveRestQueryTemplate-param-values"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">values</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Resolves the restricted <code>{name}</code> / <code>{object.property}</code> syntax emitted by
+the REST builder for cache tags.
+  
+
+</dd>
+
+          <dt id="sqliteTypeFor" class="callable">
+  <span class="name"><a href="../d_rocket/sqliteTypeFor.html">sqliteTypeFor</a></span><span class="signature">(<wbr><span class="parameter" id="sqliteTypeFor-param-t"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span> <span class="parameter-name">t</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  : convert the canonical SQLite type
+for a Dart <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a>. Same mapping as
+<code>EntityMeta._sqliteType</code> (private there, so
+duplicated here — they MUST stay in sync).
+  
+
+</dd>
+
+          <dt id="translateClosureBody" class="callable">
+  <span class="name"><a href="../d_rocket/translateClosureBody.html">translateClosureBody</a></span><span class="signature">(<wbr>{<span class="parameter" id="translateClosureBody-param-body"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">body</span>, </span><span class="parameter" id="translateClosureBody-param-paramName"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">paramName</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  .c: top-level entry. Translates
+<code>body</code> (a closure expression, no arrow, no params)
+into Dart source that constructs the <code>Expr</code> tree.
+<code>paramName</code> is the lambda parameter name (used to
+decide which identifiers become <code>ParamExpr</code>).
+  
+
+</dd>
+
+          <dt id="validateMapKeysImpl" class="callable">
+  <span class="name"><a href="../d_rocket/validateMapKeysImpl.html">validateMapKeysImpl</a></span><span class="signature">(<wbr><span class="parameter" id="validateMapKeysImpl-param-map"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a></span> <span class="parameter-name">map</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  
+  
+
+</dd>
+
+          <dt id="withAuthRefresh" class="callable">
+  <span class="name"><a href="../d_rocket/withAuthRefresh.html">withAuthRefresh</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="withAuthRefresh-param-operation"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">operation</span>(), </span><span class="parameter" id="withAuthRefresh-param-handler"><span>required</span> <span class="type-annotation"><a href="../d_rocket/AuthRefreshHandler-class.html">AuthRefreshHandler</a></span> <span class="parameter-name">handler</span>, </span><span class="parameter" id="withAuthRefresh-param-isUnauthenticated"><span class="type-annotation"><a href="../d_rocket/IsUnauthenticatedFn.html">IsUnauthenticatedFn</a>?</span> <span class="parameter-name">isUnauthenticated</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Wraps a <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a> so that a 401 error
+triggers an auth refresh and a retry.
+  
+
+</dd>
+
+      </dl>
+    </section>
+
+    <section class="summary offset-anchor" id="typedefs">
+      <h2>Typedefs</h2>
+      <dl>
+          
+  <dt id="AsyncFormValidator" class="callable">
+    <span class="name"><a href="../d_rocket/AsyncFormValidator.html">AsyncFormValidator</a></span>&lt;<wbr><span class="type-parameter">T</span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/FormError-class.html">FormError</a>?</span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-value"><span class="type-annotation">T?</span> <span class="parameter-name">value</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Produces an error asynchronously, for example after a remote lookup.
+    
+
+  </dd>
+
+          
+  <dt id="AsyncMigrationExecutor" class="callable">
+    <span class="name"><a href="../d_rocket/AsyncMigrationExecutor.html">AsyncMigrationExecutor</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-sql"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">sql</span>, [</span><span class="parameter" id="param-binds"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">binds</span></span>])</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Callback signature for executing a single SQL
+statement asynchronously. Mirrors
+<code>AsyncQueryProvider.executeAsync</code>.
+    
+
+  </dd>
+
+          
+  <dt id="AsyncMigrationSelector" class="callable">
+    <span class="name"><a href="../d_rocket/AsyncMigrationSelector.html">AsyncMigrationSelector</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span>&gt;</span></span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-sql"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">sql</span>, [</span><span class="parameter" id="param-binds"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">binds</span></span>])</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Callback signature for a <code>SELECT</code> statement,
+asynchronously. Mirrors
+<code>AsyncQueryProvider.selectAsync</code>.
+    
+
+  </dd>
+
+          
+  <dt id="AsyncMigrationTransactionFactory" class="callable">
+    <span class="name"><a href="../d_rocket/AsyncMigrationTransactionFactory.html">AsyncMigrationTransactionFactory</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/AsyncMigrationTransaction-class.html">AsyncMigrationTransaction</a></span>&gt;</span> Function<span class="signature">()</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    : factory that returns a fresh
+<a href="../d_rocket/AsyncMigrationTransaction-class.html">AsyncMigrationTransaction</a> per <code>upAsync</code> /
+<code>downAsync</code> invocation. The user's implementation
+typically looks like:
+    
+
+  </dd>
+
+          
+  <dt id="CodecEncoder" class="callable">
+    <span class="name"><a href="../d_rocket/CodecEncoder.html">CodecEncoder</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>? Function<span class="signature">(<span class="parameter" id="param-value"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">value</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Encoder side of a value codec. Recursive values
+are delegated back to the supplied <code>encode</code>
+function so collections can recurse without
+re-walking the codec table.
+    
+
+  </dd>
+
+          
+  <dt id="ConflictResolver" class="callable">
+    <span class="name"><a href="../d_rocket/ConflictResolver.html">ConflictResolver</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-localRow"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">localRow</span>, </span><span class="parameter" id="param-remotePayload"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">remotePayload</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    The contract for a conflict resolution
+strategy. The framework calls this when
+applying a remote upsert to a row that already
+exists locally (concurrent edit).
+    
+
+  </dd>
+
+          
+  <dt id="Decoder" class="callable">
+    <span class="name"><a href="../d_rocket/Decoder.html">Decoder</a></span>&lt;<wbr><span class="type-parameter">T</span>&gt;<span class="signature">
+      <span class="returntype parameter">= T Function<span class="signature">(<span class="parameter" id="param-data"><span class="type-annotation">dynamic</span> <span class="parameter-name">data</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    
+    
+
+  </dd>
+
+          
+  <dt id="FormParseFunction" class="callable">
+    <span class="name"><a href="../d_rocket/FormParseFunction.html">FormParseFunction</a></span>&lt;<wbr><span class="type-parameter">T</span>&gt;<span class="signature">
+      <span class="returntype parameter">= T? Function<span class="signature">(<span class="parameter" id="param-rawValue"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">rawValue</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Function used to convert a raw control value into a typed value.
+    
+
+  </dd>
+
+          
+  <dt id="FormValidator" class="callable">
+    <span class="name"><a href="../d_rocket/FormValidator.html">FormValidator</a></span>&lt;<wbr><span class="type-parameter">T</span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="../d_rocket/FormError-class.html">FormError</a>? Function<span class="signature">(<span class="parameter" id="param-value"><span class="type-annotation">T?</span> <span class="parameter-name">value</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Produces an error synchronously when a typed value is invalid.
+    
+
+  </dd>
+
+          
+  <dt id="HmacSha256" class="">
+  <span class="name"><a href="../d_rocket/HmacSha256.html">HmacSha256</a></span>
+    = <a href="../d_rocket/HmacSha256Signer-class.html">HmacSha256Signer</a>
+  </span>
+  
+
+</dt>
+<dd>
+  Backwards-compatible alias for the original
+2.0.0 stub API. The new class is
+<a href="../d_rocket/HmacSha256Signer-class.html">HmacSha256Signer</a>; this typedef is here
+to keep the older import lines working.
+  
+
+</dd>
+
+
+          
+  <dt id="HttpClientWrapper" class="callable">
+    <span class="name"><a href="../d_rocket/HttpClientWrapper.html">HttpClientWrapper</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../d_rocket/HttpClient-class.html">HttpClient</a> Function<span class="signature">(<span class="parameter" id="param-inner"><span class="type-annotation"><a href="../d_rocket/HttpClient-class.html">HttpClient</a></span> <span class="parameter-name">inner</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Builds the HTTP client used by one generated REST client.
+    
+
+  </dd>
+
+          
+  <dt id="IsUnauthenticatedFn" class="callable">
+    <span class="name"><a href="../d_rocket/IsUnauthenticatedFn.html">IsUnauthenticatedFn</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a> Function<span class="signature">(<span class="parameter" id="defaultIsUnauthenticated-param-error"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">error</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    A typedef for a function that checks if an
+error is a 401 (Unauthorized) error.
+    
+
+  </dd>
+
+          
+  <dt id="JsonEncoder" class="callable">
+    <span class="name"><a href="../d_rocket/JsonEncoder.html">JsonEncoder</a></span>&lt;<wbr><span class="type-parameter">T</span>&gt;<span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-value"><span class="type-annotation">T</span> <span class="parameter-name">value</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Serialises an instance of <code>T</code> into a JSON map.
+    
+
+  </dd>
+
+          
+  <dt id="JsonFactory" class="callable">
+    <span class="name"><a href="../d_rocket/JsonFactory.html">JsonFactory</a></span>&lt;<wbr><span class="type-parameter">T</span>&gt;<span class="signature">
+      <span class="returntype parameter">= T Function<span class="signature">(<span class="parameter" id="param-json"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span> <span class="parameter-name">json</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Deserialises a map into an instance of <code>T</code>.
+    
+
+  </dd>
+
+          
+  <dt id="MigrationExecutor" class="callable">
+    <span class="name"><a href="../d_rocket/MigrationExecutor.html">MigrationExecutor</a></span><span class="signature">
+      <span class="returntype parameter">= void Function<span class="signature">(<span class="parameter" id="param-sql"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">sql</span>, [</span><span class="parameter" id="param-binds"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">binds</span></span>])</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Callback signature for executing a single SQL
+statement (optionally with positional binds).
+    
+
+  </dd>
+
+          
+  <dt id="MigrationSelector" class="callable">
+    <span class="name"><a href="../d_rocket/MigrationSelector.html">MigrationSelector</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-sql"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">sql</span>, [</span><span class="parameter" id="param-binds"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">binds</span></span>])</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Callback signature for a <code>SELECT</code> statement.
+Returns a list of rows, where each row is a
+<code>Map&lt;String, Object?&gt;</code> keyed by the column names.
+Mirrors the <code>DbSet.select</code> contract.
+    
+
+  </dd>
+
+          
+  <dt id="MigrationTransactionFactory" class="callable">
+    <span class="name"><a href="../d_rocket/MigrationTransactionFactory.html">MigrationTransactionFactory</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../d_rocket/MigrationTransaction-class.html">MigrationTransaction</a> Function<span class="signature">()</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Factory that returns a fresh <a href="../d_rocket/MigrationTransaction-class.html">MigrationTransaction</a>
+per <code>up</code> / <code>down</code> invocation. The user's
+implementation typically looks like:
+    
+
+  </dd>
+
+          
+  <dt id="OAuth2InitialFn" class="callable">
+    <span class="name"><a href="../d_rocket/OAuth2InitialFn.html">OAuth2InitialFn</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/OAuth2Token-class.html">OAuth2Token</a></span>&gt;</span> Function<span class="signature">()</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    A function that fetches the initial token
+(called when no token is in the store).
+    
+
+  </dd>
+
+          
+  <dt id="OAuth2RefreshFn" class="callable">
+    <span class="name"><a href="../d_rocket/OAuth2RefreshFn.html">OAuth2RefreshFn</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/OAuth2Token-class.html">OAuth2Token</a></span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-current"><span class="type-annotation"><a href="../d_rocket/OAuth2Token-class.html">OAuth2Token</a></span> <span class="parameter-name">current</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    A function that refreshes an OAuth2 token.
+The default implementation uses an
+HTTP-style POST to the token endpoint. The
+user can provide their own (e.g. to use
+a different HTTP client).
+    
+
+  </dd>
+
+          
+  <dt id="RequestCodec" class="callable">
+    <span class="name"><a href="../d_rocket/RequestCodec.html">RequestCodec</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/RestResponse-class.html">RestResponse</a></span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-request"><span class="type-annotation"><a href="../d_rocket/RestRequest-class.html">RestRequest</a></span> <span class="parameter-name">request</span>, </span><span class="parameter" id="param-decoder"><span class="type-annotation"><a href="../d_rocket/Decoder.html">Decoder</a></span> <span class="parameter-name">decoder</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    
+    
+
+  </dd>
+
+          
+  <dt id="RestTransferProgressCallback" class="callable">
+    <span class="name"><a href="../d_rocket/RestTransferProgressCallback.html">RestTransferProgressCallback</a></span><span class="signature">
+      <span class="returntype parameter">= void Function<span class="signature">(<span class="parameter" id="param-progress"><span class="type-annotation"><a href="../d_rocket/RestTransferProgress-class.html">RestTransferProgress</a></span> <span class="parameter-name">progress</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Receives upload or download transfer progress snapshots.
+    
+
+  </dd>
+
+          
+  <dt id="ResultRowReader" class="callable">
+    <span class="name"><a href="../d_rocket/ResultRowReader.html">ResultRowReader</a></span>&lt;<wbr><span class="type-parameter">T</span>&gt;<span class="signature">
+      <span class="returntype parameter">= T Function<span class="signature">(<span class="parameter" id="param-row"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">row</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    A function that maps a <code>Row</code> to a user value of type <code>T</code>.
+    
+
+  </dd>
+
+          
+  <dt id="ServerPushHandler" class="callable">
+    <span class="name"><a href="../d_rocket/ServerPushHandler.html">ServerPushHandler</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-change"><span class="type-annotation"><a href="../d_rocket/PushedSyncChange-class.html">PushedSyncChange</a></span> <span class="parameter-name">change</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    A handler for server-pushed changes. Called
+once per change, on the main isolate.
+    
+
+  </dd>
+
+          
+  <dt id="TransportRequestHandler" class="callable">
+    <span class="name"><a href="../d_rocket/TransportRequestHandler.html">TransportRequestHandler</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/TransportRequestContext-class.html">TransportRequestContext</a></span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-context"><span class="type-annotation"><a href="../d_rocket/TransportRequestContext-class.html">TransportRequestContext</a></span> <span class="parameter-name">context</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    
+    
+
+  </dd>
+
+          
+  <dt id="TransportResponseHandler" class="callable">
+    <span class="name"><a href="../d_rocket/TransportResponseHandler.html">TransportResponseHandler</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../d_rocket/TransportResponseDecision-class.html">TransportResponseDecision</a></span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-context"><span class="type-annotation"><a href="../d_rocket/TransportResponseContext-class.html">TransportResponseContext</a></span> <span class="parameter-name">context</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    
+    
+
+  </dd>
+
+      </dl>
+    </section>
+
+    <section class="summary offset-anchor" id="exceptions">
+      <h2>Exceptions / Errors</h2>
+      <dl>
+          <dt id="DatabaseException">
+  <span class="name "><a href="../d_rocket/DatabaseException-class.html">DatabaseException</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="GzipUnavailableException">
+  <span class="name "><a href="../d_rocket/GzipUnavailableException-class.html">GzipUnavailableException</a></span> 
+
+</dt>
+<dd>
+  Thrown by <code>GzipCodec.encode</code> / <code>decode</code>
+when the platform has no gzip support and no
+polyfill is set.
+</dd>
+
+          <dt id="NetworkException">
+  <span class="name "><a href="../d_rocket/NetworkException-class.html">NetworkException</a></span> 
+
+</dt>
+<dd>
+  The connection failed (no response from the server).
+</dd>
+
+          <dt id="RequestCancelledException">
+  <span class="name "><a href="../d_rocket/RequestCancelledException-class.html">RequestCancelledException</a></span> 
+
+</dt>
+<dd>
+  Thrown from <a href="../d_rocket/HttpClient/execute.html">HttpClient.execute</a> when the
+<a href="../d_rocket/CancelToken-class.html">CancelToken</a> the user attached to the
+<a href="../d_rocket/RestRequest-class.html">RestRequest</a> is cancelled before the response
+finishes streaming.
+</dd>
+
+          <dt id="ResourceCancelledException">
+  <span class="name "><a href="../d_rocket/ResourceCancelledException-class.html">ResourceCancelledException</a></span> 
+
+</dt>
+<dd>
+  Error raised by a loader that observes <a href="../d_rocket/ResourceCancellation-class.html">ResourceCancellation</a>.
+</dd>
+
+          <dt id="RestConfigException">
+  <span class="name "><a href="../d_rocket/RestConfigException-class.html">RestConfigException</a></span> 
+
+</dt>
+<dd>
+  Configuration error (missing annotation, empty baseUrl, etc.).
+</dd>
+
+          <dt id="RestException">
+  <span class="name "><a href="../d_rocket/RestException-class.html">RestException</a></span> 
+
+</dt>
+<dd>
+  Exceptions raised by the d_rest runtime (now
+absorbed into d_rocket as part of the roadmap).
+</dd>
+
+          <dt id="RestHttpException">
+  <span class="name "><a href="../d_rocket/RestHttpException-class.html">RestHttpException</a></span> 
+
+</dt>
+<dd>
+  The server responded with an error status code.
+</dd>
+
+          <dt id="RestMultipartException">
+  <span class="name "><a href="../d_rocket/RestMultipartException-class.html">RestMultipartException</a></span> 
+
+</dt>
+<dd>
+  A malformed or unsafe multipart response.
+</dd>
+
+          <dt id="RestSyncException">
+  <span class="name "><a href="../d_rocket/RestSyncException-class.html">RestSyncException</a></span> 
+
+</dt>
+<dd>
+  
+</dd>
+
+          <dt id="SerializationException">
+  <span class="name "><a href="../d_rocket/SerializationException-class.html">SerializationException</a></span> 
+
+</dt>
+<dd>
+  Detailed conversion failure raised by generated deserializers.
+</dd>
+
+          <dt id="SseHttpException">
+  <span class="name "><a href="../d_rocket/SseHttpException-class.html">SseHttpException</a></span> 
+
+</dt>
+<dd>
+  An HTTP failure returned while opening an SSE connection.
+</dd>
+
+          <dt id="SyncCancelledException">
+  <span class="name "><a href="../d_rocket/SyncCancelledException-class.html">SyncCancelledException</a></span> 
+
+</dt>
+<dd>
+  Indicates that a sync operation was deliberately cancelled by its caller.
+</dd>
+
+          <dt id="TransportRetryException">
+  <span class="name "><a href="../d_rocket/TransportRetryException-class.html">TransportRetryException</a></span> 
+
+</dt>
+<dd>
+  Signals to a reconnecting stream that a transport policy requested a retry.
+</dd>
+
+      </dl>
+    </section>
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">d_rocket</a></li>
+    <li class="self-crumb">d_rocket.dart</li>
+</ol>
+
+    <h5><span class="package-name">d_rocket</span> <span class="package-kind">package</span></h5>
+    <ol>
+      <li class="section-title">Libraries</li>
+      <li><a href="../d_rocket/">d_rocket</a></li>
+      <li><a href="../example_card_payment/">example/card_payment</a></li>
+      <li><a href="../example_cash_payment/">example/cash_payment</a></li>
+      <li><a href="../example_integration_vehicle_api/">example/integration_vehicle_api</a></li>
+      <li><a href="../example_integration_vehicle_request/">example/integration_vehicle_request</a></li>
+      <li><a href="../example_payment_method/">example/payment_method</a></li>
+</ol>
+
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+    <h5>d_rocket library</h5>
+  </div><!--/sidebar-offcanvas-right-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

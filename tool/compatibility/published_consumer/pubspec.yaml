@@ -1,0 +1,19 @@
+name: d_rocket_published_consumer_fixture
+description: Clean external consumer used by the d_rocket release gate.
+environment:
+  sdk: ^3.11.5
+  flutter: '>=3.10.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  d_rocket: ^3.0.0
+  d_rocket_builder: ^3.0.0
+  d_rocket_engine_sqlite: ^3.0.0
+  d_rocket_engine_postgres: ^3.0.0
+  d_rocket_engine_web: ^3.0.0
+  d_rocket_engine_mobile: ^3.0.0
+  d_rocket_flutter: ^3.0.0
+  build_runner: ^2.4.13
+dev_dependencies:
+  test: ^1.31.2
+  d_rocket_lints: ^3.0.0

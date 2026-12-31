@@ -29,7 +29,10 @@ extension SkipWhileOp<T> on IQueryable<T> {
   ///).toList;
   /// // → from Carol (age 30) onwards, including Carol
   /// ```
-  IQueryable<T> skipWhile_(Expr predicate) {
+  IQueryable<T> skipWhile_(Object predicate) {
+    if (predicate is bool Function(T)) {
+      return EnumerableQuery<T>(skipWhile(predicate));
+    }
     if (predicate is! LambdaExpr) {
       throw ArgumentError(
         'skipWhile_ predicate must be a LambdaExpr, got ${predicate.runtimeType}',

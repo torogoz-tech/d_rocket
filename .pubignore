@@ -1,4 +1,8 @@
 docs/
+build/
+coverage/
+tool/benchmarks/
+tool/compatibility/
 pubspec_overrides.yaml
 commit_msg_rename.txt
 rename_rocket.py

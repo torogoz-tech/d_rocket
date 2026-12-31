@@ -196,10 +196,9 @@ void main() {
     test('Binary && (AND): emits `((A AND B))` on both dialects', () {
       final expr = Expr.binary(
         '&&',
-        Expr.binary('>=', Expr.member(Expr.param('u'), 'age'),
-            Expr.const_(18)),
-        Expr.binary('==', Expr.member(Expr.param('u'), 'active'),
-            Expr.const_(true)),
+        Expr.binary('>=', Expr.member(Expr.param('u'), 'age'), Expr.const_(18)),
+        Expr.binary(
+            '==', Expr.member(Expr.param('u'), 'active'), Expr.const_(true)),
       );
       final defaultFrag = expr.accept(defaultTranslator);
       final postgresFrag = expr.accept(postgresTranslator);
@@ -212,10 +211,10 @@ void main() {
     test('Binary || (OR): emits `((A OR B))` on both dialects', () {
       final expr = Expr.binary(
         '||',
-        Expr.binary('==', Expr.member(Expr.param('u'), 'role'),
-            Expr.const_('admin')),
-        Expr.binary('==', Expr.member(Expr.param('u'), 'role'),
-            Expr.const_('owner')),
+        Expr.binary(
+            '==', Expr.member(Expr.param('u'), 'role'), Expr.const_('admin')),
+        Expr.binary(
+            '==', Expr.member(Expr.param('u'), 'role'), Expr.const_('owner')),
       );
       final defaultFrag = expr.accept(defaultTranslator);
       final postgresFrag = expr.accept(postgresTranslator);
@@ -257,8 +256,7 @@ void main() {
     test('Lambda: emits the body on both dialects', () {
       final expr = Expr.lambda(
         [Expr.param('u')],
-        Expr.binary('>=', Expr.member(Expr.param('u'), 'age'),
-            Expr.const_(18)),
+        Expr.binary('>=', Expr.member(Expr.param('u'), 'age'), Expr.const_(18)),
       );
       final defaultFrag = expr.accept(defaultTranslator);
       final postgresFrag = expr.accept(postgresTranslator);
@@ -308,10 +306,8 @@ void main() {
       );
       final defaultFrag = expr.accept(defaultTranslator);
       final postgresFrag = expr.accept(postgresTranslator);
-      expect(defaultFrag.sql,
-          '((INSTR(name, ?) > ?) AND active)');
-      expect(postgresFrag.sql,
-          '((STRPOS(name, ?) > ?) AND active)');
+      expect(defaultFrag.sql, '((INSTR(name, ?) > ?) AND active)');
+      expect(postgresFrag.sql, '((STRPOS(name, ?) > ?) AND active)');
     });
 
     test('Map literal: json_object (default) vs jsonb_build_object (Postgres)',
@@ -361,20 +357,18 @@ void main() {
           '&&',
           Expr.binary(
             '&&',
-            Expr.binary('>=',
-                Expr.member(Expr.param('u'), 'age'), Expr.const_(18)),
+            Expr.binary(
+                '>=', Expr.member(Expr.param('u'), 'age'), Expr.const_(18)),
             Expr.member(Expr.param('u'), 'active'),
           ),
-          Expr.binary('==',
-              Expr.member(Expr.param('u'), 'role'), Expr.const_('admin')),
+          Expr.binary(
+              '==', Expr.member(Expr.param('u'), 'role'), Expr.const_('admin')),
         ),
       );
       final defaultFrag = expr.accept(defaultTranslator);
       final postgresFrag = expr.accept(postgresTranslator);
-      expect(defaultFrag.sql,
-          '(((age >= ?) AND active) AND (role = ?))');
-      expect(postgresFrag.sql,
-          '(((age >= ?) AND active) AND (role = ?))');
+      expect(defaultFrag.sql, '(((age >= ?) AND active) AND (role = ?))');
+      expect(postgresFrag.sql, '(((age >= ?) AND active) AND (role = ?))');
       expect(defaultFrag.binds, [18, 'admin']);
     });
 
@@ -385,8 +379,8 @@ void main() {
           '>',
           Expr.binary(
             '*',
-            Expr.binary('+',
-                Expr.member(Expr.param('u'), 'age'), Expr.const_(1)),
+            Expr.binary(
+                '+', Expr.member(Expr.param('u'), 'age'), Expr.const_(1)),
             Expr.const_(2),
           ),
           Expr.const_(30),
@@ -399,7 +393,8 @@ void main() {
       expect(defaultFrag.binds, [1, 2, 30]);
     });
 
-    test('Mixed String.contains + arithmetic: only the INSTR/STRPOS part differs',
+    test(
+        'Mixed String.contains + arithmetic: only the INSTR/STRPOS part differs',
         () {
       final expr = Expr.lambda(
         [Expr.param('u')],
@@ -412,18 +407,16 @@ void main() {
           ),
           Expr.binary(
             '>=',
-            Expr.binary('+',
-                Expr.member(Expr.param('u'), 'age'), Expr.const_(1)),
+            Expr.binary(
+                '+', Expr.member(Expr.param('u'), 'age'), Expr.const_(1)),
             Expr.const_(18),
           ),
         ),
       );
       final defaultFrag = expr.accept(defaultTranslator);
       final postgresFrag = expr.accept(postgresTranslator);
-      expect(defaultFrag.sql,
-          '((INSTR(name, ?) > ?) AND ((age + ?) >= ?))');
-      expect(postgresFrag.sql,
-          '((STRPOS(name, ?) > ?) AND ((age + ?) >= ?))');
+      expect(defaultFrag.sql, '((INSTR(name, ?) > ?) AND ((age + ?) >= ?))');
+      expect(postgresFrag.sql, '((STRPOS(name, ?) > ?) AND ((age + ?) >= ?))');
       expect(defaultFrag.binds, ['a', 0, 1, 18]);
       expect(postgresFrag.binds, ['a', 0, 1, 18]);
     });
@@ -473,8 +466,8 @@ void main() {
         [Expr.param('u')],
         Expr.binary(
           '&&',
-          Expr.binary('>=',
-              Expr.member(Expr.param('u'), 'age'), Expr.const_(18)),
+          Expr.binary(
+              '>=', Expr.member(Expr.param('u'), 'age'), Expr.const_(18)),
           Expr.member(Expr.param('u'), 'active'),
         ),
       );

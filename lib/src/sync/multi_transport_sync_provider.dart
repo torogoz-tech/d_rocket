@@ -41,6 +41,7 @@ import 'dart:async';
 import 'sync_envelope.dart';
 import 'sync_provider.dart';
 import 'sync_transport.dart';
+import '../rest/cancel_token.dart';
 
 /// A [SyncProvider] that combines multiple
 /// transports.
@@ -143,16 +144,19 @@ class MultiTransportSyncProvider implements SyncProvider {
   }
 
   @override
-  Future<SyncEnvelope> syncAsync(SyncEnvelope envelope) async {
+  Future<SyncEnvelope> syncAsync(
+    SyncEnvelope envelope, {
+    CancelToken? cancelToken,
+  }) async {
     // Pull always uses polling. The push
     // transports (WS, SSE) only carry
     // server-pushed changes; they don't
     // accept client-initiated sync envelopes.
-    return polling.syncAsync(envelope);
+    return polling.syncAsync(envelope, cancelToken: cancelToken);
   }
 
   @override
-  Future<int> currentWatermarkAsync() async {
-    return polling.currentWatermarkAsync();
+  Future<int> currentWatermarkAsync({CancelToken? cancelToken}) async {
+    return polling.currentWatermarkAsync(cancelToken: cancelToken);
   }
 }

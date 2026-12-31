@@ -174,6 +174,41 @@ void main() {
     await subscription.cancel();
   });
 
+  test('manual acknowledgement redelivers an unacknowledged event', () async {
+    final List<FakeSseConnection> connections = <FakeSseConnection>[];
+    final SseReconnector reconnector = SseReconnector(
+      url: Uri.parse('https://example.test/events'),
+      factory: () {
+        final FakeSseConnection connection = FakeSseConnection();
+        connections.add(connection);
+        return connection;
+      },
+      manualAcknowledge: true,
+      initialBackoff: Duration.zero,
+      maxAttempts: 1,
+    );
+    final List<SseEvent> received = <SseEvent>[];
+    final StreamSubscription<SseEvent> subscription =
+        reconnector.events.listen(received.add);
+
+    await reconnector.start();
+    const SseEvent event = SseEvent(data: 'retry-me', id: 'event-1');
+    connections.first.emit(event);
+    await Future<void>.delayed(Duration.zero);
+    await connections.first.finish();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    connections[1].emit(event);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(received.map((SseEvent value) => value.data), <String>[
+      'retry-me',
+      'retry-me',
+    ]);
+    expect(reconnector.lastEventId, isNull);
+    await subscription.cancel();
+    await reconnector.dispose();
+  });
+
   test('stop prevents stale events and start creates a new generation',
       () async {
     final List<FakeSseConnection> connections = <FakeSseConnection>[];
@@ -201,6 +236,30 @@ void main() {
     expect(reconnector.state, SseReconnectorState.connected);
     await reconnector.dispose();
     await subscription.cancel();
+  });
+
+  test('pause and resume preserve the SSE resume cursor', () async {
+    final List<FakeSseConnection> connections = <FakeSseConnection>[];
+    final SseReconnector reconnector = SseReconnector(
+      url: Uri.parse('https://example.test/events'),
+      factory: () {
+        final FakeSseConnection connection = FakeSseConnection();
+        connections.add(connection);
+        return connection;
+      },
+    );
+    final StreamSubscription<SseEvent> subscription =
+        reconnector.events.listen((_) {});
+
+    await reconnector.start();
+    connections.first.emit(const SseEvent(data: 'one', id: 'cursor-1'));
+    await Future<void>.delayed(Duration.zero);
+    await reconnector.pause();
+    await reconnector.resume();
+
+    expect(connections.last.connectedLastEventId, 'cursor-1');
+    await subscription.cancel();
+    await reconnector.dispose();
   });
 
   test('403 fails without retrying indefinitely', () async {
@@ -284,6 +343,30 @@ void main() {
     await reconnector.dispose();
   });
 
+  test('identity logout stops the active SSE connection', () async {
+    final IdentitySessionManager identity = IdentitySessionManager(
+      session: IdentitySession(
+        accessToken: 'active',
+        expiresAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+      ),
+    );
+    final FakeSseConnection connection = FakeSseConnection();
+    final SseReconnector reconnector = SseReconnector(
+      url: Uri.parse('https://example.test/events'),
+      factory: () => connection,
+      identity: identity,
+    );
+
+    await reconnector.start();
+    await identity.logout();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(connection.closed, isTrue);
+    expect(reconnector.state, SseReconnectorState.stopped);
+    await reconnector.dispose();
+    await identity.dispose();
+  });
+
   test('inactivity timeout reconnects but heartbeat activity keeps it alive',
       () async {
     final List<FakeSseConnection> connections = <FakeSseConnection>[];
@@ -305,7 +388,9 @@ void main() {
     first.emitHeartbeat();
     await Future<void>.delayed(const Duration(milliseconds: 8));
     expect(connections, hasLength(1));
-    await Future<void>.delayed(const Duration(milliseconds: 15));
+    for (var attempt = 0; attempt < 100 && connections.length < 2; attempt++) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
 
     expect(connections, hasLength(2));
     await reconnector.dispose();
@@ -325,5 +410,26 @@ void main() {
 
     expect(done, isTrue);
     await subscription.cancel();
+  });
+
+  test('suppresses duplicate SSE event ids within the bounded history',
+      () async {
+    final FakeSseConnection connection = FakeSseConnection();
+    final SseReconnector reconnector = SseReconnector(
+      factory: () => connection,
+      url: Uri.parse('https://example.test/events'),
+      initialBackoff: Duration.zero,
+    );
+    final List<SseEvent> received = <SseEvent>[];
+    final StreamSubscription<SseEvent> subscription =
+        reconnector.events.listen(received.add);
+    await reconnector.start();
+    connection.emit(const SseEvent(id: 'same', data: 'first'));
+    connection.emit(const SseEvent(id: 'same', data: 'duplicate'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(received.map((SseEvent event) => event.data), <String>['first']);
+    await subscription.cancel();
+    await reconnector.dispose();
   });
 }

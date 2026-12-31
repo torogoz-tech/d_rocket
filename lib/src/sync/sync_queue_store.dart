@@ -34,6 +34,7 @@ import 'dart:convert';
 import '../orm/async_query_provider.dart';
 import 'sync_change.dart';
 import 'sync_change_type.dart';
+import 'sync_priority.dart';
 
 /// Backing store for the persistent sync queue.
 ///
@@ -82,9 +83,32 @@ class SyncQueueStore {
         change_type TEXT NOT NULL,
         payload_json TEXT,
         version INTEGER NOT NULL,
-        created_at INTEGER NOT NULL
+        created_at INTEGER NOT NULL,
+        priority INTEGER NOT NULL DEFAULT 0,
+        change_id TEXT
       )
     ''');
+    final List<Object?> columns = await _provider.selectAsync(
+      'PRAGMA table_info($tableName)',
+    );
+    final bool hasChangeId = columns.any((Object? row) {
+      if (row is! Map<Object?, Object?>) return false;
+      return row['name'] == 'change_id';
+    });
+    if (!hasChangeId) {
+      await _provider.executeAsync(
+        'ALTER TABLE $tableName ADD COLUMN change_id TEXT',
+      );
+    }
+    final bool hasPriority = columns.any((Object? row) {
+      if (row is! Map<Object?, Object?>) return false;
+      return row['name'] == 'priority';
+    });
+    if (!hasPriority) {
+      await _provider.executeAsync(
+        'ALTER TABLE $tableName ADD COLUMN priority INTEGER NOT NULL DEFAULT 0',
+      );
+    }
     _initialised = true;
   }
 
@@ -95,13 +119,12 @@ class SyncQueueStore {
   /// write). Returns the new row id.
   Future<int> enqueue(SyncChange change) async {
     await _ensureTable();
-    final String? payloadJson = change.payload == null
-        ? null
-        : jsonEncode(change.payload);
+    final String? payloadJson =
+        change.payload == null ? null : jsonEncode(change.payload);
     await _provider.executeAsync(
       'INSERT INTO $tableName '
-      '(table_name, pk, change_type, payload_json, version, created_at) '
-      'VALUES (?, ?, ?, ?, ?, ?)',
+      '(table_name, pk, change_type, payload_json, version, created_at, '
+      'priority, change_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       <Object?>[
         change.tableName,
         change.pk,
@@ -109,6 +132,8 @@ class SyncQueueStore {
         payloadJson,
         change.version,
         DateTime.now().millisecondsSinceEpoch,
+        change.priority.value,
+        change.changeId,
       ],
     );
     final int id = await _provider.lastInsertRowIdAsync();
@@ -125,18 +150,16 @@ class SyncQueueStore {
   Future<List<SyncChange>> loadAll() async {
     await _ensureTable();
     final List<Object?> rows = await _provider.selectAsync(
-      'SELECT table_name, pk, change_type, payload_json, version '
-      'FROM $tableName ORDER BY id ASC',
+      'SELECT table_name, pk, change_type, payload_json, version, change_id '
+      'FROM $tableName ORDER BY priority DESC, id ASC',
     );
     final List<SyncChange> out = <SyncChange>[];
     for (final Object? row in rows) {
       final Map<String, Object?> m = row! as Map<String, Object?>;
       final String typeName = m['change_type']! as String;
-      final Map<String, Object?>? payload =
-          m['payload_json'] == null
-              ? null
-              : jsonDecode(m['payload_json']! as String)
-                  as Map<String, Object?>;
+      final Map<String, Object?>? payload = m['payload_json'] == null
+          ? null
+          : jsonDecode(m['payload_json']! as String) as Map<String, Object?>;
       out.add(
         SyncChange(
           tableName: m['table_name']! as String,
@@ -146,6 +169,8 @@ class SyncQueueStore {
           ),
           payload: payload,
           version: m['version']! as int,
+          changeId: m['change_id'] as String?,
+          priority: SyncPriority((m['priority'] as num?)?.toInt() ?? 0),
         ),
       );
     }
@@ -160,6 +185,34 @@ class SyncQueueStore {
   Future<void> clearAll() async {
     await _ensureTable();
     await _provider.executeAsync('DELETE FROM $tableName');
+  }
+
+  /// Removes only the changes acknowledged by a successful sync envelope.
+  ///
+  /// Changes excluded by a replication filter remain durable and can be sent
+  /// by a later sync with a wider scope. Each delete is limited to one queue
+  /// row so identical changes are acknowledged in the same multiplicity in
+  /// which they were transmitted.
+  Future<void> removeChanges(Iterable<SyncChange> changes) async {
+    await _ensureTable();
+    for (final SyncChange change in changes) {
+      await _provider.executeAsync(
+        'DELETE FROM $tableName WHERE id = ('
+        'SELECT id FROM $tableName '
+        'WHERE table_name = ? AND pk = ? AND change_type = ? '
+        'AND version = ? AND '
+        '(change_id = ? OR (change_id IS NULL AND ? IS NULL)) '
+        'ORDER BY id ASC LIMIT 1)',
+        <Object?>[
+          change.tableName,
+          change.pk,
+          change.type.name,
+          change.version,
+          change.changeId,
+          change.changeId,
+        ],
+      );
+    }
   }
 
   /// Returns the number of rows currently in the

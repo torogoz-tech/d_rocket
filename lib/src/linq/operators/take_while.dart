@@ -32,7 +32,10 @@ extension TakeWhileOp<T> on IQueryable<T> {
   ///),
   ///).toList;
   /// ```
-  IQueryable<T> takeWhile_(Expr predicate) {
+  IQueryable<T> takeWhile_(Object predicate) {
+    if (predicate is bool Function(T)) {
+      return EnumerableQuery<T>(takeWhile(predicate));
+    }
     if (predicate is! LambdaExpr) {
       throw ArgumentError(
         'takeWhile_ predicate must be a LambdaExpr, got ${predicate.runtimeType}',

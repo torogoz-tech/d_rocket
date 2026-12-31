@@ -59,7 +59,7 @@ class NavigationPopulator {
   /// - [navigationName] — which navigation to populate
   /// (must match a [NavigationMeta.name] in
   /// [sourceMeta]).
-  /// - [targetDartType] — the runtime type of the
+  /// - `targetDartType` — the runtime type of the
   /// target entity (used to cast the row via
   /// `targetMeta.fromRow`).
   ///

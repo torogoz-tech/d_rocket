@@ -83,9 +83,13 @@ class ColumnMeta {
 /// Emit the `REFERENCES … [ON DELETE …]` SQL fragment
 /// for a [ColumnMeta] that is a foreign key. Returns
 /// the empty string for non-FK columns.
-String fkClause(ColumnMeta c) {
+String fkClause(ColumnMeta c, {bool quoteIdentifiers = true}) {
   if (!c.isForeignKey) return '';
-  final base = 'REFERENCES "${c.foreignTable}"("${c.foreignColumn}")';
+  final String table =
+      quoteIdentifiers ? '"${c.foreignTable}"' : '${c.foreignTable}';
+  final String column =
+      quoteIdentifiers ? '"${c.foreignColumn}"' : '${c.foreignColumn}';
+  final base = 'REFERENCES $table($column)';
   switch (c.onDelete) {
     case OnDeleteAction.cascade:
       return '$base ON DELETE CASCADE';

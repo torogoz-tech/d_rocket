@@ -29,7 +29,8 @@ class DeltaSync {
     }
     final Map<String, Object?> changed = <String, Object?>{};
     for (final MapEntry<String, Object?> entry in current.entries) {
-      if (!previous.containsKey(entry.key) || previous[entry.key] != entry.value) {
+      if (!previous.containsKey(entry.key) ||
+          previous[entry.key] != entry.value) {
         changed[entry.key] = entry.value;
       }
     }

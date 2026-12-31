@@ -86,8 +86,10 @@ void main() {
     test('imports d_rocket and the SQLite engine', () {
       final src = buildCheckWorkerSource('lib/db/entities.dart');
       expect(src, contains("package:d_rocket/d_rocket.dart"));
-      expect(src,
-          contains('package:d_rocket_engine_sqlite/d_rocket_engine_sqlite.dart'));
+      expect(
+          src,
+          contains(
+              'package:d_rocket_engine_sqlite/d_rocket_engine_sqlite.dart'));
       expect(src, contains('AutoMigrator'));
       expect(src, contains('SqliteQueryProvider'));
       expect(src, contains('computePendingDiff'));
@@ -194,9 +196,10 @@ void main() {
     });
 
     test('accepts a valid entities file (contains `entityMetas`)', () {
-      final f = File('${tmp.path}/entities.dart')..writeAsStringSync(
-            'final List entityMetas = [];',
-          );
+      final f = File('${tmp.path}/entities.dart')
+        ..writeAsStringSync(
+          'final List entityMetas = [];',
+        );
       expect(validateEntitiesFile(f.path), isNull);
     });
 

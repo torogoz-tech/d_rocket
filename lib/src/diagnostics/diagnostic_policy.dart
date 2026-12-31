@@ -73,9 +73,10 @@ class DiagnosticPolicy {
     if (value is List<Object?>) {
       return value.map<Object?>(redactMetadata).toList(growable: false);
     }
-    if (value is Map<Object?, Object?>) {
+    if (value is Map) {
       return <String, Object?>{
-        for (final MapEntry<Object?, Object?> entry in value.entries)
+        for (final MapEntry<Object?, Object?> entry
+            in value.entries.cast<MapEntry<Object?, Object?>>())
           entry.key.toString(): _isSensitiveField(entry.key.toString())
               ? redactedValue
               : redactMetadata(entry.value),
@@ -89,9 +90,10 @@ class DiagnosticPolicy {
     if (value is List<Object?>) {
       return value.map<Object?>(redactJson).toList(growable: false);
     }
-    if (value is Map<Object?, Object?>) {
+    if (value is Map) {
       return <String, Object?>{
-        for (final MapEntry<Object?, Object?> entry in value.entries)
+        for (final MapEntry<Object?, Object?> entry
+            in value.entries.cast<MapEntry<Object?, Object?>>())
           entry.key.toString(): _isSensitiveField(entry.key.toString())
               ? redactedValue
               : redactJson(entry.value),
@@ -102,8 +104,9 @@ class DiagnosticPolicy {
 
   bool _containsSensitiveField(Object? value) {
     if (value is List<Object?>) return value.any(_containsSensitiveField);
-    if (value is Map<Object?, Object?>) {
-      for (final MapEntry<Object?, Object?> entry in value.entries) {
+    if (value is Map) {
+      for (final MapEntry<Object?, Object?> entry
+          in value.entries.cast<MapEntry<Object?, Object?>>()) {
         if (_isSensitiveField(entry.key.toString()) ||
             _containsSensitiveField(entry.value)) {
           return true;
@@ -114,6 +117,7 @@ class DiagnosticPolicy {
   }
 
   bool _isSensitiveField(String key) =>
+      _containsIgnoreCase(sensitiveHeaders, key) ||
       _containsIgnoreCase(sensitiveBodyFields, key) ||
       _containsIgnoreCase(sensitiveQueryParameters, key);
 

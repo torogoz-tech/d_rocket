@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the selectMany_ method from the SelectManyOp extension, for the Dart programming language.">
+  <title>selectMany_ method - SelectManyOp extension - d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket.dart</a></li>
+    <li><a href="../../d_rocket/SelectManyOp.html">SelectManyOp<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">selectMany_&lt;<wbr><span class="type-parameter">TCollection</span>, <span class="type-parameter">TResult</span>&gt; method</li>
+  </ol>
+  <div class="self-name">selectMany_</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="d_rocket&#47;SelectManyOp-extension-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">selectMany_&lt;<wbr><span class="type-parameter">TCollection</span>, <span class="type-parameter">TResult</span>&gt;</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="../../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">TResult</span>&gt;</span></span>
+<span class="name ">selectMany_</span>&lt;<wbr><span class="type-parameter">TCollection</span>, <span class="type-parameter">TResult</span>&gt;(<wbr><ol class="parameter-list"> <li><span class="parameter" id="selectMany_-param-collectionSelector"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">collectionSelector</span>, {</span></li>
+<li><span class="parameter" id="selectMany_-param-resultSelector"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">resultSelector</span>, </span></li>
+</ol>})
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Projects each element into a collection and
+flattens the result.</p>
+<p>The <code>collectionSelector</code> is a single-parameter
+<a href="../../d_rocket/LambdaExpr-class.html">LambdaExpr</a> whose body must return an <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a>
+(the inner collection for that outer element).</p>
+<p>The optional <code>resultSelector</code> is a two-parameter
+<a href="../../d_rocket/LambdaExpr-class.html">LambdaExpr</a> (outer, inner) that maps each pair to
+the final result type. When omitted, the inner
+element type is used.</p>
+<p>Example:</p>
+<pre class="language-dart"><code class="language-dart">final allItems = orders
+.asQueryable
+.selectMany_`&lt;LineItem, LineItem&gt;`(
+Expr.lambda(
+[Expr.param('o')],
+Expr.member(Expr.param('o'), 'items'),
+))
+.toList;
+// → flat List&lt;LineItem&gt; with every line item
+//   from every order
+</code></pre>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">IQueryable&lt;TResult&gt; selectMany_&lt;TCollection, TResult&gt;(
+  Object collectionSelector, {
+  Object? resultSelector,
+}) {
+  if (collectionSelector is Iterable&lt;TCollection&gt; Function(T)) {
+    if (resultSelector == null) {
+      return EnumerableQuery&lt;TResult&gt;(
+        expand((T item) =&gt; collectionSelector(item).cast&lt;TResult&gt;()),
+      );
+    }
+    if (resultSelector is TResult Function(T, TCollection)) {
+      return EnumerableQuery&lt;TResult&gt;(
+        expand(
+          (T outer) =&gt; collectionSelector(outer).map(
+            (TCollection inner) =&gt; resultSelector(outer, inner),
+          ),
+        ),
+      );
+    }
+    throw ArgumentError(
+      &#39;selectMany_ resultSelector must be a closure with two parameters&#39;,
+    );
+  }
+  if (collectionSelector is! Expr) {
+    throw ArgumentError(
+      &#39;selectMany_ collectionSelector must be a closure or Expr&#39;,
+    );
+  }
+  if (collectionSelector is! LambdaExpr) {
+    throw ArgumentError(
+      &#39;selectMany_ collectionSelector must be a LambdaExpr, &#39;
+      &#39;got ${collectionSelector.runtimeType}&#39;,
+    );
+  }
+  final cs = collectionSelector;
+  if (cs.params.length != 1) {
+    throw ArgumentError(
+      &#39;selectMany_ collectionSelector must take exactly 1 &#39;
+      &#39;parameter, got ${cs.params.length}&#39;,
+    );
+  }
+  LambdaExpr? rs;
+  if (resultSelector != null) {
+    if (resultSelector is! LambdaExpr) {
+      throw ArgumentError(
+        &#39;selectMany_ resultSelector must be a LambdaExpr, &#39;
+        &#39;got ${resultSelector.runtimeType}&#39;,
+      );
+    }
+    rs = resultSelector;
+    if (rs.params.length != 2) {
+      throw ArgumentError(
+        &#39;selectMany_ resultSelector must take exactly 2 &#39;
+        &#39;parameters (outer, inner), got ${rs.params.length}&#39;,
+      );
+    }
+  }
+  return _SelectManyEnumerableQuery&lt;T, TCollection, TResult&gt;(
+    this,
+    cs,
+    rs,
+  );
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket</a></li>
+    <li><a href="../../d_rocket/SelectManyOp.html">SelectManyOp<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">selectMany_&lt;<wbr><span class="type-parameter">TCollection</span>, <span class="type-parameter">TResult</span>&gt; method</li>
+</ol>
+
+    <h5>SelectManyOp extension on <a href="../../d_rocket/IQueryable-class.html">IQueryable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

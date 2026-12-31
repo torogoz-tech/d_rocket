@@ -31,17 +31,17 @@ extension ElementOp<T> on IQueryable<T> {
   /// matching the optional [where] predicate.
   ///
   /// Throws [StateError] if no element matches.
-  T first_({Expr? where}) => _firstOrSingle(
+  T first_({Object? where}) => _firstOrSingle(
         this,
         where: where,
         opName: 'first_',
         requireExactlyOne: false,
         orDefault: false,
-      );
+      ) as T;
 
   /// Returns the first element of the source, or `null` if the source
   /// is empty (or no element matches the optional [where] predicate).
-  T? firstOrDefault_({Expr? where}) => _firstOrSingle<T?>(
+  T? firstOrDefault_({Object? where}) => _firstOrSingle<T?>(
         this,
         where: where,
         opName: 'firstOrDefault_',
@@ -54,18 +54,18 @@ extension ElementOp<T> on IQueryable<T> {
   ///
   /// Throws [StateError] if the source has zero or more than one
   /// matching element.
-  T single_({Expr? where}) => _firstOrSingle(
+  T single_({Object? where}) => _firstOrSingle(
         this,
         where: where,
         opName: 'single_',
         requireExactlyOne: true,
         orDefault: false,
-      );
+      ) as T;
 
   /// Returns the only element of the source, or `null` if there are
   /// zero matching elements. Throws [StateError] if there is more
   /// than one matching element.
-  T? singleOrDefault_({Expr? where}) => _firstOrSingle<T?>(
+  T? singleOrDefault_({Object? where}) => _firstOrSingle<T?>(
         this,
         where: where,
         opName: 'singleOrDefault_',
@@ -103,14 +103,31 @@ extension ElementOp<T> on IQueryable<T> {
 // ─── Internal helper ─────────────────────────────────────────────────
 
 T? _firstOrSingle<T>(
-  IQueryable source, {
-  Expr? where,
+  IQueryable<T> source, {
+  Object? where,
   required String opName,
   required bool requireExactlyOne,
   required bool orDefault,
 }) {
+  Object? result;
+  var found = false;
   String? paramName;
   Expr? body;
+  if (where is bool Function(T)) {
+    for (final T element in source) {
+      if (!where(element)) continue;
+      if (requireExactlyOne && found) {
+        throw StateError('$opName found more than one matching element');
+      }
+      result = element;
+      found = true;
+      if (!requireExactlyOne) return result as T?;
+    }
+    if (!found && !orDefault) {
+      throw StateError('$opName called on empty source');
+    }
+    return result as T?;
+  }
   if (where != null) {
     if (where is! LambdaExpr || where.params.length != 1) {
       throw ArgumentError(
@@ -120,8 +137,6 @@ T? _firstOrSingle<T>(
     paramName = where.params.first.name;
     body = where.body;
   }
-  Object? result;
-  var found = false;
   for (final e in source) {
     if (body == null || body.eval({paramName!: e}) == true) {
       if (requireExactlyOne && found) {

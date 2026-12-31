@@ -1,7 +1,7 @@
-/// Marca una clase abstracta como cliente HTTP tipado generado por
+/// Marks an abstract class as a generated typed HTTP client for
 /// `d_rocket_builder`.
 ///
-/// Ejemplo:
+/// Example:
 /// ```dart
 /// @RestClient(baseUrl: 'https://api.example.com')
 /// abstract class ApiClient {
@@ -10,15 +10,15 @@
 /// }
 /// ```
 class RestClient {
-  /// URL base aplicada a todos los métodos. Si es relativa, se combina
-  /// con la [baseUrl] del registry.
+  /// Base URL applied to every method. Relative URLs are combined with the
+  /// registry [baseUrl].
   final String baseUrl;
 
-  /// Headers aplicados a todos los métodos (se sobreescriben por
-  /// los headers de método o de parámetro).
+  /// Headers applied to every method. Method and parameter headers override
+  /// these values.
   final Map<String, String> headers;
 
-  /// Timeout por defecto para todas las llamadas.
+  /// Default timeout for every call.
   final Duration? timeout;
 
   const RestClient({
@@ -28,8 +28,8 @@ class RestClient {
   });
 }
 
-/// Prefijo de ruta aplicado a nivel de clase (estilo `[Route]` de
-/// ASP.NET Core).
+/// Route prefix applied at class level, similar to ASP.NET Core's
+/// `[Route]` attribute.
 ///
 /// ```dart
 /// @RestClient(baseUrl: 'https://api.x.com')
@@ -42,8 +42,8 @@ class RestClient {
 class Route {
   final String path;
 
-  /// Anula la `baseUrl` del registry. Útil cuando se necesita apuntar
-  /// a otro host para un cliente en particular.
+  /// Overrides the registry `baseUrl`, which is useful when one client must
+  /// target a different host.
   final String? baseUrl;
 
   const Route(this.path, {this.baseUrl});

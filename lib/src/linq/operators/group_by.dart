@@ -15,7 +15,7 @@ import '../i_queryable.dart';
 ///
 /// Implements [RecordLike] so that LINQ expressions can read the
 /// `key` and `length` (and any other user-defined property) via the
-/// standard [MemberAccessExpr] / [Expr.readField] machinery.
+/// standard [MemberAccessExpr] / `Expr.readField` machinery.
 abstract class IGrouping<TKey, T> extends Iterable<T> implements RecordLike {
   TKey get key;
 
@@ -46,10 +46,36 @@ extension GroupByOp<T> on IQueryable<T> {
   /// }
   /// ```
   IQueryable<IGrouping<TKey, T>> groupBy_<TKey>({
-    required Expr keySelector,
+    required Object keySelector,
   }) {
-    final lambda = _requireKey('groupBy_', keySelector);
+    if (keySelector is TKey Function(T)) {
+      return EnumerableQuery<IGrouping<TKey, T>>(
+        _groupByClosure(this, keySelector),
+      );
+    }
+    final lambda = _requireKey('groupBy_', keySelector as Expr);
     return EnumerableQuery<IGrouping<TKey, T>>(_groupBy(this, lambda));
+  }
+}
+
+Iterable<IGrouping<TKey, T>> _groupByClosure<T, TKey>(
+  Iterable<T> source,
+  TKey Function(T) keySelector,
+) sync* {
+  final Map<Object, List<T>> groups = <Object, List<T>>{};
+  final List<Object> order = <Object>[];
+  for (final T item in source) {
+    final Object key = keySelector(item) as Object;
+    final List<T>? values = groups[key];
+    if (values == null) {
+      groups[key] = <T>[item];
+      order.add(key);
+    } else {
+      values.add(item);
+    }
+  }
+  for (final Object key in order) {
+    yield _Grouping<TKey, T>(key as TKey, groups[key]!);
   }
 }
 

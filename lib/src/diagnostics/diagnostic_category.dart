@@ -7,4 +7,9 @@ enum DiagnosticCategory {
   sync,
   cache,
   realtime,
+  state,
+  identity,
+  security,
+  contracts,
+  operations,
 }

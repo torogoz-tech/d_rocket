@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the syncAsync method from the DbContext class, for the Dart programming language.">
+  <title>syncAsync method - DbContext class - d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket.dart</a></li>
+    <li><a href="../../d_rocket/DbContext-class.html">DbContext</a></li>
+    <li class="self-crumb">syncAsync method</li>
+  </ol>
+  <div class="self-name">syncAsync</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="d_rocket&#47;DbContext-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">syncAsync</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../d_rocket/SyncChange-class.html">SyncChange</a></span>&gt;</span></span>&gt;</span></span>
+<span class="name ">syncAsync</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="syncAsync-param-provider"><span class="type-annotation"><a href="../../d_rocket/SyncProvider-class.html">SyncProvider</a></span> <span class="parameter-name">provider</span>, {</span></li>
+<li><span class="parameter" id="syncAsync-param-clientId"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">clientId</span>, </span></li>
+<li><span class="parameter" id="syncAsync-param-stateStore"><span class="type-annotation"><a href="../../d_rocket/SyncStateStore-class.html">SyncStateStore</a>?</span> <span class="parameter-name">stateStore</span>, </span></li>
+<li><span class="parameter" id="syncAsync-param-retryPolicy"><span class="type-annotation"><a href="../../d_rocket/RetryPolicy-class.html">RetryPolicy</a>?</span> <span class="parameter-name">retryPolicy</span>, </span></li>
+<li><span class="parameter" id="syncAsync-param-onProgress"><span class="type-annotation">void</span> <span class="parameter-name">onProgress</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-"><span class="type-annotation"><a href="../../d_rocket/SyncProgress-class.html">SyncProgress</a></span></span></li>
+</ol>)?, </span></li>
+<li><span class="parameter" id="syncAsync-param-filters"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../d_rocket/SyncFilter-class.html">SyncFilter</a></span>&gt;</span></span> <span class="parameter-name">filters</span> = <span class="default-value">const &lt;SyncFilter&gt;[]</span>, </span></li>
+<li><span class="parameter" id="syncAsync-param-cancelToken"><span class="type-annotation"><a href="../../d_rocket/CancelToken-class.html">CancelToken</a>?</span> <span class="parameter-name">cancelToken</span>, </span></li>
+</ol>})
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>/ 5.11 / 5.12 / 5.16: orchestrator
+that:</p>
+<ol>
+<li>Push — sends the pending local
+changes (from <a href="../../d_rocket/DbContext/saveChangesAsync.html">saveChangesAsync</a> since
+the last sync) to the <code>provider</code>.</li>
+<li>Pull — receives the remote envelope
+(changes since <code>since</code>).</li>
+<li>Apply — applies the remote changes
+locally (LWW conflict resolution).</li>
+<li>Persist — if <code>stateStore</code> is
+provided, the new watermark is saved
+(so the next sync can resume from there).</li>
+<li>Retry — if <code>retryPolicy</code> is provided
+AND the round-trip fails, the orchestrator
+sleeps + retries (per the policy).</li>
+</ol>
+<p>The <code>clientId</code> is taken from
+<a href="../../d_rocket/DbContext/bootstrapSync.html">bootstrapSync</a> (if set), or from this
+parameter (legacy). It is mandatory in
+production — if neither is set, a
+<a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> is thrown.</p>
+<p>The pending queue is cleared only after a
+successful sync (so a failed sync retries
+on the next call).</p>
+<p>Returns the list of remote changes that
+were applied. The watermark is advanced on
+the provider side.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">Future&lt;List&lt;SyncChange&gt;&gt; syncAsync(
+  SyncProvider provider, {
+  String? clientId,
+  SyncStateStore? stateStore,
+  RetryPolicy? retryPolicy,
+  void Function(SyncProgress)? onProgress,
+  List&lt;SyncFilter&gt; filters = const &lt;SyncFilter&gt;[],
+  CancelToken? cancelToken,
+}) async {
+  SyncCancellation.throwIfCancelled(cancelToken);
+  &#47;&#47; (clientId): prefer the
+  &#47;&#47; bootstrap-set id; fall back to the
+  &#47;&#47; parameter; throw if neither is set.
+  final String? resolvedId = clientId ?? _clientId;
+  if (resolvedId == null) {
+    throw StateError(
+      &#39;ctx.syncAsync() requires a clientId. Either call &#39;
+      &#39;ctx.bootstrapSync(stateStore) first, or pass &#39;
+      &#39;clientId: \&#39;...\&#39; explicitly.&#39;,
+    );
+  }
+  final DateTime syncStarted = DateTime.now();
+  &#47;&#47; (push, fix-1.1.1): read the local
+  &#47;&#47; queue from the persistent store. We do
+  &#47;&#47; not trust the in-memory cache for this
+  &#47;&#47; read: a previous saveChangesAsync may have
+  &#47;&#47; committed a row that the cache does not
+  &#47;&#47; yet know about (e.g. after a process
+  &#47;&#47; restart that did not trigger
+  &#47;&#47; saveChangesAsync again). Reading from the
+  &#47;&#47; store also gives us a single, atomic
+  &#47;&#47; snapshot — `loadAll()` is one SELECT
+  &#47;&#47; statement, so we cannot see a partial
+  &#47;&#47; state of the queue.
+  final SyncQueueStore? store = queueStore;
+  final List&lt;SyncChange&gt; localChanges;
+  if (store != null) {
+    localChanges = await SyncCancellation.race(store.loadAll(), cancelToken);
+    &#47;&#47; Refresh the in-memory cache so a
+    &#47;&#47; subsequent `pendingSyncChanges` getter
+    &#47;&#47; sees the same set.
+    _pendingSyncChanges
+      ..clear()
+      ..addAll(localChanges);
+    queueHydrated = true;
+  } else {
+    &#47;&#47; Abstract-base path (e.g. unit tests
+    &#47;&#47; without a wired store): fall back to
+    &#47;&#47; the in-memory list.
+    localChanges = List&lt;SyncChange&gt;.of(_pendingSyncChanges);
+  }
+  &#47;&#47; (2.0.0): selective sync. Apply the
+  &#47;&#47; caller-supplied filters to the
+  &#47;&#47; local change queue. A change is
+  &#47;&#47; included iff every filter&#39;s
+  &#47;&#47; `matches` returns true (AND
+  &#47;&#47; composition — the ScopedSyncFilter
+  &#47;&#47; gives more control). Note: filtered-
+  &#47;&#47; out changes stay in the local queue
+  &#47;&#47; (we don&#39;t drain them) — they will be
+  &#47;&#47; picked up by a future sync with a
+  &#47;&#47; wider filter.
+  List&lt;SyncChange&gt; filteredChanges = localChanges;
+  if (filters.isNotEmpty) {
+    final int before = filteredChanges.length;
+    filteredChanges = localChanges
+        .where((c) =&gt; filters.every((f) =&gt; f.matches(c)))
+        .toList();
+    if (filteredChanges.length &lt; before) {
+      _emitProgress(
+        onProgress,
+        SyncProgress(
+          phase: SyncPhase.starting,
+          processed: before,
+          total: before,
+          message: &#39;filters removed ${before - filteredChanges.length} &#39;
+              &#39;change(s)&#39;,
+        ),
+      );
+    }
+  }
+  &#47;&#47; (2.0.0): bandwidth-aware. If
+  &#47;&#47; `autoSkipOnOffline` is set (the
+  &#47;&#47; default) and the device is offline,
+  &#47;&#47; we skip the round-trip and emit a
+  &#47;&#47; `done` event with an empty list.
+  &#47;&#47; The queue is NOT drained — the next
+  &#47;&#47; online sync will pick up the same
+  &#47;&#47; changes.
+  if (autoSkipOnOffline) {
+    final ConnectivityState state =
+        await SyncCancellation.race(connectivity.current(), cancelToken);
+    if (!state.isOnline) {
+      _emitProgress(
+        onProgress,
+        SyncProgress(
+          phase: SyncPhase.done,
+          processed: 0,
+          total: filteredChanges.length,
+          message: &#39;skipped: device is offline &#39;
+              &#39;(${state.networkType.name})&#39;,
+        ),
+      );
+      return &lt;SyncChange&gt;[];
+    }
+  }
+  &#47;&#47; (2.0.0): emit progress for the
+  &#47;&#47; &quot;starting&quot; + &quot;pushing&quot; phases. The
+  &#47;&#47; pushing phase is &quot;we have N local
+  &#47;&#47; changes to send&quot; — we emit one event
+  &#47;&#47; before the round-trip and one per
+  &#47;&#47; local change as it gets pushed.
+  &#47;&#47; Note: the actual byte-level push is
+  &#47;&#47; atomic from the provider&#39;s perspective
+  &#47;&#47; (it&#39;s one HTTP call), so the
+  &#47;&#47; per-change emit is symbolic — the
+  &#47;&#47; caller usually cares about the
+  &#47;&#47; applying phase more.
+  _emitProgress(
+    onProgress,
+    SyncProgress(
+      phase: SyncPhase.starting,
+      total: filteredChanges.length,
+      message: &#39;hydrating local queue&#39;,
+    ),
+  );
+  _emitProgress(
+    onProgress,
+    SyncProgress(
+      phase: SyncPhase.pushing,
+      processed: 0,
+      total: filteredChanges.length,
+      message: &#39;pushing ${filteredChanges.length} local change(s)&#39;,
+    ),
+  );
+  final int lastWatermark = _clientWatermark;
+  final SyncEnvelope envelope = SyncEnvelope(
+    clientId: resolvedId,
+    since: lastWatermark,
+    &#47;&#47; Only changes that pass the active replication scope may cross the
+    &#47;&#47; transport boundary. Filtered-out rows remain persisted locally and
+    &#47;&#47; are retried by a later sync with a wider scope.
+    changes: filteredChanges,
+  );
+  &#47;&#47; (retry): wrap the round-trip
+  &#47;&#47; in a retry loop. The policy decides when
+  &#47;&#47; (and whether) to retry. On success we break
+  &#47;&#47; out of the loop.
+  final RetryPolicy policy = retryPolicy ?? const NoRetryPolicy();
+  SyncEnvelope remote;
+  try {
+    remote = await _syncWithRetry(
+      provider,
+      envelope,
+      policy,
+      onProgress: onProgress,
+      cancelToken: cancelToken,
+    );
+  } catch (e, st) {
+    &#47;&#47; The retry policy exhausted its attempts
+    &#47;&#47; (or threw on a non-retryable error).
+    &#47;&#47; We do NOT drain the queue — the next
+    &#47;&#47; syncAsync call will retry the same
+    &#47;&#47; changes.
+    _emitProgress(
+      onProgress,
+      SyncProgress(
+        phase: SyncPhase.error,
+        processed: 0,
+        error: e,
+        stackTrace: st,
+        message: e.toString(),
+      ),
+    );
+    rethrow;
+  }
+  SyncCancellation.throwIfCancelled(cancelToken);
+  _emitProgress(
+    onProgress,
+    SyncProgress(
+      phase: SyncPhase.pulling,
+      processed: 0,
+      total: remote.changes.length,
+      message: &#39;received ${remote.changes.length} remote change(s)&#39;,
+    ),
+  );
+  &#47;&#47; (apply): for each remote
+  &#47;&#47; change, apply locally with last-write-wins.
+  &#47;&#47; (2.0.0): filters are also applied to
+  &#47;&#47; the remote changes — we only apply the
+  &#47;&#47; ones that pass the filter. The rest are
+  &#47;&#47; dropped (we don&#39;t store them locally
+  &#47;&#47; and we don&#39;t ask the server to re-send
+  &#47;&#47; them; this is the contract).
+  final List&lt;SyncChange&gt; applied = &lt;SyncChange&gt;[];
+  int conflictCount = 0;
+  int i = 0;
+  for (final SyncChange change in remote.changes) {
+    SyncCancellation.throwIfCancelled(cancelToken);
+    final bool keep =
+        filters.isEmpty || filters.every((f) =&gt; f.matches(change));
+    if (!keep) {
+      i++;
+      continue;
+    }
+    final SyncConflict? conflict = await _applyRemoteChange(change);
+    if (conflict != null) {
+      conflictCount++;
+      _lastSyncConflicts.add(conflict);
+    }
+    applied.add(change);
+    i++;
+    _emitProgress(
+      onProgress,
+      SyncProgress(
+        phase: SyncPhase.applying,
+        processed: applied.length,
+        total: remote.changes
+            .where(
+                (c) =&gt; filters.isEmpty || filters.every((f) =&gt; f.matches(c)))
+            .length,
+        message: &#39;applied $applied.length&#47;$i&#39;,
+      ),
+    );
+  }
+  &#47;&#47; (drain, fix-1.1.1): on a successful
+  &#47;&#47; sync, remove only the transmitted changes
+  &#47;&#47; from the persistent store (source of truth)
+  &#47;&#47; and refresh the in-memory cache. Filtered
+  &#47;&#47; changes remain queued for a later sync.
+  if (store != null) {
+    &#47;&#47; Queue acknowledgement is a durable commit. Do not race it against
+    &#47;&#47; cancellation: abandoning the Future could leave the SQLite mutation
+    &#47;&#47; running after the caller has been told that sync stopped.
+    SyncCancellation.throwIfCancelled(cancelToken);
+    await store.removeChanges(filteredChanges);
+    SyncCancellation.throwIfCancelled(cancelToken);
+    _pendingSyncChanges
+      ..clear()
+      ..addAll(await SyncCancellation.race(store.loadAll(), cancelToken));
+  } else {
+    _removeAcknowledgedChanges(filteredChanges);
+  }
+  _clientWatermark = remote.since;
+  &#47;&#47; (auto-persist): if the user
+  &#47;&#47; passed a state store, save the new
+  &#47;&#47; watermark so the next sync resumes from
+  &#47;&#47; there. We also save the clientId (it&#39;s
+  &#47;&#47; idempotent, but explicit).
+  if (stateStore != null) {
+    &#47;&#47; The watermark is another durable write. Let it finish before
+    &#47;&#47; observing cancellation so no background mutation is abandoned.
+    SyncCancellation.throwIfCancelled(cancelToken);
+    await stateStore.setWatermarkAsync(_clientWatermark);
+    SyncCancellation.throwIfCancelled(cancelToken);
+  }
+  _emitProgress(
+    onProgress,
+    SyncProgress(
+      phase: SyncPhase.done,
+      processed: applied.length,
+      total: applied.length,
+      message: &#39;sync complete: ${applied.length} change(s) applied&#39;,
+    ),
+  );
+  DrocketDiagnostics.instance.record(
+    DiagnosticEvent(
+      category: DiagnosticCategory.sync,
+      operation: &#39;sync.apply&#39;,
+      startedAt: syncStarted,
+      duration: DateTime.now().difference(syncStarted),
+      success: true,
+      metadata: &lt;String, Object?&gt;{
+        &#39;since&#39;: lastWatermark,
+        &#39;watermark&#39;: _clientWatermark,
+        &#39;uploaded&#39;: filteredChanges.length,
+        &#39;downloaded&#39;: remote.changes.length,
+        &#39;applied&#39;: applied.length,
+        &#39;conflicts&#39;: conflictCount,
+      },
+    ),
+  );
+  return applied;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket</a></li>
+    <li><a href="../../d_rocket/DbContext-class.html">DbContext</a></li>
+    <li class="self-crumb">syncAsync method</li>
+</ol>
+
+    <h5>DbContext class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

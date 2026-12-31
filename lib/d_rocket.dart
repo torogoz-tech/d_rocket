@@ -1,6 +1,6 @@
 /// 🚀 d_rocket — Dart's data rocket.
 ///
-/// `d_rocket` is a unified package for seven data-layer concerns
+/// `d_rocket` is a unified package for ten data-platform layers
 /// in Dart/Flutter applications:
 ///
 /// 1. LINQ-style queries — `IQueryable<T>` with deferred execution.
@@ -21,12 +21,16 @@
 /// with exponential backoff, sync triggers.
 /// 6. Realtime — WebSocket + SSE clients with codegen.
 /// 7. Forms — model-driven fields, bindings and validation.
+/// 8. Trust, Security & Operations — redaction, correlation and diagnostics.
+/// 9. Data Contracts — versioned metadata and compatibility tooling.
+/// 10. State & Presentation — framework-neutral resource lifecycle state.
 ///
 /// ## Status
 ///
-/// `d_rocket` is at 2.7.0 locally. Core and builder are
+/// `d_rocket` is at 3.0.0. Core and builder are
 /// coordinated; engine and optional package versions are
-/// tracked independently. All seven data layers are complete:
+/// tracked independently. The ten data-platform layers are complete, and the 3.0
+/// platform work adds Trust/Security/Operations, Data Contracts and State:
 /// LINQ, Serializer, REST
 /// (with wrap-around resilience + cancelable requests),
 /// ORM (engine-agnostic, three engines in 2.0: SQLite,
@@ -38,6 +42,28 @@
 library;
 
 export 'src/diagnostics/diagnostics.dart';
+export 'src/contracts/transport_contract.dart';
+export 'src/contracts/transport_contract_kind.dart';
+export 'src/health/health.dart';
+export 'src/identity/identity.dart';
+
+// ─── Layer 10: State & Presentation ────────────────────────────────
+// Framework-neutral state orchestration. This layer owns operation
+// ordering, stale-result rejection and lifecycle safety without depending
+// on Flutter, Bloc, Riverpod or Provider.
+export 'src/state/resource_controller.dart';
+export 'src/state/resource_state_controller.dart';
+export 'src/state/resource_cancellation.dart';
+export 'src/state/resource_state.dart';
+export 'src/state/resource_status.dart';
+export 'src/state/resource_stream_controller.dart';
+export 'src/state/rest_resource_controller.dart';
+export 'src/state/sync_resource_controller.dart';
+export 'src/state/form_resource_controller.dart';
+export 'src/state/rest_query_resource_controller.dart';
+export 'src/state/orm_resource_controller.dart';
+export 'src/state/realtime_resource_controller.dart';
+export 'src/sync/sync_conflict.dart';
 
 // ─── Layer 7: Model-driven forms ─────────────────────────────────────
 //
@@ -51,6 +77,7 @@ export 'src/form/form_submit_state.dart';
 // ─── Layer 3: LINQ-style queries ─────────────────────────────────────
 export 'src/linq/linq.dart';
 export 'src/linq/record.dart';
+export 'src/linq/closure_translator.dart';
 
 // ─── Layer 1: Serialization (absorbed from d_serializer 1.3.0) ──────
 //
@@ -92,6 +119,7 @@ export 'src/transport/transport_response_context.dart';
 export 'src/transport/transport_response_decision.dart';
 export 'src/transport/transport_retry_exception.dart';
 export 'src/transport/transport_streaming_client.dart';
+export 'src/transport/resumable_download_client.dart';
 
 // ─── Layer 4: ORM (engine-agnostic in 2.0) ────────────────
 //
@@ -149,6 +177,7 @@ export 'src/linq/operators/lookup.dart';
 // translation bits live in the engine.
 export 'src/linq/sql/sql_dialect.dart';
 export 'src/linq/sql/sql_fragment.dart';
+export 'src/linq/sql/sql_identifier.dart';
 export 'src/linq/sql/sql_translator.dart';
 //: the legacy sync query provider contract.
 // Engines that have a synchronous query

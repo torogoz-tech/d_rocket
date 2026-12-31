@@ -74,7 +74,7 @@ extend the framework.
 The runtime is split into two tiers in 2.0.0:
 
 * **Core** (`d_rocket`) — engine-agnostic. Contains all
-  seven layers, the `DbEngine` contract, the `SqlDialect`
+  ten layers, the `DbEngine` contract, the `SqlDialect`
   contract, the `EngineRegistry`, and the
   `AsyncQueryProvider` interface. No DB driver dependency.
 * **Engines** (one package per engine) — implements
@@ -134,7 +134,7 @@ and the provider rewrites on emit). Adding a new
 engine (e.g. MySQL for 2.2.0) means implementing
 `DbEngine` + `AsyncQueryProvider` + `SqlDialect`.
 
-## The seven layers, internally
+## The ten layers, internally
 
 Each layer in `d_rocket` is a focused module with a
 clean contract to the others. Cross-layer dependencies
@@ -488,7 +488,9 @@ generated files are up-to-date with
 
 ## Future directions
 
-The framework is at 2.7.0 locally. Future directions include:
+The framework is at 3.0.0 locally. The primary architecture is closed at ten
+layers. Future work should normally be delivered as improvements, adapters,
+engine parity, performance, security hardening, compatibility or tooling:
 
 - **`d_rocket_admin`** — a Flutter web admin UI
   on top of the engine.

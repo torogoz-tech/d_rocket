@@ -75,7 +75,8 @@ class CancelToken {
   /// `http.Request` so the socket is closed
   /// immediately. Library users typically do NOT
   /// set this directly.
-  void Function(String reason)? _onCancel;
+  final List<void Function(String reason)> _onCancelCallbacks =
+      <void Function(String reason)>[];
 
   /// Cancels any [HttpClient.execute] call that
   /// has this token attached. Idempotent (second
@@ -86,7 +87,10 @@ class CancelToken {
     _cancelled = true;
     _reason = reason;
     _cancelledCompleter.complete(reason);
-    _onCancel?.call(reason);
+    for (final void Function(String reason) callback
+        in List<void Function(String reason)>.of(_onCancelCallbacks)) {
+      callback(reason);
+    }
   }
 
   /// (internal): register the cancel
@@ -97,14 +101,16 @@ class CancelToken {
   ///
   /// Library users do NOT need to call this — it's
   /// part of the HttpClient contract.
-  void onCancel(void Function(String reason)? cb) {
+  void Function() onCancel(void Function(String reason)? cb) {
     if (_cancelled) {
       // Cancel already fired; invoke the callback
       // synchronously so the client can react.
       cb?.call(_reason ?? 'cancelled');
-      return;
+      return () {};
     }
-    _onCancel = cb;
+    if (cb == null) return () {};
+    _onCancelCallbacks.add(cb);
+    return () => _onCancelCallbacks.remove(cb);
   }
 }
 

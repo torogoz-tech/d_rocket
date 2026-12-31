@@ -8,24 +8,9 @@
 /// wraps it and routes requests by tenant.
 library;
 
-/// A tenant identifier.
-class TenantId {
-  /// Creates a [TenantId] from a string.
-  const TenantId(this.value);
-
-  /// The string value (e.g. `'acme-corp'`).
-  final String value;
-
-  @override
-  bool operator ==(Object other) =>
-      other is TenantId && other.value == value;
-
-  @override
-  int get hashCode => value.hashCode;
-
-  @override
-  String toString() => 'TenantId($value)';
-}
+import '../identity/identity_logout_registration.dart';
+import '../identity/identity_session_manager.dart';
+import 'tenant_id.dart';
 
 /// A map of `TenantId -> value`. The
 /// [MultiTenantSyncStateStore] wraps a
@@ -35,9 +20,15 @@ class MultiTenantSyncStateStore<S> {
   /// Creates a [MultiTenantSyncStateStore]
   /// that uses [factory] to create a new
   /// [S] for each tenant.
-  MultiTenantSyncStateStore(S Function(TenantId) factory) : _factory = factory;
+  MultiTenantSyncStateStore(
+    S Function(TenantId) factory, {
+    IdentitySessionManager? identity,
+  }) : _factory = factory {
+    _identityRegistration = identity?.registerLogoutHandler(clear);
+  }
 
   final S Function(TenantId) _factory;
+  IdentityLogoutRegistration? _identityRegistration;
   final Map<TenantId, S> _stores = <TenantId, S>{};
 
   /// The store for [tenant], creating it if
@@ -49,4 +40,18 @@ class MultiTenantSyncStateStore<S> {
   /// The number of tenants currently
   /// tracked.
   int get tenantCount => _stores.length;
+
+  /// Removes all tenant-scoped state, including state retained in memory.
+  ///
+  /// This must be called on logout or account switching when the values may
+  /// contain user or tenant data. Pass an [IdentitySessionManager] to the
+  /// constructor to register this cleanup automatically.
+  void clear() => _stores.clear();
+
+  /// Unregisters the identity callback and clears all tenant state.
+  Future<void> dispose() async {
+    _identityRegistration?.dispose();
+    _identityRegistration = null;
+    clear();
+  }
 }

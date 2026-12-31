@@ -1,4 +1,4 @@
-/// Verbo HTTP. Cada subclase se mapea a un `HttpMethod` específico.
+/// HTTP verb. Each annotation maps to one specific `HttpMethod` value.
 ///
 /// ```dart
 /// @HttpGet // GET /resource
@@ -11,7 +11,7 @@
 sealed class HttpVerb {
   final String path;
 
-  /// Headers extra para este método (se combinan con los de clase).
+  /// Extra headers for this method, merged with class-level headers.
   final Map<String, String> headers;
 
   const HttpVerb(this.path, [this.headers = const <String, String>{}]);
@@ -46,7 +46,7 @@ class HttpOptions extends HttpVerb {
       [super.path = '', super.headers = const <String, String>{}]);
 }
 
-/// Atajo para serializar verbos en strings.
+/// Converts an HTTP verb annotation to its wire-format string.
 String httpVerbToString(HttpVerb verb) {
   if (verb is HttpGet) return 'GET';
   if (verb is HttpPost) return 'POST';

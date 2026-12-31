@@ -6,8 +6,8 @@ classes as typed realtime clients. The codegen
 a private `_$<ClassName>` that extends
 `IOWebSocketClient` (for WebSocket) or
 `HttpSseClient` (for SSE). The generated class
-exposes typed `send<TExtendsEvent>(name, payload)`
-and `Stream<TExtendsEvent> on<TEvent>(name)` methods
+exposes typed `send<Name>(payload)`
+and `Stream<T> on<Name>()` methods
 for every event name the user declared.
 
 The realtime layer reuses the serializer registry
@@ -31,6 +31,8 @@ common consumer of a realtime stream in the
 - [`WebSocketConnection` and `IOWebSocketClient`](#websocketconnection-and-iowebsocketclient)
 - [`SseConnection` and `HttpSseClient`](#sseconnection-and-httpsseclient)
 - [`WebSocketReconnector`](#websocketreconnector)
+- [Typed channels, acknowledgements and presence](#typed-channels-acknowledgements-and-presence)
+- [Duplicate delivery protection](#duplicate-delivery-protection)
 - [`WebSocketMessage` and `SseEvent`](#websocketmessage-and-sseevent)
 - [Web target — `IOWebSocketClient` browser stub](#web-target--iowebsocketclient-browser-stub)
 - [Use in a `SyncProvider.pull` (Layer 5)](#use-in-a-syncproviderpull)
@@ -86,8 +88,8 @@ const WebSocketClient({
 |---|---|---|
 | `url` | (required) | The `wss://` URL to connect to. |
 | `headers` | `{}` | Default headers (sent on the `Connection: Upgrade` request, e.g. for auth). |
-| `sendEventNames` | `[]` | The typed-events the user wants to send. The codegen generates `send<TExtendsEvent>(name, payload)` for each. |
-| `receiveEventNames` | `[]` | The typed-events the user wants to receive. The codegen generates `Stream<TExtendsEvent> on<TEvent>(name)` for each. |
+| `sendEventNames` | `[]` | The typed-events the user wants to send. The codegen generates `send<TExtendsEvent>(payload)` for each. |
+| `receiveEventNames` | `[]` | The typed-events the user wants to receive. The codegen generates `Stream<TExtendsEvent> on<TEvent>()` for each. |
 | `reconnectBackoffSeconds` | `1` | Initial backoff for the `WebSocketReconnector` wrapper. The actual delay doubles on every attempt (1s, 2s, 4s, 8s, 16s) up to `maxAttempts` (default 5). |
 
 The low-level `WebSocketReconnector` also accepts an optional
@@ -158,6 +160,81 @@ late events from the previous connection. `dispose()` also closes public
 streams. The `inactivityTimeout` timer considers both events and SSE comments
 used as heartbeats.
 
+For application lifecycle integration, call `pause()` when the owner leaves
+the foreground and `resume()` when it returns. Pausing closes the active
+transport without discarding the SSE resume cursor or bounded duplicate
+history. `dispose()` remains permanent.
+
+### Typed channels, acknowledgements and presence
+
+The core also exposes transport-neutral typed channel and room contracts. They
+do not select a broker or protocol; a WebSocket, SSE or broker adapter can map
+its wire operations to these contracts while preserving the same application
+semantics:
+
+```dart
+final channel = RealtimeChannel<OrderEvent>(
+  name: 'orders',
+  capacity: 256,
+  authorize: (operation) => session.canUseRealtime(operation),
+);
+
+channel.messages.listen((message) async {
+  await repository.save(message.payload);
+  await message.ack(); // pending until the consumer finishes processing
+});
+
+await channel.deliver(event, id: event.id, metadata: {'source': 'sse'});
+
+final presence = RealtimePresenceTracker(room: 'support');
+presence.upsert(user.id, metadata: {'role': user.role});
+presence.snapshots.listen((snapshot) => renderMembers(snapshot.members));
+presence.leave(user.id);
+```
+
+`RealtimeChannel` bounds unacknowledged messages, rejects duplicate IDs and
+checks authorization independently for each `publish` or `deliver` operation.
+`RealtimePresenceTracker` emits immutable room snapshots and is deliberately
+protocol-neutral. These contracts provide the delivery and presence guarantees
+the transport can support; they do not claim to implement Socket.IO, MQTT or a
+broker-specific protocol.
+
+The generated application registry also exposes versioned
+`TransportContract` metadata for annotated SSE and WebSocket clients. The
+metadata is derived from the same client annotations as the generated runtime
+code, so release tooling can inspect URLs and event names without a duplicate
+transport declaration.
+
+### Duplicate delivery protection
+
+`SseReconnector` deduplicates events with a non-null SSE `id` by default. The
+history is bounded by `maxRememberedEventIds` (1024 by default), so an
+unbounded event-ID set is never retained in memory. Call
+`clearRememberedEventIds()` when the application has deliberately changed the
+server-side event history or tenant context. This history is separate from the
+`Last-Event-ID` resume cursor.
+
+For WebSocket streams, deduplication is opt-in because a WebSocket payload has
+no universal event-ID field. Supply `messageId` to extract a stable ID and set
+`maxRememberedMessageIds` when constructing `WebSocketReconnector`:
+
+```dart
+final stream = WebSocketReconnector(
+  factory: IOWebSocketClient.new,
+  url: Uri.parse('wss://api.example.com/events'),
+  messageId: (message) => message.isText
+      ? jsonDecode(message.text!)['id'] as String?
+      : null,
+  maxRememberedMessageIds: 2048,
+);
+
+stream.clearRememberedMessageIds();
+```
+
+Only messages with a non-null extracted ID are filtered. Payloads without an
+ID continue to be delivered, and the bounded history is not a replacement for
+application-level acknowledgement or server-side replay semantics.
+
 ## Generated event API
 
 The codegen reads the user's `@Serializable` classes
@@ -168,22 +245,14 @@ and emits:
 ```dart
 class _$ChatClient extends IOWebSocketClient {
   // Per receiveEventName:
-  Stream<MessageEvent> onMessage() {
-    return messages
-        .where((m) => m.isText)
-        .map((m) => Serializer.fromDynamic<MessageEvent>(jsonDecode(m.text!)))
-        .where((m) => /* discriminator matches 'message' */)
-        .asBroadcastStream();
-  }
-  // ...
+  Stream<MessageEvent> onMessage() => messages
+      .where((message) => RealtimeEventCodec.matches(message, 'message'))
+      .map(RealtimeEventCodec.decode<MessageEvent>)
+      .asBroadcastStream();
 
   // Per sendEventName:
-  Future<void> sendChat(ChatEvent payload) async {
-    await send(WebSocketMessage.text(jsonEncode({
-      'event': 'chat',
-      'payload': Serializer.toJson(payload),
-    })));
-  }
+  Future<void> sendChat(ChatEvent payload) =>
+      send(RealtimeEventCodec.encode<ChatEvent>('chat', payload));
 }
 ```
 
@@ -199,6 +268,16 @@ framework guarantees:
   `Future<void> send<Name>(T payload)` method
   that serializes through the `Serializer`
   registry and sends the JSON envelope.
+
+The generated implementation also includes an extension for the annotated
+abstract client. This means the consumer can call `client.sendChat(payload)`
+and `client.onMessage()` directly without repeating those method declarations
+in the abstract contract. The implementation class and extension share the
+same transport, serializer registry and event-name filter.
+
+For SSE, the same `on<Name>()` convention filters the SSE `event` field and
+deserializes the JSON `data` field. SSE remains one-way, so it does not emit
+send methods.
 
 ## `WebSocketConnection` and `IOWebSocketClient`
 
@@ -397,6 +476,9 @@ await for (final msg in reconnector.messages) {
 | `lastCloseCode` / `lastCloseReason` | Optional peer close details from transports that expose them. |
 | `start()` | Tries `maxAttempts` times with exponential backoff; re-throws on exhaustion. |
 | `stop()` / `dispose()` | Cancel retries, timers and subscriptions; close the connection. `start()` can be called again after `stop()`. |
+| `pause()` / `resume()` | Pause transport activity for lifecycle changes, then resume with the preserved delivery state. |
+| `messageId` | Optional stable-ID extractor used for bounded WebSocket duplicate suppression. |
+| `clearRememberedMessageIds()` | Clears the WebSocket duplicate history without changing the connection. |
 
 ### Behaviour and limitations
 
@@ -618,3 +700,14 @@ registers itself in the central
 `initializeD()` via a `register<X>Client` call.
 The user obtains a fully-wired instance via the
 generated accessor.
+## Manual SSE acknowledgement
+
+`SseReconnector(manualAcknowledge: true)` provides at-least-once delivery for
+identified events. The reconnector does not advance `Last-Event-ID` until the
+consumer calls `acknowledge(event)` or `acknowledgeEventId(id)`. If the stream
+disconnects first, the server may replay the event and d_rocket delivers that
+replay instead of discarding it as a duplicate. This lets the consumer commit
+its own durable work before advancing the cursor.
+
+With the default `manualAcknowledge: false`, identified events advance the
+cursor immediately and the bounded duplicate history suppresses repeated ids.

@@ -114,8 +114,8 @@ abstract class DbContext {
   /// `dbSet<T>` for a given `T`.
   final Map<Type, Object> _dbSets = <Type, Object>{};
 
-  /// Persistent backing store for
-  /// [\_pendingSyncChanges]. Set in the constructor
+  /// Persistent backing store for the pending sync changes. Set in the
+  /// constructor
   /// of the concrete `\_SqliteRocketContext`;
   /// left null in the abstract base so unit tests
   /// that instantiate `DbContext` directly do not
@@ -129,7 +129,7 @@ abstract class DbContext {
   SyncQueueStore? queueStore;
 
   /// Builder for a `DbSet<T>`. Subclasses override
-  /// [createDbSet] to customise the underlying storage
+  /// `createDbSet` to customise the underlying storage
   /// connection (or, in the MVP, just delegate to the
   /// default).
   DbSet<T> createDbSet<T>(EntityMeta Function() metaAccessor);
@@ -139,7 +139,7 @@ abstract class DbContext {
   /// the cached instance.
   ///
   ///: if the surrounding [DbContext]
-  /// subclass has set [sqliteProvider], the freshly
+  /// subclass has set its SQLite provider, the freshly
   /// constructed `DbSet` is wired to it via
   /// `DbSet.attachSqliteProvider`. This enables
   /// `dbSet.asQueryable` to build a [Queryable]
@@ -164,7 +164,7 @@ abstract class DbContext {
   ///
   /// The [hierarchy] list is used by the runtime to
   /// look up the right `DbSet` at `saveChanges` time
-  ///: looks up the [EntityMeta] for [T] in
+  ///: looks up the entity metadata for `T` in
   /// the global [EntityRegistry] populated by
   /// `initializeD` (emitted by `d_rocket_builder`).
   /// Concrete on the base class — subclasses don't need
@@ -899,11 +899,10 @@ abstract class DbContext {
   /// source of truth: a crash between
   /// [saveChangesAsync] and [syncAsync] does not
   /// lose queued changes. The cache is hydrated
-  /// lazily on first access (see
-  /// [_ensureQueueHydrated]).
+  /// lazily on first access through the queue hydration helper.
   final List<SyncChange> _pendingSyncChanges = <SyncChange>[];
 
-  /// helper: hydrates [\_pendingSyncChanges] from
+  /// helper: hydrates the pending sync changes from
   /// the persistent [SyncQueueStore] the first
   /// time it is needed. Subsequent calls are
   /// no-ops (set a flag on completion). Called
@@ -913,7 +912,7 @@ abstract class DbContext {
   ///
   /// Named without the leading underscore so
   /// subclasses in other files can call it (it
-  /// is overridden by `\_SqliteRocketContext`
+  /// is overridden by the SQLite context
   /// where applicable).
   Future<void> ensureQueueHydrated() async {
     if (queueHydrated) return;
@@ -934,7 +933,7 @@ abstract class DbContext {
   /// persistent store on first access (so the
   /// queue is consistent across app restarts).
   /// The hydration is awaited transparently by
-  /// [Db.pendingSyncChanges] (the consumer-facing
+  /// `Db.pendingSyncChanges` (the consumer-facing
   /// wrapper); calling this getter directly from
   /// inside the context returns whatever the
   /// in-memory cache holds at the time, which
@@ -942,6 +941,19 @@ abstract class DbContext {
   /// construction.
   List<SyncChange> get pendingSyncChanges =>
       List<SyncChange>.unmodifiable(_pendingSyncChanges);
+
+  /// Clears pending local mutations from memory and, when configured, from
+  /// the persistent SQLite queue.
+  ///
+  /// This is intentionally explicit. Applications may call it from a logout
+  /// callback when their policy requires discarding unsent user-scoped work;
+  /// d_rocket never deletes offline mutations implicitly on authentication
+  /// changes.
+  Future<void> clearPendingSyncChangesAsync() async {
+    await queueStore?.clearAll();
+    _pendingSyncChanges.clear();
+    queueHydrated = true;
+  }
 
   /// (state): the active sync
   /// triggers. Started by [startSyncTriggers]
@@ -1017,6 +1029,7 @@ abstract class DbContext {
     SyncStateStore store, {
     bool forceNewId = false,
   }) async {
+    _lastSyncConflicts = <SyncConflict>[];
     String? id = forceNewId ? null : await store.getClientIdAsync();
     if (id == null) {
       id = 'client-${DateTime.now().millisecondsSinceEpoch}'
@@ -1074,7 +1087,9 @@ abstract class DbContext {
     RetryPolicy? retryPolicy,
     void Function(SyncProgress)? onProgress,
     List<SyncFilter> filters = const <SyncFilter>[],
+    CancelToken? cancelToken,
   }) async {
+    SyncCancellation.throwIfCancelled(cancelToken);
     // (clientId): prefer the
     // bootstrap-set id; fall back to the
     // parameter; throw if neither is set.
@@ -1102,7 +1117,7 @@ abstract class DbContext {
     final SyncQueueStore? store = queueStore;
     final List<SyncChange> localChanges;
     if (store != null) {
-      localChanges = await store.loadAll();
+      localChanges = await SyncCancellation.race(store.loadAll(), cancelToken);
       // Refresh the in-memory cache so a
       // subsequent `pendingSyncChanges` getter
       // sees the same set.
@@ -1155,7 +1170,8 @@ abstract class DbContext {
     // online sync will pick up the same
     // changes.
     if (autoSkipOnOffline) {
-      final ConnectivityState state = await connectivity.current();
+      final ConnectivityState state =
+          await SyncCancellation.race(connectivity.current(), cancelToken);
       if (!state.isOnline) {
         _emitProgress(
           onProgress,
@@ -1203,7 +1219,10 @@ abstract class DbContext {
     final SyncEnvelope envelope = SyncEnvelope(
       clientId: resolvedId,
       since: lastWatermark,
-      changes: localChanges,
+      // Only changes that pass the active replication scope may cross the
+      // transport boundary. Filtered-out rows remain persisted locally and
+      // are retried by a later sync with a wider scope.
+      changes: filteredChanges,
     );
     // (retry): wrap the round-trip
     // in a retry loop. The policy decides when
@@ -1217,6 +1236,7 @@ abstract class DbContext {
         envelope,
         policy,
         onProgress: onProgress,
+        cancelToken: cancelToken,
       );
     } catch (e, st) {
       // The retry policy exhausted its attempts
@@ -1236,6 +1256,7 @@ abstract class DbContext {
       );
       rethrow;
     }
+    SyncCancellation.throwIfCancelled(cancelToken);
     _emitProgress(
       onProgress,
       SyncProgress(
@@ -1257,13 +1278,18 @@ abstract class DbContext {
     int conflictCount = 0;
     int i = 0;
     for (final SyncChange change in remote.changes) {
+      SyncCancellation.throwIfCancelled(cancelToken);
       final bool keep =
           filters.isEmpty || filters.every((f) => f.matches(change));
       if (!keep) {
         i++;
         continue;
       }
-      if (await _applyRemoteChange(change)) conflictCount++;
+      final SyncConflict? conflict = await _applyRemoteChange(change);
+      if (conflict != null) {
+        conflictCount++;
+        _lastSyncConflicts.add(conflict);
+      }
       applied.add(change);
       i++;
       _emitProgress(
@@ -1280,15 +1306,23 @@ abstract class DbContext {
       );
     }
     // (drain, fix-1.1.1): on a successful
-    // sync, clear both the persistent store
-    // (source of truth) and the in-memory cache.
-    // The two are kept in lockstep so that a
-    // subsequent `pendingSyncChanges` getter
-    // returns the empty list.
+    // sync, remove only the transmitted changes
+    // from the persistent store (source of truth)
+    // and refresh the in-memory cache. Filtered
+    // changes remain queued for a later sync.
     if (store != null) {
-      await store.clearAll();
+      // Queue acknowledgement is a durable commit. Do not race it against
+      // cancellation: abandoning the Future could leave the SQLite mutation
+      // running after the caller has been told that sync stopped.
+      SyncCancellation.throwIfCancelled(cancelToken);
+      await store.removeChanges(filteredChanges);
+      SyncCancellation.throwIfCancelled(cancelToken);
+      _pendingSyncChanges
+        ..clear()
+        ..addAll(await SyncCancellation.race(store.loadAll(), cancelToken));
+    } else {
+      _removeAcknowledgedChanges(filteredChanges);
     }
-    _pendingSyncChanges.clear();
     _clientWatermark = remote.since;
     // (auto-persist): if the user
     // passed a state store, save the new
@@ -1296,7 +1330,11 @@ abstract class DbContext {
     // there. We also save the clientId (it's
     // idempotent, but explicit).
     if (stateStore != null) {
+      // The watermark is another durable write. Let it finish before
+      // observing cancellation so no background mutation is abandoned.
+      SyncCancellation.throwIfCancelled(cancelToken);
       await stateStore.setWatermarkAsync(_clientWatermark);
+      SyncCancellation.throwIfCancelled(cancelToken);
     }
     _emitProgress(
       onProgress,
@@ -1317,7 +1355,7 @@ abstract class DbContext {
         metadata: <String, Object?>{
           'since': lastWatermark,
           'watermark': _clientWatermark,
-          'uploaded': localChanges.length,
+          'uploaded': filteredChanges.length,
           'downloaded': remote.changes.length,
           'applied': applied.length,
           'conflicts': conflictCount,
@@ -1325,6 +1363,28 @@ abstract class DbContext {
       ),
     );
     return applied;
+  }
+
+  void _removeAcknowledgedChanges(List<SyncChange> acknowledged) {
+    final Map<String, int> counts = <String, int>{};
+    for (final SyncChange change in acknowledged) {
+      counts.update(
+        change.idempotencyKey,
+        (int count) => count + 1,
+        ifAbsent: () => 1,
+      );
+    }
+    _pendingSyncChanges.removeWhere((SyncChange change) {
+      final String key = change.idempotencyKey;
+      final int? count = counts[key];
+      if (count == null || count == 0) return false;
+      if (count == 1) {
+        counts.remove(key);
+      } else {
+        counts[key] = count - 1;
+      }
+      return true;
+    });
   }
 
   /// (2.0.0): internal helper — fires
@@ -1381,12 +1441,22 @@ abstract class DbContext {
     SyncEnvelope envelope,
     RetryPolicy policy, {
     void Function(SyncProgress)? onProgress,
+    CancelToken? cancelToken,
   }) async {
     int attempt = 0;
     while (true) {
       try {
-        return await provider.syncAsync(envelope);
+        SyncCancellation.throwIfCancelled(cancelToken);
+        final SyncEnvelope result = await provider.syncAsync(
+          envelope,
+          cancelToken: cancelToken,
+        );
+        SyncCancellation.throwIfCancelled(cancelToken);
+        return result;
       } catch (e, st) {
+        if (cancelToken?.isCancelled ?? false) {
+          throw SyncCancelledException(cancelToken!.reason ?? 'sync cancelled');
+        }
         final RetryDecision decision = policy.shouldRetry(
           attempt: attempt,
           error: e,
@@ -1405,7 +1475,7 @@ abstract class DbContext {
                 'retrying in ${decision.after.inMilliseconds}ms',
           ),
         );
-        await Future<void>.delayed(decision.after);
+        await SyncCancellation.delay(decision.after, cancelToken);
         attempt++;
       }
     }
@@ -1469,9 +1539,9 @@ abstract class DbContext {
   /// `version` (we use the same column to track
   /// the local `updated_at` / `_d_rocket_version`
   /// as the version), skip the remote change.
-  Future<bool> _applyRemoteChange(SyncChange change) async {
+  Future<SyncConflict?> _applyRemoteChange(SyncChange change) async {
     final AsyncQueryProvider? provider = asyncProvider;
-    if (provider == null) return false;
+    if (provider == null) return null;
     if (change.type == SyncChangeType.delete) {
       // DELETE: remove the row by primary key.
       final String tableName = change.tableName;
@@ -1483,7 +1553,7 @@ abstract class DbContext {
         where: 'id = ?',
         whereBinds: <Object?>[change.pk],
       );
-      return false;
+      return null;
     } else {
       // UPSERT: insert or merge the row.
       final String tableName = change.tableName;
@@ -1500,6 +1570,7 @@ abstract class DbContext {
       // table, use it to merge the rows. Otherwise
       // fall back to LWW (the remote row wins).
       final Map<String, Object?> finalPayload;
+      SyncConflict? conflict;
       if (existing.isNotEmpty) {
         final Map<String, Object?> localRow =
             (existing.first as Map<String, Object?>);
@@ -1510,6 +1581,12 @@ abstract class DbContext {
           // Default: LWW — remote wins.
           finalPayload = <String, Object?>{...localRow, ...payload};
         }
+        conflict = SyncConflict(
+          change: change,
+          localRow: Map<String, Object?>.unmodifiable(localRow),
+          remotePayload: Map<String, Object?>.unmodifiable(payload),
+          appliedRow: Map<String, Object?>.unmodifiable(finalPayload),
+        );
       } else {
         // No local row — just insert the payload.
         finalPayload = payload;
@@ -1532,9 +1609,15 @@ abstract class DbContext {
           <Object?>[...finalPayload.values, change.pk],
         );
       }
-      return existing.isNotEmpty;
+      return conflict;
     }
   }
+
+  /// Conflicts observed during the most recent successful sync round.
+  List<SyncConflict> get lastSyncConflicts =>
+      List<SyncConflict>.unmodifiable(_lastSyncConflicts);
+
+  List<SyncConflict> _lastSyncConflicts = <SyncConflict>[];
 
   /// (internal): looks up the
   /// [ConflictResolver] for a given table, if

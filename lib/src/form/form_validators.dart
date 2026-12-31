@@ -10,9 +10,8 @@ class FormValidators {
     String code = 'required.true',
     String message = 'Este valor debe estar activo',
   }) {
-    return (T? value) => value == true
-        ? null
-        : FormError(code: code, message: message);
+    return (T? value) =>
+        value == true ? null : FormError(code: code, message: message);
   }
 
   /// Requires two values to be equal.
@@ -21,9 +20,8 @@ class FormValidators {
     String code = 'matches.invalid',
     String message = 'Los valores no coinciden',
   }) {
-    return (T? value) => value == other(value)
-        ? null
-        : FormError(code: code, message: message);
+    return (T? value) =>
+        value == other(value) ? null : FormError(code: code, message: message);
   }
 
   /// Compares the current value with another value using [comparison].
@@ -73,9 +71,7 @@ class FormValidators {
         sum += digit;
         doubleDigit = !doubleDigit;
       }
-      return sum % 10 == 0
-          ? null
-          : FormError(code: code, message: message);
+      return sum % 10 == 0 ? null : FormError(code: code, message: message);
     };
   }
 
@@ -86,9 +82,8 @@ class FormValidators {
     String message = 'El valor no está permitido',
   }) {
     final Set<T> values = allowed.toSet();
-    return (T? value) => values.contains(value)
-        ? null
-        : FormError(code: code, message: message);
+    return (T? value) =>
+        values.contains(value) ? null : FormError(code: code, message: message);
   }
 
   /// Requires a numeric value to fall within an inclusive range.
@@ -110,4 +105,3 @@ class FormValidators {
     };
   }
 }
-

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the syncAsync method from the InMemorySyncProvider class, for the Dart programming language.">
+  <title>syncAsync method - InMemorySyncProvider class - d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket.dart</a></li>
+    <li><a href="../../d_rocket/InMemorySyncProvider-class.html">InMemorySyncProvider</a></li>
+    <li class="self-crumb">syncAsync method</li>
+  </ol>
+  <div class="self-name">syncAsync</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="d_rocket&#47;InMemorySyncProvider-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">syncAsync</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/override-constant.html">override</a></li>
+    </ol>
+  </div>
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../d_rocket/SyncEnvelope-class.html">SyncEnvelope</a></span>&gt;</span></span>
+<span class="name ">syncAsync</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="syncAsync-param-envelope"><span class="type-annotation"><a href="../../d_rocket/SyncEnvelope-class.html">SyncEnvelope</a></span> <span class="parameter-name">envelope</span>, {</span></li>
+<li><span class="parameter" id="syncAsync-param-cancelToken"><span class="type-annotation"><a href="../../d_rocket/CancelToken-class.html">CancelToken</a>?</span> <span class="parameter-name">cancelToken</span>, </span></li>
+</ol>})
+
+      <div class="features"><span class="feature">override</span></div>
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Receives the local <code>envelope</code> and returns
+the remote envelope (the changes that
+have happened on the server since
+<code>envelope.since</code>).</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">@override
+Future&lt;SyncEnvelope&gt; syncAsync(
+  SyncEnvelope envelope, {
+  CancelToken? cancelToken,
+}) async {
+  SyncCancellation.throwIfCancelled(cancelToken);
+  pushLog.add(envelope);
+  final Set&lt;String&gt; accepted = _acceptedChangeIds.putIfAbsent(
+    envelope.clientId,
+    () =&gt; &lt;String&gt;{},
+  );
+  &#47;&#47; Re-stamp each change&#39;s version with the
+  &#47;&#47; SERVER-side watermark (so all clients see
+  &#47;&#47; a consistent ordering, regardless of what
+  &#47;&#47; the client sent).
+  for (final SyncChange c in envelope.changes) {
+    SyncCancellation.throwIfCancelled(cancelToken);
+    if (!accepted.add(c.idempotencyKey)) continue;
+    _watermark++;
+    _history.add(SyncChange(
+      tableName: c.tableName,
+      pk: c.pk,
+      type: c.type,
+      payload: c.payload,
+      version: _watermark,
+      changeId: c.changeId,
+    ));
+  }
+  &#47;&#47; Return the changes for THIS client since
+  &#47;&#47; the watermark they last saw, MINUS the
+  &#47;&#47; changes the client itself just pushed
+  &#47;&#47; (so it doesn&#39;t re-apply its own work).
+  final int clientSince = _clientWatermarks[envelope.clientId] ?? 0;
+  final List&lt;SyncChange&gt; pending =
+      _history.where((SyncChange c) =&gt; c.version &gt; clientSince).toList();
+  final List&lt;SyncChange&gt; filtered = &lt;SyncChange&gt;[];
+  final Set&lt;String&gt; ownKeys = &lt;String&gt;{
+    for (final SyncChange c in envelope.changes) &#39;${c.tableName}&#47;${c.pk}&#39;,
+  };
+  for (final SyncChange c in pending) {
+    if (ownKeys.contains(&#39;${c.tableName}&#47;${c.pk}&#39;)) continue;
+    filtered.add(c);
+  }
+  _clientWatermarks[envelope.clientId] = _watermark;
+  SyncCancellation.throwIfCancelled(cancelToken);
+  return SyncEnvelope(
+    clientId: envelope.clientId,
+    since: _watermark,
+    changes: filtered,
+  );
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket</a></li>
+    <li><a href="../../d_rocket/InMemorySyncProvider-class.html">InMemorySyncProvider</a></li>
+    <li class="self-crumb">syncAsync method</li>
+</ol>
+
+    <h5>InMemorySyncProvider class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

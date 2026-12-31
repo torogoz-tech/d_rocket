@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "d_rocket 3.0 efficiency report",
+  "type": "object",
+  "required": ["schema", "scenario", "baseline", "candidate", "workload", "profiles"],
+  "properties": {
+    "schema": {"const": "d_rocket.efficiency-report.v2"},
+    "scenario": {"type": "string", "minLength": 1},
+    "baseline": {"$ref": "#/$defs/build"},
+    "candidate": {"$ref": "#/$defs/build"},
+    "workload": {
+      "type": "object",
+      "required": ["name", "durationSeconds", "iterations"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "durationSeconds": {"type": "number", "exclusiveMinimum": 0},
+        "iterations": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": true
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["name", "platform", "artifacts", "measurements"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "platform": {"enum": ["android", "ios"]},
+          "artifacts": {
+            "type": "object",
+            "required": [
+              "baselineArtifact",
+              "candidateArtifact",
+              "attributionReport",
+              "artifactSha256"
+            ],
+            "properties": {
+              "baselineArtifact": {"type": "string", "minLength": 1},
+              "candidateArtifact": {"type": "string", "minLength": 1},
+              "attributionReport": {"type": "string", "minLength": 1},
+              "artifactSha256": {"type": "string", "minLength": 1}
+            },
+            "additionalProperties": true
+          },
+          "measurements": {
+            "type": "object",
+            "required": ["binaryBytes", "startupMs", "peakMemoryBytes", "cpuMs", "networkRequests", "backgroundWakeups", "batteryMah"]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "measurements": {
+      "type": "object",
+      "properties": {
+        "startupMs": {"$ref": "#/$defs/measurement"},
+        "peakMemoryBytes": {"$ref": "#/$defs/measurement"},
+        "cpuMs": {"$ref": "#/$defs/measurement"},
+        "networkRequests": {"$ref": "#/$defs/measurement"},
+        "backgroundWakeups": {"$ref": "#/$defs/measurement"},
+        "batteryMah": {"$ref": "#/$defs/measurement"},
+        "binaryBytes": {"$ref": "#/$defs/measurement"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "build": {
+      "type": "object",
+      "required": ["name", "commit", "dart", "flutter", "os", "device", "buildMode", "architectures"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "commit": {"type": "string", "minLength": 1},
+        "dart": {"type": "string", "minLength": 1},
+        "flutter": {"type": "string", "minLength": 1},
+        "os": {"type": "string", "minLength": 1},
+        "device": {"type": "string", "minLength": 1},
+        "buildMode": {"const": "release"},
+        "architectures": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string"}
+        },
+        "assetsHash": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "measurement": {
+      "type": "object",
+      "required": ["unit", "baseline", "candidate", "samples", "source"],
+      "properties": {
+        "unit": {"type": "string", "minLength": 1},
+        "baseline": {"type": "number", "minimum": 0},
+        "candidate": {"type": "number", "minimum": 0},
+        "samples": {"type": "integer", "minimum": 3},
+        "source": {"type": "string", "pattern": "physical release"},
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

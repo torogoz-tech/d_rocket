@@ -33,7 +33,15 @@ extension OrderByOp<T> on IQueryable<T> {
   ///),
   ///).toList;
   /// ```
-  IQueryable<T> orderBy_(Expr keySelector) {
+  IQueryable<T> orderBy_(Object keySelector) {
+    if (keySelector is Comparable Function(T)) {
+      return _OrderedClosureEnumerableQuery<T>(
+        this,
+        <_ClosureOrderKey<T>>[
+          _ClosureOrderKey<T>(keySelector, ascending: true),
+        ],
+      );
+    }
     final key = _requireKeySelector('orderBy_', keySelector);
     return _OrderedEnumerableQuery<T>(this, [
       _OrderByKey(key, ascending: true),
@@ -42,7 +50,15 @@ extension OrderByOp<T> on IQueryable<T> {
 
   /// Sorts the elements in descending order of the values produced by
   /// [keySelector].
-  IQueryable<T> orderByDescending_(Expr keySelector) {
+  IQueryable<T> orderByDescending_(Object keySelector) {
+    if (keySelector is Comparable Function(T)) {
+      return _OrderedClosureEnumerableQuery<T>(
+        this,
+        <_ClosureOrderKey<T>>[
+          _ClosureOrderKey<T>(keySelector, ascending: false),
+        ],
+      );
+    }
     final key = _requireKeySelector('orderByDescending_', keySelector);
     return _OrderedEnumerableQuery<T>(this, [
       _OrderByKey(key, ascending: false),
@@ -54,16 +70,75 @@ extension OrderByOp<T> on IQueryable<T> {
 /// queryables that have already been ordered.
 extension ThenByOp<T> on IQueryable<T> {
   /// Adds a secondary ascending sort to the ordering.
-  IQueryable<T> thenBy_(Expr keySelector) {
+  IQueryable<T> thenBy_(Object keySelector) {
+    if (keySelector is Comparable Function(T)) {
+      return _appendClosureOrder(
+        this,
+        _ClosureOrderKey<T>(keySelector, ascending: true),
+      );
+    }
     final key = _requireKeySelector('thenBy_', keySelector);
     return _appendOrder(this, _OrderByKey(key, ascending: true));
   }
 
   /// Adds a secondary descending sort to the ordering.
-  IQueryable<T> thenByDescending_(Expr keySelector) {
+  IQueryable<T> thenByDescending_(Object keySelector) {
+    if (keySelector is Comparable Function(T)) {
+      return _appendClosureOrder(
+        this,
+        _ClosureOrderKey<T>(keySelector, ascending: false),
+      );
+    }
     final key = _requireKeySelector('thenByDescending_', keySelector);
     return _appendOrder(this, _OrderByKey(key, ascending: false));
   }
+}
+
+class _ClosureOrderKey<T> {
+  const _ClosureOrderKey(this.selector, {required this.ascending});
+
+  final Comparable Function(T) selector;
+  final bool ascending;
+}
+
+class _OrderedClosureEnumerableQuery<T> extends IQueryable<T> {
+  _OrderedClosureEnumerableQuery(this._source, this._keys);
+
+  final IQueryable<T> _source;
+  final List<_ClosureOrderKey<T>> _keys;
+
+  @override
+  IQueryProvider get provider => _source.provider;
+
+  @override
+  Expr? get expression => null;
+
+  @override
+  Iterator<T> get iterator {
+    final List<T> values = _source.toList();
+    for (final _ClosureOrderKey<T> key in _keys.reversed) {
+      values.sort((T left, T right) {
+        final int result = key.selector(left).compareTo(key.selector(right));
+        return key.ascending ? result : -result;
+      });
+    }
+    return values.iterator;
+  }
+}
+
+IQueryable<T> _appendClosureOrder<T>(
+  IQueryable<T> source,
+  _ClosureOrderKey<T> key,
+) {
+  if (source is _OrderedClosureEnumerableQuery<T>) {
+    return _OrderedClosureEnumerableQuery<T>(
+      source._source,
+      <_ClosureOrderKey<T>>[...source._keys, key],
+    );
+  }
+  throw StateError(
+    'thenBy_ / thenByDescending_ must follow orderBy_ or orderByDescending_',
+  );
 }
 
 // ─── Internal helpers ────────────────────────────────────────────────
@@ -74,7 +149,13 @@ class _OrderByKey {
   const _OrderByKey(this.selector, {required this.ascending});
 }
 
-LambdaExpr _requireKeySelector(String opName, Expr keySelector) {
+LambdaExpr _requireKeySelector(String opName, Object keySelector) {
+  if (keySelector is! Expr) {
+    throw ArgumentError(
+      '$opName keySelector must be a closure or Expr, got '
+      '${keySelector.runtimeType}',
+    );
+  }
   if (keySelector is! LambdaExpr) {
     throw ArgumentError(
       '$opName keySelector must be a LambdaExpr, got ${keySelector.runtimeType}',

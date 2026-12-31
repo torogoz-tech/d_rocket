@@ -1,7 +1,7 @@
 # d_rocket 2.6.0 — implementation status
 
-This document tracks the 2.6.0 functional-parity program after the local
-version bump and before publication.
+This document records the 2.6.0 functional-parity scope and implementation
+details.
 
 ## Implemented in the current worktree
 
@@ -44,12 +44,13 @@ version bump and before publication.
 - The core package no longer embeds the DevTools web build; the extension is
   maintained and published independently.
 
-## Still required before release
+## Historical verification boundary
 
-The published-package compatibility matrix remains pending until the release
-artifacts exist on pub.dev. The realtime and attachment work currently
-provides pure-Dart contracts; transport/storage adapters remain deliberately
-outside the core package. The authoritative task list is the
+This release note records the 2.6.0 scope. The published-package compatibility
+matrix and later release evidence are tracked by the corresponding release
+workflows and current status documentation. The realtime and attachment work
+provides pure-Dart contracts; transport and storage adapters remain deliberately
+outside the core package. The original task list is retained in the
 [2.6.0 implementation plan](../docs/superpowers/plans/2026-11-22-d-rocket-2-6-reactive-cache-value-models.md).
 
 No generated file is edited manually. Generated fixtures are recreated with

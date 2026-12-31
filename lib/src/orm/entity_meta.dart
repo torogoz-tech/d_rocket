@@ -236,7 +236,7 @@ class EntityMeta {
         buf.write(' DEFAULT ${c.defaultLiteral}');
       }
       if (c.isForeignKey && c.foreignTable != null && c.foreignColumn != null) {
-        buf.write(' REFERENCES ${c.foreignTable}(${c.foreignColumn})');
+        buf.write(' ${fkClause(c, quoteIdentifiers: false)}');
       }
     }
     return buf.toString();

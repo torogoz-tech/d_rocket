@@ -9,7 +9,10 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:d_rocket/d_rocket.dart';
+import 'package:http/http.dart' as http;
 import 'package:test/test.dart';
+
+import '../support/streaming_response_http_client.dart';
 
 void main() {
   group('Fase 8.2 — CancelToken: cancel in-flight HTTP request', () {
@@ -92,6 +95,39 @@ void main() {
       );
     });
 
+    test('cancel DURING response cancels the response subscription', () async {
+      final StreamController<List<int>> body = StreamController<List<int>>();
+      bool streamCancelled = false;
+      final StreamingResponseHttpClient transport =
+          StreamingResponseHttpClient(http.StreamedResponse(body.stream, 200));
+      body.onCancel = () {
+        streamCancelled = true;
+      };
+      final HttpPackageClient streamingClient = HttpPackageClient(
+        client: transport,
+      );
+      final CancelToken token = CancelToken();
+
+      try {
+        final Future<RestResponse<dynamic>> future = streamingClient.execute(
+          const RestRequest(
+            method: 'GET',
+            path: 'https://example.test/stream',
+          ),
+          decoder: (dynamic value) => value,
+          cancelToken: token,
+        );
+        await Future<void>.delayed(Duration.zero);
+        token.cancel('stream closed');
+
+        await expectLater(future, throwsA(isA<RequestCancelledException>()));
+        expect(streamCancelled, isTrue);
+      } finally {
+        await streamingClient.close();
+        await body.close();
+      }
+    });
+
     test('no cancel token: legacy behaviour is preserved', () async {
       server.listen((HttpRequest req) async {
         req.response.statusCode = 200;
@@ -109,12 +145,54 @@ void main() {
       expect(r.body, isA<Map<String, Object?>>());
     });
 
+    test('reports response progress through RestRequest', () async {
+      final List<RestTransferProgress> progress = <RestTransferProgress>[];
+      server.listen((HttpRequest req) async {
+        req.response.headers.contentType = ContentType.json;
+        req.response.write('{"ok":true}');
+        await req.response.close();
+      });
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      final RestResponse<dynamic> response = await client.execute(
+        RestRequest(
+          method: 'GET',
+          path: '/progress',
+          baseUrl: baseUrl,
+          onProgress: progress.add,
+        ),
+        decoder: (dynamic value) => value,
+      );
+
+      expect(response.statusCode, 200);
+      expect(progress, isNotEmpty);
+      expect(progress.last.receivedBytes, greaterThan(0));
+    });
+
     test('CancelToken.cancel is idempotent', () {
       final token = CancelToken();
       token.cancel('first');
       token.cancel('second');
       expect(token.isCancelled, isTrue);
       expect(token.reason, 'first');
+    });
+
+    test('supports multiple listeners and removes completed listeners', () {
+      final token = CancelToken();
+      int firstCalls = 0;
+      int secondCalls = 0;
+      final void Function() removeFirst = token.onCancel((String reason) {
+        firstCalls += 1;
+      });
+      token.onCancel((String reason) {
+        secondCalls += 1;
+      });
+
+      removeFirst();
+      token.cancel('user canceled');
+
+      expect(firstCalls, 0);
+      expect(secondCalls, 1);
     });
   });
 }

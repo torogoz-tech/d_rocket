@@ -1,4 +1,5 @@
 import 'sync_change_type.dart';
+import 'sync_priority.dart';
 
 /// One row in a [SyncEnvelope].
 ///
@@ -19,6 +20,7 @@ class SyncChange {
     required this.payload,
     required this.version,
     this.changeId,
+    this.priority = SyncPriority.normal,
   });
 
   /// The local table name.
@@ -46,6 +48,12 @@ class SyncChange {
   /// deterministic fallback for the reference provider.
   final String? changeId;
 
+  /// Replay priority for durable offline mutations.
+  ///
+  /// Higher priorities are transmitted first. Changes with the same priority
+  /// retain their insertion order in the persistent queue.
+  final SyncPriority priority;
+
   /// Stable key used to recognize a retried change.
   String get idempotencyKey =>
       changeId ?? '$tableName:$pk:${type.name}:$version';
@@ -59,6 +67,7 @@ class SyncChange {
         'type': type.name,
         'payload': payload,
         'version': version,
+        'priority': priority.value,
         if (changeId != null) 'changeId': changeId,
       };
 
@@ -72,6 +81,7 @@ class SyncChange {
       payload: json['payload'] as Map<String, Object?>?,
       version: json['version']! as int,
       changeId: json['changeId'] as String?,
+      priority: SyncPriority((json['priority'] as num?)?.toInt() ?? 0),
     );
   }
 }

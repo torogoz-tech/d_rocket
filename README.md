@@ -1,114 +1,284 @@
 # d_rocket
 
-> Dart's data rocket — serialize, query, persist, sync.
+> One domain model. Every data surface. Less glue code.
 
-<p align="center">
-  <img src="assets/banner.png" alt="d_rocket banner" width="100%">
-</p>
-
+[![pub package](https://img.shields.io/pub/v/d_rocket.svg)](https://pub.dev/packages/d_rocket)
+[![pub points](https://img.shields.io/pub/points/d_rocket)](https://pub.dev/packages/d_rocket/score)
 [![ci](https://github.com/torogoz-tech/d_rocket/actions/workflows/ci.yml/badge.svg)](https://github.com/torogoz-tech/d_rocket/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/torogoz-tech/d_rocket/branch/main/graph/badge.svg)](https://codecov.io/gh/torogoz-tech/d_rocket)
-[![license](https://img.shields.io/github/license/torogoz-tech/d_rocket)](LICENSE)
+[![license](https://img.shields.io/github/license/torogoz-tech/d_rocket)](https://github.com/torogoz-tech/d_rocket/blob/main/LICENSE)
 
-**d_rocket** is the engine-agnostic core of a single-package framework
-for the data layer of Dart and Flutter applications. It unifies the
-seven concerns that, in most stacks, force you to glue together half
-a dozen different libraries: **JSON serialization**, **typed HTTP
-clients**, **LINQ-style queries**, **an ORM**, **offline-first sync**,
-and **WebSocket / SSE realtime**, plus model-driven forms.
+**Built by [Torogoz Tech](https://torogoz.tech).**
 
-## Why use d_rocket?
+`d_rocket` is a production-oriented data platform for Dart and Flutter. It
+connects the domain model to JSON, REST, forms, LINQ queries, local databases,
+offline synchronization, WebSockets, SSE and application state without forcing
+teams to maintain a separate DTO, serializer, repository and validation model
+for every surface.
 
-Use d_rocket when you want one domain contract to serve JSON, REST, forms,
-SQLite, synchronization and realtime without duplicating DTOs, serializers or
-error-handling logic. Layers are optional: REST-only, SQLite offline-first,
-forms with existing Flutter controls, and SSE or WebSocket are all valid
-combinations.
+The result is a smaller conceptual stack, consistent contracts and a faster
+path from a backend schema to a working application feature.
 
-The [Why use d_rocket?](doc/15-use-cases.md) guide includes complete examples,
-a decision matrix and the scenarios where a specialized tool is a better fit.
+## The problem d_rocket solves
 
-## Modular by design
+Modern applications commonly assemble a different library for every data
+concern:
 
-The framework is built as **seven independent layers**. A single
-import — `package:d_rocket/d_rocket.dart` — exposes them all,
-but **only the code you use is in your final app**:
+| Concern | The usual cost | With d_rocket |
+| --- | --- | --- |
+| JSON | Repeated serializers and converters | Annotated models with generated codecs |
+| REST | Handwritten clients, headers, retries and pagination | Typed clients generated from the contract |
+| Forms | Controllers, duplicated validation and manual error mapping | Model-driven form state and bindings |
+| Local data | Separate ORM models and query language | The same model with typed LINQ and an engine adapter |
+| Offline-first | Custom queues, conflict code and retry logic | Persistent sync providers and explicit conflict policies |
+| Realtime | Unmanaged streams and reconnect boilerplate | Typed WebSocket/SSE clients with lifecycle safety |
+| UI state | Ad hoc loading and cancellation flags | Framework-neutral resource state |
 
-- A Flutter app that just needs typed JSON ↔ Dart picks the
-  `Serializer` API and ships with **Layer 1 only** (≈ 60 KB).
-- A pure REST client picks `@RestClient` (Layer 2) and ships
-  with **Layer 2 only** (≈ 110 KB), without pulling in LINQ,
-  the ORM, sync, or realtime.
-- A client with an HTTP API + offline cache + push notifications
-  picks **Layers 2 + 4 + 6** and ships just those (≈ 290 KB).
-- A full backend client that uses **all seven** ships the whole
-  package (≈ 530 KB pre-tree-shake).
+`d_rocket` does not hide the architecture. It makes the contracts explicit and
+removes the repetitive plumbing between them.
 
-There is no global state, no `main()`-time side effects, no
-implicit registration. The codegen emits only the `fromJson` /
-`toJson` / `RestClient` impl / `EntityMeta` / typed stream
-for the classes you actually annotated. Lint rules, the engine
-adapter, and the DB facade are separate dev_dependencies that
-don't bloat the runtime.
+## Why teams choose d_rocket
 
-> The corollary: **you can adopt d_rocket one layer at a time**.
-> Start with `@Serializable` for JSON. Later add `@RestClient`.
-> Later add the ORM. The migration is per-class, not
-> project-wide.
+### One contract across the application
 
-## The seven layers
+Annotate a model once and reuse it for serialization, REST payloads, form
+validation and persistence. Changes are made at the contract boundary instead
+of being copied across several layers.
 
-| # | Layer | Highlights | Doc |
-|---|---|---|---|
-| 1 | **Serialization** | `@Serializable` → `fromJson` / `toJson`; `@SerializableUnion`; `@JsonKey` + `JsonNaming`; `JsonFactory` / `JsonEncoder`; `CodecEncoder` (json, msgpack, cbor, bson, xml, url-form, multipart, raw); `SerializerSnapshot`. | [04](https://github.com/torogoz-tech/d_rocket/blob/main/doc/04-layer-1-serialization.md) |
-| 2 | **REST** | `@RestClient` + 6 verbs + 7 parameter annotations; **7 wrap-around clients** — `HttpCache`, `GzipCodec`, `HmacSha256Signer`, `OAuth2HttpClient`, `RateLimitedHttpClient`, `RetryingHttpClient`, `CircuitBreakerHttpClient`; streaming; `CancelToken`; `LoggingInterceptor`. | [05](https://github.com/torogoz-tech/d_rocket/blob/main/doc/05-layer-2-rest.md) |
-| 3 | **LINQ** | Deferred `Queryable<T>` with **35+ operators** (filter, project, order, page, group, join, aggregate, set, quantifier, element, convert). Engine-agnostic `Expr` AST. Sync `*_` + async `*Async_` terminals. | [06](https://github.com/torogoz-tech/d_rocket/blob/main/doc/06-layer-3-linq.md) |
-| 4 | **ORM** | `DbContext` + change-tracked `DbSet<T>` (`add` / `markModified` / `remove` + `saveChanges`); `include_<TNav>()`; `watch()`; `DbInterceptor` chain; `@Migration` + auto-migrator (`pendingSchemaDiff()` / `runAutoMigrations()`); bulk ops. | [07](https://github.com/torogoz-tech/d_rocket/blob/main/doc/07-layer-4-orm.md) |
-| 5 | **Sync** | `SyncProvider` (sealed) — `RestSyncProvider`, `WebSocketSyncProvider`, `MultiTransportSyncProvider`; persistent identity; push + pull; **conflict resolution** (`Lww`, `ClientWins`, `Custom`, `MergeStrategies`); 4 retry policies; 3 `SyncStateStore` impls; `ConnectivityProvider`; `MultiTenantSync`; `AuthRefreshSync`; `VectorClock`. | [08](https://github.com/torogoz-tech/d_rocket/blob/main/doc/08-layer-5-sync.md) |
-| 6 | **Realtime** | `@WebSocketClient` + `@SseClient` → typed `Stream<T>`; `IOWebSocketClient` (dart:io) + `WebWebSocketClient` (browser); controlled reconnectors with backoff, dynamic auth headers, lifecycle states, inactivity detection, heartbeats and resumable cursors. | [09](https://github.com/torogoz-tech/d_rocket/blob/main/doc/09-layer-6-realtime.md) |
-| 7 | **Forms** | `@Form` → `<ModelName>Form`; generic bindings, model-level and asynchronous validation with debounce, REST error mapping, composite bindings, typed conversion, observable states and safe construction. | [2.2](https://github.com/torogoz-tech/d_rocket/blob/main/doc/RELEASE_2.2.0.md) |
+### Adopt only what the product needs
 
-Forms are the seventh framework layer, available since 2.2.0. They bind
-existing Flutter or Dart controls to an annotated model without introducing
-framework widgets or a parallel form model. See
-[`RELEASE_2.2.0.md`](doc/RELEASE_2.2.0.md) and
-[`2.2-model-driven-forms.md`](doc/2.2-model-driven-forms.md).
+Start with typed JSON and REST. Add forms, SQLite, synchronization or realtime
+when the product requires them. The core is engine-agnostic and the adapters
+are separate packages, so a REST-only application does not need a database
+engine.
 
-UUID fields can use the dedicated validator instead of repeating a regular
-expression:
+### Less code without surrendering control
+
+The builder generates predictable Dart source, not a hidden runtime. Teams can
+inspect generated clients, serializers, metadata and registries, while the
+runtime remains explicit, testable and compatible with ordinary Dart code.
+
+### Built for unreliable networks
+
+Retries, cancellation, cache invalidation, resumable transfers, authentication
+refresh, cursor-aware SSE and WebSocket lifecycle states are data-layer
+capabilities. They do not require a particular widget library or state manager.
+
+### A path from prototype to field operations
+
+The same framework supports a simple REST client, a mobile offline-first
+workflow, a form with backend errors, a realtime channel and a stateful
+operation. That makes it suitable for consumer apps, enterprise workflows,
+surveys, inspections, inventory, logistics and financial operations.
+
+## The ten capabilities
+
+| Layer | Capability | What it gives the team |
+| --- | --- | --- |
+| 1 | Serialization | `@Serializable`, typed JSON, unions, converters, naming policies and multipart/codecs |
+| 2 | REST | Generated clients, interceptors, retries, RFC 7807/9457 problem details, pagination, uploads and downloads |
+| 3 | LINQ | Deferred, composable queries with filtering, projection, joins, grouping, aggregates and SQL translation |
+| 4 | ORM | `DbContext`, tracked `DbSet<T>`, migrations, `watch()`, navigation loading and bulk operations |
+| 5 | Sync | Push/pull providers, persistent queues, retry policies, identity lifecycle and conflict resolution |
+| 6 | Realtime | Typed WebSocket/SSE clients, reconnectors, dynamic auth, heartbeats, cursors, acknowledgements and presence |
+| 7 | Forms | Model-driven validation, async rules, debounce, typed conversion, REST error mapping and generic bindings |
+| 8 | Trust and operations | Correlation, redaction, authentication lifecycle, diagnostics and operational events |
+| 9 | Data contracts | Generated transport contracts, fingerprints and compatibility reports |
+| 10 | State and presentation | Lifecycle-safe resource state for REST, ORM, sync, realtime and forms without a required UI manager |
+
+Read the detailed layer guides in the [documentation directory](https://github.com/torogoz-tech/d_rocket/tree/main/doc).
+
+## Simple examples by layer
+
+### 1. Serialize a model
 
 ```dart
-@Form()
-class RequestModel {
-  RequestModel({required this.requestId});
+@Serializable()
+class Customer {
+  const Customer({required this.id, required this.name});
 
-  @Required()
-  @Uuid(version: UuidVersion.v4)
-  final String requestId;
+  final String id;
+  final String name;
+}
+
+final customer = CustomerFromJson(<String, dynamic>{
+  'id': 'cus_001',
+  'name': 'Ana López',
+});
+
+final json = CustomerToJson(customer);
+```
+
+### 2. Declare a typed REST client
+
+```dart
+@RestClient(baseUrl: 'https://api.example.com')
+abstract class CustomerApi {
+  @HttpGet('/customers/{id}')
+  Future<Customer> get(@Path('id') String id);
 }
 ```
 
-`@Uuid()` accepts supported UUID versions, while `version` restricts the
-field to one version. Validation is separate from UUID generation through
-`generateUuidV4()`.
+### 3. Compose an in-memory LINQ query
 
-Generated forms also expose `validateAsync()` and `buildAsync()` for remote
-checks, with `FormValidationState.validating`, `valid` and `invalid`. REST
-validation responses can be mapped directly with `form.applyRestError(error)`.
-`FormState.submit()` additionally exposes `FormSubmitState.submitting`,
-`success` and `failure` around the application-provided submit callback.
-Generated serializer conversions report the model field and expected type via
-`SerializationException`.
+```dart
+final names = customers
+    .where_((customer) => customer.active)
+    .orderBy_((customer) => customer.name)
+    .select_((customer) => customer.name)
+    .toList();
+```
 
-For network-first clients, REST queries can opt into a reactive in-memory
-cache without coupling the data layer to Flutter state management:
+The same fluent shape can be translated by a supported database provider when
+the query is executed through `DbSet<T>`.
+
+### 4. Persist with the ORM
+
+```dart
+final orders = db
+    .set<Order>()
+    .where_((order) => order.status == OrderStatus.pending);
+
+final pendingOrders = await orders.toListAsync_();
+await db.saveChanges();
+```
+
+### 5. Synchronize changes
+
+```dart
+final sync = RestSyncProvider(
+  baseUrl: 'https://api.example.com',
+);
+
+final remote = await sync.syncAsync(
+  const SyncEnvelope(
+    clientId: 'device-001',
+    since: 0,
+    changes: <SyncChange>[],
+  ),
+);
+```
+
+Sync providers can persist pending work, retry after connectivity returns and
+apply an explicit conflict policy instead of silently overwriting data.
+
+### 6. Consume realtime events
+
+```dart
+@WebSocketClient(
+  url: 'wss://api.example.com/events',
+  receiveEventNames: <String>['customer.updated'],
+)
+abstract class CustomerEvents {}
+
+final events = client.onCustomerUpdated();
+```
+
+The generated stream is typed and uses the serializer registry for payload
+conversion.
+
+### 7. Validate a model-driven form
+
+```dart
+@Form()
+class LoginRequest {
+  const LoginRequest({required this.email, required this.password});
+
+  @Required()
+  final String email;
+
+  @Required()
+  final String password;
+}
+
+final form = LoginRequestForm();
+form.email.onChanged('ana@example.com');
+final valid = form.validate();
+```
+
+The form state can be connected to any existing Flutter control and can apply
+field errors returned by the REST API.
+
+### 8. Add operational correlation
+
+```dart
+final diagnostics = DrocketDiagnostics.instance;
+diagnostics.configure(enabled: true, includeSensitiveData: false);
+
+final response = await diagnostics.runWithCorrelation(
+  'operation-001',
+  () => api.getCustomer('cus_001'),
+);
+```
+
+Correlation and redaction policies keep transport and operational diagnostics
+useful without exposing sensitive values.
+
+### 9. Check transport compatibility
+
+```dart
+final contract = TransportContract.sync(version: '3');
+print(contract.fingerprint);
+print(contract.toJson());
+```
+
+Generated contract fingerprints help detect incompatible changes before they
+reach a client release.
+
+### 10. Expose deterministic resource state
+
+```dart
+final resource = ResourceController<Customer>(
+  loader: (_) => api.getCustomer('cus_001'),
+);
+
+await resource.load();
+print(resource.state.value);
+```
+
+The controller exposes loading, success, failure, refresh, cancellation and
+disposal states without requiring Bloc, Riverpod or Provider.
+
+## One model, multiple surfaces
+
+The following model can participate in JSON, REST, forms and persistence. The
+same annotations become the source for generated code and runtime metadata.
+
+```dart
+import 'package:d_rocket/d_rocket.dart';
+
+@Serializable()
+@Form()
+@Table('accounts')
+class Account {
+  const Account({
+    required this.id,
+    required this.name,
+    required this.balance,
+  });
+
+  @PrimaryKey()
+  final String id;
+
+  @Required()
+  final String name;
+
+  @Column()
+  final double balance;
+}
+```
+
+The generated output provides serialization, form metadata and ORM metadata
+without requiring a duplicate `AccountDto`, `AccountFormModel` or database row
+class.
+
+## Typed REST in a few lines
 
 ```dart
 @RestClient(baseUrl: 'https://api.example.com')
 abstract class AccountsClient {
   @QueryCache(tags: <String>['account:{id}'])
   @HttpGet('/accounts/{id}')
-  Stream<Account> watchAccount(@Path('id') String id);
+  Stream<Account> watch(@Path('id') String id);
 
   @Invalidates(<String>['account:{request.sourceId}'])
   @HttpPost('/transfers')
@@ -116,189 +286,185 @@ abstract class AccountsClient {
 }
 ```
 
-`dRest.clearQueryCache()` clears values and prevents late responses from
-repopulating the cache after logout. A generated client can isolate its cache
-with `RestClientConfig(queryCache: RestQueryCache())`; when omitted it uses
-`dRest.queryCache`. `@Serializable(copyWith: true,
-equality: true)` additionally generates value helpers and a JSON Schema.
-When equality is enabled, add the generated mixin to the model:
-`class Account with _$AccountEquality { ... }`.
-Dynamic nested forms are available through `FormGroup` and
-`FormArray`; fields can be enabled or disabled without losing their value, and
-`FormValidators` provides reusable cross-field rules. REST validation errors
-can be applied from RFC 7807 payloads even when the server uses dotted or
-bracketed field paths. Field-level sync deltas are available through
-`DeltaSync`.
+The generated client handles typed serialization, request construction,
+interceptors, cancellation, retry policy, cache invalidation and response
+conversion. The query cache is pure Dart and can feed any presentation layer.
 
-Realtime consumers can use `RealtimeMultiplexer` for named channels and
-`RealtimeOutboundQueue` for bounded outbound delivery with explicit
-acknowledgement and retry limits. SQLite applications can register
-`SqliteValueConverter<T>` instances for decimals, dates and other custom
-values, and use `SqliteMigrationReview` before applying destructive schema
-changes. `SqliteQueryProvider.explainQuery()` and the SQLite CLI's
-`migration explain` command provide an advisory `EXPLAIN QUERY PLAN` review.
+REST also includes:
 
-For Flutter applications, the optional [`d_rocket_flutter`](https://pub.dev/packages/d_rocket_flutter)
-package provides `DrocketFormBuilder` and generic field bindings. It does not
-replace `TextField`, `DropdownButton` or any other control: the application
-passes each control's existing callback to `onChanged`, `onChangedNullable` or
-`onChangedRaw` and reads `errorText` from the same model field state.
+- RFC 7807 and RFC 9457 problem details with validation extensions.
+- Typed cursor and RFC 8288 `Link` pagination.
+- Multipart upload, streaming upload progress and multipart responses.
+- Download progress, cancellation and `Range`/`If-Range` resumption.
+- OAuth2 refresh, HMAC signing, gzip, rate limiting, circuit breaking and
+  request logging as composable clients.
 
-A single `initializeD()` call (emitted by `d_rocket_builder` into
-`d_rocket_registry.g.dart`) wires every annotated class in your
-project. There is no per-file `registerAll()`.
+## Offline-first SQLite without abandoning typed queries
 
-## Engine adapters
+```dart
+final pending = await db
+    .set<Account>()
+    .where_(account => account.balance > 0)
+    .orderBy_(account => account.name)
+    .toListAsync_();
+```
 
-The DB engine is a separate package. The same `DbContext` /
-`DbSet<T>` / LINQ code runs on:
+Queries remain composable and deferred until a terminal operation executes
+them. The SQLite engine translates supported expressions to SQL, while the
+same LINQ surface can run in memory for tests and non-database workflows.
 
-| Engine | Backend | LINQ |
-|---|---|---|
-| [`d_rocket_engine_sqlite`](https://pub.dev/packages/d_rocket_engine_sqlite) | `package:sqlite3` (file or `sqlite::memory:`; SQLCipher supported) | sync + async |
-| [`d_rocket_engine_postgres`](https://pub.dev/packages/d_rocket_engine_postgres) | `package:postgres` (wire protocol; pure Dart, no FFI) | async only |
-| [`d_rocket_engine_web`](https://pub.dev/packages/d_rocket_engine_web) | IndexedDB via `idb_shim` (browser) | async only |
-| [`d_rocket_engine_mobile`](https://pub.dev/packages/d_rocket_engine_mobile) | Flutter mobile connectivity via `connectivity_plus` | connectivity adapter |
+The ORM includes change tracking, transactions, `watch()`, migrations,
+navigation loading, bulk operations, SQL diagnostics and custom value
+converters for dates, decimals and other domain types. Destructive schema
+changes are surfaced for review rather than silently applied.
 
-> The engine-agnostic LINQ is provided by `d_rocket` core. Each
-> engine supplies a `QueryProvider` and a `SqlDialect` so the
-> in-memory `Expr` tree is translated to the engine's SQL dialect.
+## Forms that work with existing Flutter controls
+
+The form layer does not replace `TextField`, `DropdownButton` or custom
+controls. It binds them to the annotated model and exposes field state,
+conversion and errors through a generic API.
+
+```dart
+final form = LoginRequestForm();
+
+TextField(
+  onChanged: form.email.onChanged,
+  decoration: InputDecoration(errorText: form.email.errorText),
+);
+
+TextField(
+  obscureText: true,
+  onChanged: form.password.onChanged,
+  decoration: InputDecoration(errorText: form.password.errorText),
+);
+
+final result = await form.submit((value) => api.login(value));
+```
+
+Forms support synchronous and asynchronous validators, debounce, cross-field
+rules, composite bindings, `validating`/`valid`/`invalid` states and direct
+mapping of REST validation errors to fields. No controller is required for
+each input.
+
+## Realtime that can recover safely
+
+```dart
+@SseClient(
+  url: 'https://api.example.com/events',
+  receiveEventNames: <String>['account.updated'],
+)
+abstract class EventClient {}
+```
+
+`SseReconnector` and `WebSocketReconnector` provide dynamic asynchronous
+headers, controlled backoff, authentication recovery, HTTP status reporting,
+heartbeat-aware inactivity detection, resumable cursors and observable
+connection states. The builder generates an `onAccountUpdated()` stream for
+the event name above. Stopping or restarting a connection prevents the
+previous generation from delivering late events.
+
+## State without a state-management dependency
+
+`ResourceController<T>` and `ResourceStreamController<T>` coordinate loading,
+refresh, cancellation, stale-result rejection, optimistic rollback and
+disposal for REST, ORM, sync, realtime and forms. They can be consumed by
+Flutter widgets, Bloc, Riverpod, Provider or a custom presentation layer, but
+none of those packages is required by the framework.
+
+This keeps d_rocket in the data layer while giving teams a consistent state
+contract at the boundary that UI code consumes.
 
 ## Install
 
-Pick the layers you need. There is no single "all-in" config.
+Add only the packages required by your architecture:
 
 ```yaml
-# Layer 1 only (JSON ↔ Dart):
 dependencies:
-  d_rocket: ^2.7.0
+  d_rocket: ^3.0.0
 
-# Layer 1 + 2 (typed HTTP client):
-dependencies:
-  d_rocket: ^2.7.0
 dev_dependencies:
-  d_rocket_builder: ^2.7.0
-  build_runner: ^2.10.3
-
-# Layers 1, 2, 4, 6 (HTTP + ORM + realtime):
-dependencies:
-  d_rocket: ^2.7.0
-  d_rocket_engine_sqlite: ^2.7.0
-dev_dependencies:
-  d_rocket_builder: ^2.7.0
-  d_rocket_lints: ^2.7.0            # N+1 + closure-linq + enum guidance
-  build_runner: ^2.10.3
+  d_rocket_builder: ^3.0.0
+  build_runner: ^2.4.13
 ```
 
-## Code generation
+For SQLite and Flutter bindings:
 
-`d_rocket_builder` runs under `build_runner` and emits 8 builders,
-one per concern:
+```yaml
+dependencies:
+  d_rocket: ^3.0.0
+  d_rocket_engine_sqlite: ^3.0.0
+  d_rocket_flutter: ^3.0.0
 
-| Builder | Reads | Emits |
-|---|---|---|
-| `d_rocket_builder:record` | `extends Record` | `_<Name>Init` + `register<X>Record` |
-| `d_rocket_builder:serializer` | `@Serializable` / `@SerializableUnion` | `fromJson` / `toJson` + `register<X>Serializer` |
-| `d_rocket_builder:rest_client` | `@RestClient` | per-interface impl with interceptors, retry, serialization |
-| `d_rocket_builder:rocket_table` | `@Table` + `@Column` + `@PrimaryKey` + `@ForeignKey` + `@Index` + `@Embedded` | `EntityMeta` |
-| `d_rocket_builder:rocket_migration` | `@Migration` top-level function | `_$_<fnName> extends MigrationBase` |
-| `d_rocket_builder:realtime` | `@WebSocketClient` / `@SseClient` | per-interface typed `Stream<T>` client |
-| `d_rocket_builder:form` | `@Form` | typed form adapter with conversion and validation |
-| `d_rocket_builder:record_registry` | the union of all the above | `d_rocket_registry.g.dart` with `initializeD()` |
+dev_dependencies:
+  d_rocket_builder: ^3.0.0
+  d_rocket_lints: ^3.0.0
+  build_runner: ^2.4.13
+```
 
-```bash
+Run the generator after changing annotated models or clients:
+
+```sh
+dart pub get
 dart run build_runner build --delete-conflicting-outputs
-```
-
-## CLI
-
-```bash
-# Scaffold a migration from a pending schema diff
-dart run d_rocket:migration add add_note_to_patients \
-  --db app.db --entities lib/db/entities.dart
-
-# Acknowledge destructive operations explicitly when reviewed (optional)
-dart run d_rocket:migration add drop_legacy_events \
-  --db app.db --entities lib/db/entities.dart --include-unsafe
-
-# Auto-rewrite LINQ closures to Expr.lambda
-dart run d_rocket:closure transform-file lib/services/order_query.dart
-
-# Run the analyzer with d_rocket lints (N+1 + closure-linq)
 dart analyze
+dart test
 ```
 
-## Documentation
+The builder generates serializers, REST clients, ORM metadata, migrations,
+realtime clients, form adapters and a central `initializeD()` registry.
 
-Full documentation lives in the
-[monorepo README](https://github.com/torogoz-tech/d_rocket#readme)
-and in the
-[docs/](https://github.com/torogoz-tech/d_rocket/tree/main/doc)
-directory (one `.md` per layer, plus installation, migrations,
-cookbook, FAQ, and architecture). The package targets
-**Dart 3.6+** and **Flutter 3.10+**.
+## Package ecosystem
 
-The complete 2.7.0 production flow, including SQLite, sync, connectivity,
-migrations and DevTools, is documented in
-[`doc/2.1-production-example.md`](doc/2.1-production-example.md).
+| Package | Role |
+| --- | --- |
+| [`d_rocket`](https://pub.dev/packages/d_rocket) | Core runtime, annotations, REST, LINQ, sync, realtime, forms and state contracts |
+| [`d_rocket_builder`](https://pub.dev/packages/d_rocket_builder) | `build_runner` code generation |
+| [`d_rocket_lints`](https://pub.dev/packages/d_rocket_lints) | Static analysis for common d_rocket mistakes |
+| [`d_rocket_engine_sqlite`](https://pub.dev/packages/d_rocket_engine_sqlite) | SQLite ORM and migration engine |
+| [`d_rocket_engine_postgres`](https://pub.dev/packages/d_rocket_engine_postgres) | PostgreSQL query engine |
+| [`d_rocket_engine_web`](https://pub.dev/packages/d_rocket_engine_web) | IndexedDB and browser engine |
+| [`d_rocket_engine_mobile`](https://pub.dev/packages/d_rocket_engine_mobile) | Mobile connectivity integration |
+| [`d_rocket_flutter`](https://pub.dev/packages/d_rocket_flutter) | Optional Flutter bindings for forms and resource state |
+| [`d_rocket_devtools_extension`](https://pub.dev/packages/d_rocket_devtools_extension) | Flutter DevTools diagnostics companion |
 
-The 2.2.0 model-driven forms contract, including Flutter bindings, raw input
-conversion, validation modes, JSON/REST integration and non-nullable handling,
-is documented in [`doc/RELEASE_2.2.0.md`](doc/RELEASE_2.2.0.md).
+## When d_rocket is a strong fit
 
-The 2.2.4 SSE transport contract, including direct `HttpSseClient`
-configuration, interceptors, connection timeout, content-type validation,
-dynamic headers, authentication recovery, lifecycle states, manual cursor
-acknowledgement, heartbeat-aware inactivity and complete transport shutdown,
-is documented in [`doc/2.2.2-sse-reconnect.md`](doc/2.2.2-sse-reconnect.md).
+Choose d_rocket when you need one or more of these outcomes:
 
-The 2.4.0 integration contract is documented in
-[`doc/RELEASE_2.4.0.md`](doc/RELEASE_2.4.0.md). It covers shared transport
-policies for REST, SSE and downloads, contextual retries, configurable
-diagnostic redaction, explicit SSE transport ownership, generated generic
-serializer registrations and the optional `d_rocket_flutter` bindings.
+- The same business model must travel through REST, forms and local storage.
+- The application must capture data when connectivity is unreliable.
+- Teams are repeating serializers, API clients, validation and error mapping.
+- Realtime connections need authentication refresh and reliable lifecycle
+  handling.
+- The data layer must remain independent of Bloc, Riverpod or widget choices.
+- You want a unified framework with optional engines instead of a collection of
+  tightly coupled packages.
 
-The 2.5.0 hardening adds `WebSocketReconnector.headersProvider`,
-`WebSocketReconnector.states`, `onUnauthorized`, `statusCode`, close context
-and `inactivityTimeout`. Diagnostics publish correlated realtime transitions;
-REST callers can read typed problem details, business codes and correlation
-IDs from `RestHttpException.problem` without losing the original JSON body.
-CI regenerates and validates `.g.dart` output before analysis with
-`dart run tool/verify_generated.dart`.
+It is also valid to use only the serialization and REST layers. d_rocket does
+not require an offline database, a synchronization server or Flutter widgets.
 
-The REST layer supports RFC 9457 problem details while preserving the RFC 7807
-API, including multiple problem objects, validation extensions, diagnostics and
-`Retry-After` parsing and retry-policy integration. Multipart uploads support
-generated `@Part` fields and streaming upload progress. Multipart responses are
-parsed into binary-safe `RestMultipartResponse` parts. `TransportStreamingClient`
-also supports download progress, cancellation and `Range`/`If-Range`
-resumption.
+## Documentation and support
 
-The 2.7.0 release-hardening scope is described in
-[`doc/RELEASE_2.7.0.md`](doc/RELEASE_2.7.0.md) and
-[`doc/ENGINE_COMPATIBILITY_2.7.0.md`](doc/ENGINE_COMPATIBILITY_2.7.0.md): RFC
-9457 problem details, Retry-After parsing, transfer boundaries, package
-compatibility and honest engine parity reporting. The 2.7.0 data-layer
-additions remain documented in
-[`doc/RELEASE_2.7.0.md`](doc/RELEASE_2.7.0.md): reactive REST query caching
-and tag invalidation, instance-scoped cache ownership, generated value-model
-helpers, nested form composition, realtime delivery queues, attachment
-checkpoints, OpenAPI metadata and SQLite companion contracts.
+- [Torogoz Tech](https://torogoz.tech)
+- [Quickstart](https://github.com/torogoz-tech/d_rocket/blob/main/doc/02-quickstart.md)
+- [Architecture and layers](https://github.com/torogoz-tech/d_rocket/blob/main/doc/14-architecture.md)
+- [Use cases](https://github.com/torogoz-tech/d_rocket/blob/main/doc/15-use-cases.md)
+- [REST guide](https://github.com/torogoz-tech/d_rocket/blob/main/doc/05-layer-2-rest.md)
+- [LINQ guide](https://github.com/torogoz-tech/d_rocket/blob/main/doc/06-layer-3-linq.md)
+- [ORM and SQLite guide](https://github.com/torogoz-tech/d_rocket/blob/main/doc/07-layer-4-orm.md)
+- [Realtime guide](https://github.com/torogoz-tech/d_rocket/blob/main/doc/09-layer-6-realtime.md)
+- [Migration guide](https://github.com/torogoz-tech/d_rocket/blob/main/doc/11-migration-2-x-to-3-0.md)
+- [GitHub repository](https://github.com/torogoz-tech/d_rocket)
 
-For Flutter applications, install the optional adapter alongside the core:
+## Compatibility
 
-```yaml
-dependencies:
-  d_rocket: ^2.7.0
-  d_rocket_flutter: ^2.7.0
-```
+The 3.0 release line targets Dart 3.11.5, 3.12 and 3.13 with the current
+stable Flutter channel. Package constraints remain aligned with the supported
+build and analyzer policy. Run the project CI and the clean-consumer check
+before releasing an application.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Torogoz Tech.
+MIT. See [LICENSE](https://github.com/torogoz-tech/d_rocket/blob/main/LICENSE).
 
-## Author
-
-**Abner Velasco** — *Arquitecto de Soluciones*
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Abner%20Velasco-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/abnervelasco/)
+Copyright (c) 2026 Torogoz Tech.

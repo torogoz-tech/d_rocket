@@ -60,8 +60,7 @@ void main() {
         isNull,
       );
       expect(
-        SyncProgress(phase: SyncPhase.pulling, processed: 0, total: 0)
-            .fraction,
+        SyncProgress(phase: SyncPhase.pulling, processed: 0, total: 0).fraction,
         isNull,
       );
     });
@@ -163,7 +162,8 @@ void main() {
       // replay-1 will deliver the default `done` first to
       // each subscriber; we then emit 3 more events and
       // check that all subscribers see them.
-      final List<StreamSubscription<SyncProgress>> subs = <StreamSubscription<SyncProgress>>[
+      final List<StreamSubscription<SyncProgress>> subs =
+          <StreamSubscription<SyncProgress>>[
         bus.stream.listen((p) => allSeen[0].add(p.phase)),
         bus.stream.listen((p) => allSeen[1].add(p.phase)),
       ];
@@ -217,7 +217,9 @@ void main() {
       final Completer<void> done = Completer<void>();
       final StreamSubscription<SyncProgress> sub = bus.stream.listen((p) {
         seen.add(p.phase);
-        if (p.phase == SyncPhase.done && seen.length == 1 && !done.isCompleted) {
+        if (p.phase == SyncPhase.done &&
+            seen.length == 1 &&
+            !done.isCompleted) {
           done.complete();
         }
       });

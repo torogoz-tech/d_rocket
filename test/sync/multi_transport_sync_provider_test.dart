@@ -57,8 +57,8 @@ void main() {
         webSocket: ws,
       );
       final List<SyncTransport> seen = <SyncTransport>[];
-      final StreamSubscription<SyncTransport> sub = m.transportChanges
-          .listen(seen.add);
+      final StreamSubscription<SyncTransport> sub =
+          m.transportChanges.listen(seen.add);
       await Future<void>.delayed(Duration.zero);
       await m.connect();
       await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -158,7 +158,10 @@ class _FakeProvider implements SyncProvider {
   int currentWatermark = 0;
 
   @override
-  Future<SyncEnvelope> syncAsync(SyncEnvelope envelope) async {
+  Future<SyncEnvelope> syncAsync(
+    SyncEnvelope envelope, {
+    CancelToken? cancelToken,
+  }) async {
     syncAsyncCallCount++;
     return SyncEnvelope(
       clientId: envelope.clientId,
@@ -168,7 +171,7 @@ class _FakeProvider implements SyncProvider {
   }
 
   @override
-  Future<int> currentWatermarkAsync() async {
+  Future<int> currentWatermarkAsync({CancelToken? cancelToken}) async {
     currentWatermarkCallCount++;
     return currentWatermark;
   }

@@ -5,3 +5,5 @@ export 'parameter.dart';
 export 'route.dart';
 export 'invalidates.dart';
 export 'query_cache.dart';
+export 'cancel.dart';
+export 'progress.dart';

@@ -1,3 +1,5 @@
+import '../identity/identity_logout_registration.dart';
+import '../identity/identity_session_manager.dart';
 import 'sync_state_store.dart';
 
 /// Test / dev in-memory [SyncStateStore] backed
@@ -39,5 +41,12 @@ class InMemorySyncStateStore implements SyncStateStore {
   @override
   Future<void> clearAsync() async {
     _map.clear();
+  }
+
+  @override
+  IdentityLogoutRegistration registerIdentityLogout(
+    IdentitySessionManager identity,
+  ) {
+    return identity.registerLogoutHandler(clearAsync);
   }
 }

@@ -1,0 +1,38 @@
+name: d_rocket_3_benchmark_fixture
+description: Reproducible Flutter release-size fixture for d_rocket 3.0 measurements.
+publish_to: none
+version: 3.0.0
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.10.0"
+
+dependencies:
+  d_rocket:
+    path: ../../../../d_rocket
+  d_rocket_engine_sqlite:
+    path: ../../../../d_rocket_engine_sqlite
+  d_rocket_engine_mobile:
+    path: ../../../../d_rocket_engine_mobile
+  d_rocket_flutter:
+    path: ../../../../d_rocket_flutter
+  connectivity_plus: ^6.1.5
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  build_runner: ^2.10.3
+  d_rocket_builder:
+    path: ../../../../d_rocket_builder
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+
+dependency_overrides:
+  d_rocket:
+    path: ../../../../d_rocket
+  d_rocket_lints:
+    path: ../../../../d_rocket_lints

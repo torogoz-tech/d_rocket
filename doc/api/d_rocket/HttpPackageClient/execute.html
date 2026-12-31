@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the execute method from the HttpPackageClient class, for the Dart programming language.">
+  <title>execute method - HttpPackageClient class - d_rocket library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket.dart</a></li>
+    <li><a href="../../d_rocket/HttpPackageClient-class.html">HttpPackageClient</a></li>
+    <li class="self-crumb">execute method</li>
+  </ol>
+  <div class="self-name">execute</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="d_rocket&#47;HttpPackageClient-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">execute</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/override-constant.html">override</a></li>
+    </ol>
+  </div>
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../d_rocket/RestResponse-class.html">RestResponse</a></span>&gt;</span></span>
+<span class="name ">execute</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="execute-param-request"><span class="type-annotation"><a href="../../d_rocket/RestRequest-class.html">RestRequest</a></span> <span class="parameter-name">request</span>, {</span></li>
+<li><span class="parameter" id="execute-param-decoder"><span>required</span> <span class="type-annotation"><a href="../../d_rocket/Decoder.html">Decoder</a></span> <span class="parameter-name">decoder</span>, </span></li>
+<li><span class="parameter" id="execute-param-cancelToken"><span class="type-annotation"><a href="../../d_rocket/CancelToken-class.html">CancelToken</a>?</span> <span class="parameter-name">cancelToken</span>, </span></li>
+</ol>})
+
+      <div class="features"><span class="feature">override</span></div>
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Executes a request and returns a raw response whose body has not yet
+been decoded to a concrete type. <a href="../../d_rocket/RestClient-class.html">RestClient</a> applies the <a href="../../d_rocket/Decoder.html">Decoder</a>.</p>
+<p>(new): accepts an optional
+<a href="../../d_rocket/CancelToken-class.html">CancelToken</a>. When the token is cancelled
+mid-flight, the implementation must abort the
+in-flight socket and the returned <a href="https://api.flutter.dev/flutter/dart-async/Future-class.html">Future</a>
+fails with a <a href="../../d_rocket/RequestCancelledException-class.html">RequestCancelledException</a>
+(carrying the reason from <code>token.cancel(...)</code>).
+Implementations that cannot honour the token
+must still complete the call (cancellation
+is best-effort).</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">@override
+Future&lt;RestResponse&lt;dynamic&gt;&gt; execute(
+  RestRequest request, {
+  required Decoder&lt;dynamic&gt; decoder,
+  CancelToken? cancelToken,
+}) async {
+  final CompositeInterceptor chain = CompositeInterceptor(interceptors);
+  final RestRequest req = await chain.onRequest(request);
+
+  final Uri uri = Uri.parse(req.fullUrl);
+  final http.BaseRequest httpReq;
+  final RestStreamingBody? streamingBody =
+      req.body is RestStreamingBody ? req.body! as RestStreamingBody : null;
+  if (streamingBody != null) {
+    final http.StreamedRequest streamedRequest =
+        http.StreamedRequest(req.method, uri);
+    if (streamingBody.totalBytes != null) {
+      streamedRequest.contentLength = streamingBody.totalBytes!;
+    }
+    httpReq = streamedRequest;
+    if (streamingBody.contentType != null) {
+      streamedRequest.headers[&#39;Content-Type&#39;] = streamingBody.contentType!;
+    }
+    unawaited(
+      _writeStreamingBody(
+        streamingBody,
+        streamedRequest,
+        cancelToken: cancelToken ?? request.cancelToken,
+        onProgress: req.onProgress,
+      ),
+    );
+  } else {
+    httpReq = http.Request(req.method, uri);
+  }
+  httpReq.headers.addAll(req.headers);
+
+  if (req.body != null &amp;&amp; streamingBody == null) {
+    final Object body = req.body!;
+    final http.Request regularRequest = httpReq as http.Request;
+    if (body is String) {
+      regularRequest.body = body;
+      final int bodyLength = utf8.encode(body).length;
+      _reportRequestProgress(req.onProgress, bodyLength, bodyLength);
+    } else if (body is List&lt;int&gt;) {
+      regularRequest.bodyBytes = body;
+      _reportRequestProgress(req.onProgress, body.length, body.length);
+    } else {
+      &#47;&#47; Refuse to silently fall back to `body.toString`: the
+      &#47;&#47; caller almost certainly meant a `String` or `List&lt;int&gt;` body
+      &#47;&#47; (the two types `package:http` accepts). Anything else is
+      &#47;&#47; either a misconfiguration or a forgotten `@RawBody` and we
+      &#47;&#47; want to surface that loudly.
+      throw RestConfigException(
+        &#39;Unsupported body type for RestRequest: ${body.runtimeType}. &#39;
+        &#39;Use String, List&lt;int&gt;, or annotate the parameter with &#39;
+        &#39;`@RawBody()` to bypass serialisation.&#39;,
+      );
+    }
+  }
+
+  &#47;&#47;: the caller can pass a [CancelToken]
+  &#47;&#47; via `request.cancelToken` (or the named
+  &#47;&#47; `cancelToken:` argument). If the token is
+  &#47;&#47; already cancelled when we enter, we abort
+  &#47;&#47; before even sending the request (saves a
+  &#47;&#47; round-trip + a doomed 200 from the server).
+  final CancelToken? token = cancelToken ?? request.cancelToken;
+  if (token?.isCancelled ?? false) {
+    throw RequestCancelledException(token!.reason ?? &#39;cancelled&#39;);
+  }
+  final Completer&lt;void&gt; cancelCompleter = Completer&lt;void&gt;();
+  final void Function()? removeCancelListener =
+      token?.onCancel((String reason) {
+    if (!cancelCompleter.isCompleted) {
+      cancelCompleter.complete();
+    }
+  });
+
+  try {
+    final http.StreamedResponse streamed = await _sendRequest(
+      httpReq,
+      token: token,
+      timeout: req.timeout ?? const Duration(seconds: 30),
+    );
+    if (token?.isCancelled ?? false) {
+      throw RequestCancelledException(token!.reason ?? &#39;cancelled&#39;);
+    }
+
+    &#47;&#47;: race the body stream against the
+    &#47;&#47; cancel completer. If the user cancels
+    &#47;&#47; mid-stream, we stop reading the body
+    &#47;&#47; (freeing the socket) and throw.
+    final List&lt;int&gt; rawBytes = await _readResponseBody(
+      streamed.stream,
+      cancelFuture: cancelCompleter.future,
+      cancelReason: () =&gt; token?.reason ?? &#39;cancelled&#39;,
+      onProgress: req.onProgress,
+      totalBytes: streamed.contentLength,
+    );
+    final String raw = utf8.decode(rawBytes, allowMalformed: true);
+
+    final Map&lt;String, String&gt; responseHeaders = &lt;String, String&gt;{};
+    streamed.headers.forEach((String name, String value) {
+      responseHeaders[name] = value;
+    });
+
+    &#47;&#47; Decode the body as JSON first when the content type indicates JSON.
+    final dynamic decoded = _tryDecode(raw, responseHeaders, rawBytes);
+
+    final RestResponse&lt;dynamic&gt; response = RestResponse&lt;dynamic&gt;(
+      statusCode: streamed.statusCode,
+      reasonPhrase: streamed.reasonPhrase,
+      headers: responseHeaders,
+      body: decoded,
+      rawBody: raw,
+      request: req,
+    );
+
+    if (response.isSuccess) {
+      final RestResponse&lt;dynamic&gt; processed =
+          await chain.onResponse(response);
+      return processed;
+    }
+
+    final RestException error = RestHttpException(
+      statusCode: streamed.statusCode,
+      request: req,
+      reasonPhrase: streamed.reasonPhrase,
+      rawBody: raw,
+      errorBody: decoded,
+      responseHeaders: responseHeaders,
+    );
+    throw await chain.onError(error);
+  } on TimeoutException catch (e) {
+    throw NetworkException(&#39;Request timed out: ${req.fullUrl}&#39;, cause: e);
+  } on http.ClientException catch (e) {
+    &#47;&#47;: when we abort the socket, package:http
+    &#47;&#47; raises a ClientException. Surface it as a
+    &#47;&#47; RequestCancelledException so the user can
+    &#47;&#47; `onError: (e) =&gt; e is RequestCancelledException`.
+    if (token?.isCancelled ?? false) {
+      throw RequestCancelledException(token?.reason ?? &#39;cancelled&#39;);
+    }
+    throw NetworkException(&#39;Network error: ${e.message}&#39;, cause: e);
+  } on RestMultipartException {
+    rethrow;
+  } on RestException {
+    rethrow;
+  } on RequestCancelledException {
+    rethrow;
+  } catch (e) {
+    if (token?.isCancelled ?? false) {
+      throw RequestCancelledException(token?.reason ?? &#39;cancelled&#39;);
+    }
+    throw NetworkException(&#39;Unexpected error: $e&#39;, cause: e);
+  } finally {
+    removeCancelListener?.call();
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">d_rocket</a></li>
+    <li><a href="../../d_rocket/">d_rocket</a></li>
+    <li><a href="../../d_rocket/HttpPackageClient-class.html">HttpPackageClient</a></li>
+    <li class="self-crumb">execute method</li>
+</ol>
+
+    <h5>HttpPackageClient class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    d_rocket
+      3.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -26,6 +26,12 @@ The `<name>` is the human-readable name (snake_case
 or kebab-case both work). The scaffolder picks the
 next id by scanning the existing migrations.
 
+When no database and entity metadata are supplied, the command emits a valid
+reversible no-op scaffold. This avoids a migration that fails merely because
+it was created before the schema context was available. Add explicit SQL or
+regenerate with `--db` and `--entities` when the migration changes schema or
+data.
+
 By default, files are created under
 `lib/db/migrations/`. Override with the
 `D_ROCKET_MIGRATIONS_DIR` environment variable:
@@ -43,7 +49,8 @@ For the `id`, the scaffolder supports:
 - Custom: pass `--id <id>` to override the
   auto-generated id.
 
-The generated file is a skeleton:
+When no database and entity metadata are supplied, the generated file is a
+safe, reversible no-op scaffold:
 
 ```dart
 class M005CreateInventoryTable extends Migration {
@@ -58,12 +65,12 @@ class M005CreateInventoryTable extends Migration {
 
   @override
   void up(MigrationExecutor exec) {
-    // TODO: implement up.
+    // No-op: no schema diff was available at scaffold time.
   }
 
   @override
   void down(MigrationExecutor exec) {
-    // TODO: implement down.
+    // No-op: there is no forward operation to roll back.
   }
 }
 ```
@@ -288,7 +295,7 @@ It moved to `d_rocket_engine_sqlite:migration` in 2.0.0.
   Add `d_rocket_engine_sqlite` to your pubspec:
 
     dependencies:
-      d_rocket_engine_sqlite: ^2.7.0
+      d_rocket_engine_sqlite: ^3.0.0
 
   Then run:
 

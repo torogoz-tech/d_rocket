@@ -408,4 +408,18 @@ void main() {
       expect(cliNameToFileName('init'), equals('init'));
     });
   });
+
+  group('migration add without schema metadata', () {
+    test('emits a valid reversible no-op instead of runtime stubs', () {
+      final String source = buildEmptyMigrationFileContent(
+        className: 'M004Noop',
+        id: '004',
+        name: 'noop',
+      );
+      expect(source, contains('class M004Noop extends MigrationBase'));
+      expect(source, contains('// No-op: no schema diff'));
+      expect(source, isNot(contains('UnimplementedError')));
+      expect(source, isNot(contains('UnsupportedError')));
+    });
+  });
 }

@@ -168,14 +168,13 @@ void main() {
       // The selector returns a String, not an Iterable.
       // The runtime should fail at the first moveNext
       // that needs an inner iterator.
-      final IQueryable<String> bad = orders
-          .asQueryable()
-          .selectMany_<String, String>(
-            Expr.lambda(
-              <Expr>[Expr.param('o')],
-              Expr.const_('not an iterable'),
-            ),
-          );
+      final IQueryable<String> bad =
+          orders.asQueryable().selectMany_<String, String>(
+                Expr.lambda(
+                  <Expr>[Expr.param('o')],
+                  Expr.const_('not an iterable'),
+                ),
+              );
       expect(() => bad.toList(), throwsStateError);
     });
 

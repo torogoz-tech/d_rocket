@@ -127,6 +127,30 @@ void main() {
       expect(forB.changes.first.tableName, 'books');
       expect(forB.changes.first.payload!['title'], 'Rex');
     });
+
+    test('filters are applied to the pushed wire envelope', () async {
+      ctx.books.add(Book(id: 1, title: 'Rex'));
+      await ctx.saveChangesAsync();
+      ctx.books.add(Book(id: 2, title: 'Whiskers'));
+      await ctx.saveChangesAsync();
+
+      await ctx.syncAsync(
+        sync,
+        clientId: 'client-filtered',
+        filters: <SyncFilter>[
+          RecordSyncFilter(
+            tableName: 'books',
+            predicate: (Map<String, Object?> row) => row['title'] == 'Rex',
+          ),
+        ],
+      );
+
+      expect(sync.pushLog, hasLength(1));
+      expect(sync.pushLog.single.changes, hasLength(1));
+      expect(sync.pushLog.single.changes.single.pk, '1');
+      expect(ctx.pendingSyncChanges, hasLength(1));
+      expect(ctx.pendingSyncChanges.single.pk, '2');
+    });
   });
 }
 

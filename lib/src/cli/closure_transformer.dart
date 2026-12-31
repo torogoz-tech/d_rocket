@@ -35,6 +35,20 @@ const List<Pattern> closureLinqMethods = <Pattern>[
   r'\.orderByDescending_\s*\(',
   r'\.thenBy_\s*\(',
   r'\.thenByDescending_\s*\(',
+  r'\.and_\s*\(',
+  r'\.or_\s*\(',
+  r'\.select_\s*\(',
+  r'\.groupBy_\s*\(',
+  r'\.takeWhile_\s*\(',
+  r'\.skipWhile_\s*\(',
+  r'\.all_\s*\(',
+  r'\.sum_\s*\(',
+  r'\.average_\s*\(',
+  r'\.min_\s*\(',
+  r'\.max_\s*\(',
+  r'\.toMap_\s*\(',
+  r'\.toLookup_\s*\(',
+  r'\.selectMany_\s*\(',
 ];
 
 /// .g: walk [source] and rewrite every

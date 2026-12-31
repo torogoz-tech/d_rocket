@@ -5,6 +5,30 @@ import 'package:test/test.dart';
 
 void main() {
   group('HttpCache:', () {
+    test('clears on identity logout when configured', () async {
+      final IdentitySessionManager identity = IdentitySessionManager(
+        session: IdentitySession(
+          accessToken: 'token',
+          expiresAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+        ),
+      );
+      final HttpCache cache = HttpCache(identity: identity);
+      cache.put(
+        'account',
+        CacheEntry(
+          body: <int>[1],
+          etag: 'v1',
+          fetchedAt: DateTime.now(),
+        ),
+      );
+
+      await identity.logout();
+
+      expect(cache.entryCount, 0);
+      cache.dispose();
+      await identity.dispose();
+    });
+
     test('starts empty', () {
       final HttpCache cache = HttpCache();
       expect(cache.entryCount, 0);
@@ -22,11 +46,13 @@ void main() {
 
     test('put then get: hit', () {
       final HttpCache cache = HttpCache();
-      cache.put('key1', CacheEntry(
-        body: <int>[1, 2, 3],
-        etag: 'etag-1',
-        fetchedAt: DateTime.now(),
-      ));
+      cache.put(
+          'key1',
+          CacheEntry(
+            body: <int>[1, 2, 3],
+            etag: 'etag-1',
+            fetchedAt: DateTime.now(),
+          ));
       final CacheEntry? e = cache.get('key1');
       expect(e, isNotNull);
       expect(e!.body, <int>[1, 2, 3]);
@@ -37,11 +63,13 @@ void main() {
 
     test('get returns null when maxAge exceeded', () {
       final HttpCache cache = HttpCache(maxAge: Duration.zero);
-      cache.put('key1', CacheEntry(
-        body: <int>[1, 2, 3],
-        etag: 'etag-1',
-        fetchedAt: DateTime(2020),
-      ));
+      cache.put(
+          'key1',
+          CacheEntry(
+            body: <int>[1, 2, 3],
+            etag: 'etag-1',
+            fetchedAt: DateTime(2020),
+          ));
       expect(cache.get('key1'), isNull);
       expect(cache.misses, 1);
     });
@@ -51,21 +79,27 @@ void main() {
         maxEntries: 2,
         maxAge: const Duration(days: 365 * 100),
       );
-      cache.put('key1', CacheEntry(
-        body: <int>[1],
-        etag: null,
-        fetchedAt: DateTime(2020, 1, 1),
-      ));
-      cache.put('key2', CacheEntry(
-        body: <int>[2],
-        etag: null,
-        fetchedAt: DateTime(2020, 1, 2),
-      ));
-      cache.put('key3', CacheEntry(
-        body: <int>[3],
-        etag: null,
-        fetchedAt: DateTime(2020, 1, 3),
-      ));
+      cache.put(
+          'key1',
+          CacheEntry(
+            body: <int>[1],
+            etag: null,
+            fetchedAt: DateTime(2020, 1, 1),
+          ));
+      cache.put(
+          'key2',
+          CacheEntry(
+            body: <int>[2],
+            etag: null,
+            fetchedAt: DateTime(2020, 1, 2),
+          ));
+      cache.put(
+          'key3',
+          CacheEntry(
+            body: <int>[3],
+            etag: null,
+            fetchedAt: DateTime(2020, 1, 3),
+          ));
       expect(cache.entryCount, 2);
       expect(cache.get('key1'), isNull); // evicted (oldest)
       expect(cache.get('key2'), isNotNull);
@@ -74,11 +108,13 @@ void main() {
 
     test('clear empties the cache', () {
       final HttpCache cache = HttpCache();
-      cache.put('key1', CacheEntry(
-        body: <int>[1],
-        etag: null,
-        fetchedAt: DateTime.now(),
-      ));
+      cache.put(
+          'key1',
+          CacheEntry(
+            body: <int>[1],
+            etag: null,
+            fetchedAt: DateTime.now(),
+          ));
       expect(cache.entryCount, 1);
       cache.clear();
       expect(cache.entryCount, 0);

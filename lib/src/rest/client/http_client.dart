@@ -1,17 +1,15 @@
 import 'package:d_rocket/d_rocket.dart';
 
-/// Interfaz abstracta que todo backend HTTP debe implementar.
+/// Abstract contract implemented by every HTTP backend.
 ///
-/// `d_rocket` (capa 2 — REST with steroids) trae una implementación
-/// por defecto sobre `package:http` ([HttpPackageClient]), pero se
-/// puede cambiar fácilmente:
+/// `d_rocket` (Layer 2 — REST with steroids) includes a default
+/// implementation backed by `package:http`, but consumers can replace it:
 /// ```dart
 /// dRest.client = MyDioRestClient;
 /// ```
 abstract class HttpClient {
-  /// Ejecuta la petición y devuelve una respuesta "cruda" (todavía
-  /// sin decodificar el body a un tipo concreto). El [RestClient]
-  /// se encarga de aplicar el [Decoder].
+  /// Executes a request and returns a raw response whose body has not yet
+  /// been decoded to a concrete type. [RestClient] applies the [Decoder].
   ///
   /// (new): accepts an optional
   /// [CancelToken]. When the token is cancelled
@@ -28,6 +26,6 @@ abstract class HttpClient {
     CancelToken? cancelToken,
   });
 
-  /// Permite liberar recursos. Por defecto es no-op.
+  /// Releases resources. The default implementation is a no-op.
   Future<void> close() async {}
 }

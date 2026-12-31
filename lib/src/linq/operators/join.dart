@@ -15,7 +15,7 @@ import '../i_query_provider.dart';
 import '../i_queryable.dart';
 
 extension JoinOp<TOuter> on IQueryable<TOuter> {
-  /// INNER JOIN: pairs each element of [this] with elements of
+  /// INNER JOIN: pairs each element of this queryable with elements of
   /// [inner] whose key matches the outer element's key.
   ///
   /// Parameters:
@@ -60,17 +60,29 @@ extension JoinOp<TOuter> on IQueryable<TOuter> {
   /// ```
   IQueryable<TResult> join_<TInner, TKey, TResult>({
     required IQueryable<TInner> inner,
-    required Expr outerKeySelector,
-    required Expr innerKeySelector,
-    required Expr resultSelector,
-  }) =>
-      _JoinEnumerableQuery<TOuter, TInner, TKey, TResult>(
+    required Object outerKeySelector,
+    required Object innerKeySelector,
+    required Object resultSelector,
+  }) {
+    if (outerKeySelector is TKey Function(TOuter) &&
+        innerKeySelector is TKey Function(TInner) &&
+        resultSelector is TResult Function(TOuter, TInner)) {
+      return _ClosureJoinEnumerableQuery<TOuter, TInner, TKey, TResult>(
         this,
         inner,
-        _requireKey('join_', outerKeySelector),
-        _requireKey('join_', innerKeySelector),
-        _requireResult('join_', resultSelector, 2),
+        outerKeySelector,
+        innerKeySelector,
+        resultSelector,
       );
+    }
+    return _JoinEnumerableQuery<TOuter, TInner, TKey, TResult>(
+      this,
+      inner,
+      _requireKey('join_', outerKeySelector as Expr),
+      _requireKey('join_', innerKeySelector as Expr),
+      _requireResult('join_', resultSelector as Expr, 2),
+    );
+  }
 
   /// LEFT OUTER JOIN: each outer element is paired with a list of
   /// matching inner elements (the list is empty if no match).
@@ -84,17 +96,105 @@ extension JoinOp<TOuter> on IQueryable<TOuter> {
   /// `(o, inners, k) => r` where `inners` is a `List<TInner>`.
   IQueryable<TResult> groupJoin_<TInner, TKey, TResult>({
     required IQueryable<TInner> inner,
-    required Expr outerKeySelector,
-    required Expr innerKeySelector,
-    required Expr resultSelector,
-  }) =>
-      _GroupJoinEnumerableQuery<TOuter, TInner, TKey, TResult>(
+    required Object outerKeySelector,
+    required Object innerKeySelector,
+    required Object resultSelector,
+  }) {
+    if (outerKeySelector is TKey Function(TOuter) &&
+        innerKeySelector is TKey Function(TInner) &&
+        resultSelector is TResult Function(TOuter, Iterable<TInner>, TKey)) {
+      return _ClosureGroupJoinEnumerableQuery<TOuter, TInner, TKey, TResult>(
         this,
         inner,
-        _requireKey('groupJoin_', outerKeySelector),
-        _requireKey('groupJoin_', innerKeySelector),
-        _requireResult('groupJoin_', resultSelector, 3),
+        outerKeySelector,
+        innerKeySelector,
+        resultSelector,
       );
+    }
+    return _GroupJoinEnumerableQuery<TOuter, TInner, TKey, TResult>(
+      this,
+      inner,
+      _requireKey('groupJoin_', outerKeySelector as Expr),
+      _requireKey('groupJoin_', innerKeySelector as Expr),
+      _requireResult('groupJoin_', resultSelector as Expr, 3),
+    );
+  }
+}
+
+class _ClosureJoinEnumerableQuery<TOuter, TInner, TKey, TResult>
+    extends IQueryable<TResult> {
+  _ClosureJoinEnumerableQuery(
+    this._outer,
+    this._inner,
+    this._outerKey,
+    this._innerKey,
+    this._result,
+  );
+
+  final IQueryable<TOuter> _outer;
+  final IQueryable<TInner> _inner;
+  final TKey Function(TOuter) _outerKey;
+  final TKey Function(TInner) _innerKey;
+  final TResult Function(TOuter, TInner) _result;
+
+  @override
+  IQueryProvider get provider => _outer.provider;
+
+  @override
+  Expr? get expression => null;
+
+  @override
+  Iterator<TResult> get iterator => _items().iterator;
+
+  Iterable<TResult> _items() sync* {
+    final Map<TKey, List<TInner>> index = <TKey, List<TInner>>{};
+    for (final TInner item in _inner) {
+      index.putIfAbsent(_innerKey(item), () => <TInner>[]).add(item);
+    }
+    for (final TOuter outer in _outer) {
+      final List<TInner> matches = index[_outerKey(outer)] ?? <TInner>[];
+      for (final TInner inner in matches) {
+        yield _result(outer, inner);
+      }
+    }
+  }
+}
+
+class _ClosureGroupJoinEnumerableQuery<TOuter, TInner, TKey, TResult>
+    extends IQueryable<TResult> {
+  _ClosureGroupJoinEnumerableQuery(
+    this._outer,
+    this._inner,
+    this._outerKey,
+    this._innerKey,
+    this._result,
+  );
+
+  final IQueryable<TOuter> _outer;
+  final IQueryable<TInner> _inner;
+  final TKey Function(TOuter) _outerKey;
+  final TKey Function(TInner) _innerKey;
+  final TResult Function(TOuter, Iterable<TInner>, TKey) _result;
+
+  @override
+  IQueryProvider get provider => _outer.provider;
+
+  @override
+  Expr? get expression => null;
+
+  @override
+  Iterator<TResult> get iterator => _items().iterator;
+
+  Iterable<TResult> _items() sync* {
+    final Map<TKey, List<TInner>> index = <TKey, List<TInner>>{};
+    for (final TInner item in _inner) {
+      index.putIfAbsent(_innerKey(item), () => <TInner>[]).add(item);
+    }
+    for (final TOuter outer in _outer) {
+      final TKey key = _outerKey(outer);
+      yield _result(outer, index[key] ?? <TInner>[], key);
+    }
+  }
 }
 
 // ─── join_ ───────────────────────────────────────────────────────────

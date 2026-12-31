@@ -45,16 +45,14 @@ void main() {
       final String ddl = meta.createTableDdl();
       expect(ddl, startsWith('CREATE TABLE IF NOT EXISTS events ('));
       expect(ddl, contains('id TEXT PRIMARY KEY'),
-          reason:
-              'String PKs (UUIDs) must emit TEXT PRIMARY KEY, not '
+          reason: 'String PKs (UUIDs) must emit TEXT PRIMARY KEY, not '
               'INTEGER PRIMARY KEY');
       expect(ddl, isNot(contains('id INTEGER PRIMARY KEY')),
           reason: 'A String PK must not be coerced to INTEGER');
       expect(ddl, contains('name TEXT NOT NULL'));
     });
 
-    test(
-        'EntityMeta.createTableDdl uses TEXT for a DateTime primary key', () {
+    test('EntityMeta.createTableDdl uses TEXT for a DateTime primary key', () {
       final EntityMeta meta = _sessionMeta();
       final String ddl = meta.createTableDdl();
       expect(ddl, contains('started_at TEXT PRIMARY KEY'),
@@ -69,16 +67,15 @@ void main() {
       expect(ddl, contains('id TEXT PRIMARY KEY'),
           reason: 'String PK with autoIncrement:true must be TEXT PRIMARY KEY');
       expect(ddl, isNot(contains('AUTOINCREMENT')),
-          reason:
-              "AUTOINCREMENT is SQLite-restricted to INTEGER PRIMARY KEY; "
+          reason: "AUTOINCREMENT is SQLite-restricted to INTEGER PRIMARY KEY; "
               "for a String PK the value is generated at runtime, so "
               "the SQL must not include the keyword");
     });
 
     test('generateUuidV4 returns a valid RFC 4122 v4 UUID', () {
-      final RegExp uuidV4Re = RegExp(
-          r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-'
-          r'[0-9a-f]{12}$');
+      final RegExp uuidV4Re =
+          RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-'
+              r'[0-9a-f]{12}$');
       for (int i = 0; i < 16; i++) {
         final String uuid = generateUuidV4();
         expect(uuid, matches(uuidV4Re),
@@ -163,6 +160,19 @@ void main() {
       expect(fk.foreignColumn, 'id');
     });
 
+    test('ColumnMeta preserves the foreign-key delete action', () {
+      const ColumnMeta fk = ColumnMeta(
+        sqlName: 'author_id',
+        dartField: 'authorId',
+        dartType: int,
+        isForeignKey: true,
+        foreignTable: 'authors',
+        foreignColumn: 'id',
+        onDelete: OnDeleteAction.cascade,
+      );
+      expect(fkClause(fk), 'REFERENCES "authors"("id") ON DELETE CASCADE');
+    });
+
     test('ColumnMeta surfaces isIndexed and isUniqueIndex', () {
       const ColumnMeta idx = ColumnMeta(
         sqlName: 'email',
@@ -198,6 +208,15 @@ void main() {
       expect(fk.table, 'authors');
       expect(fk.column, 'id');
       expect(fk.name, 'author_id');
+    });
+
+    test('@ForeignKey exposes its delete policy', () {
+      const ForeignKey fk = ForeignKey(
+        table: 'authors',
+        column: 'id',
+        onDelete: OnDeleteAction.setNull,
+      );
+      expect(fk.onDelete, OnDeleteAction.setNull);
     });
 
     test('@Index annotation carries unique and name', () {

@@ -160,7 +160,10 @@ class _FlakyProvider implements SyncProvider {
   int callCount = 0;
 
   @override
-  Future<SyncEnvelope> syncAsync(SyncEnvelope envelope) async {
+  Future<SyncEnvelope> syncAsync(
+    SyncEnvelope envelope, {
+    CancelToken? cancelToken,
+  }) async {
     callCount++;
     if (callCount <= failuresBeforeSuccess) {
       throw Exception('flaky failure #$callCount');
@@ -173,7 +176,8 @@ class _FlakyProvider implements SyncProvider {
   }
 
   @override
-  Future<int> currentWatermarkAsync() async => callCount;
+  Future<int> currentWatermarkAsync({CancelToken? cancelToken}) async =>
+      callCount;
 }
 
 class _RetryContext extends DbContext {

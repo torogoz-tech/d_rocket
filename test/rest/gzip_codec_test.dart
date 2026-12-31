@@ -53,8 +53,7 @@ void main() {
 
   group('GzipUnavailableException:', () {
     test('toString includes the message', () {
-      const GzipUnavailableException e =
-          GzipUnavailableException('nope');
+      const GzipUnavailableException e = GzipUnavailableException('nope');
       expect(e.toString(), contains('nope'));
     });
   });

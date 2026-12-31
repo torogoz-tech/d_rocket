@@ -62,8 +62,8 @@ class SchemaSnapshot {
 
   static SchemaSnapshot fromJson(Map<String, Object?> json) {
     final int v = (json['version'] as int?) ?? 1;
-    final List<Object?> rawTables = (json['tables'] as List<Object?>?) ??
-        const <Object?>[];
+    final List<Object?> rawTables =
+        (json['tables'] as List<Object?>?) ?? const <Object?>[];
     return SchemaSnapshot(
       version: v,
       tables: <SchemaTable>[
@@ -322,15 +322,14 @@ SchemaColumn columnToSnapshot(
     defaultLiteral: c.defaultLiteral,
     isPrimaryKey: c.isPrimaryKey,
     isAutoIncrement: c.isAutoIncrement,
-    foreignKey: c.isForeignKey &&
-            c.foreignTable != null &&
-            c.foreignColumn != null
-        ? SchemaForeignKey(
-            table: c.foreignTable!,
-            column: c.foreignColumn!,
-            onDelete: c.onDelete,
-          )
-        : null,
+    foreignKey:
+        c.isForeignKey && c.foreignTable != null && c.foreignColumn != null
+            ? SchemaForeignKey(
+                table: c.foreignTable!,
+                column: c.foreignColumn!,
+                onDelete: c.onDelete,
+              )
+            : null,
   );
 }
 

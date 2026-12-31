@@ -11,6 +11,7 @@
 library;
 
 import '../expr.dart';
+import '../enumerable_query.dart';
 import '../i_query_provider.dart';
 import '../i_queryable.dart';
 
@@ -30,7 +31,10 @@ extension SelectOp<T> on IQueryable<T> {
   /// .toList;
   /// // → ['Alice', 'Bob', 'Carol']
   /// ```
-  IQueryable<TResult> select_<TResult>(Expr selector) {
+  IQueryable<TResult> select_<TResult>(Object selector) {
+    if (selector is TResult Function(T)) {
+      return EnumerableQuery<TResult>(map(selector));
+    }
     if (selector is! LambdaExpr) {
       throw ArgumentError(
         'select_ selector must be a LambdaExpr, got ${selector.runtimeType}',

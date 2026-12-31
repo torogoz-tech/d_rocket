@@ -1,4 +1,5 @@
 import 'sync_envelope.dart';
+import '../rest/cancel_token.dart';
 
 /// Contract for a sync backend.
 ///
@@ -15,11 +16,14 @@ abstract class SyncProvider {
   /// the remote envelope (the changes that
   /// have happened on the server since
   /// `envelope.since`).
-  Future<SyncEnvelope> syncAsync(SyncEnvelope envelope);
+  Future<SyncEnvelope> syncAsync(
+    SyncEnvelope envelope, {
+    CancelToken? cancelToken,
+  });
 
   /// Returns the current server-side watermark
   /// (e.g. the latest `version` of any change).
   /// The user can use this to bootstrap the
   /// local watermark.
-  Future<int> currentWatermarkAsync();
+  Future<int> currentWatermarkAsync({CancelToken? cancelToken});
 }

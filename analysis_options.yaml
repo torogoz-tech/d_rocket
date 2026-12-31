@@ -12,3 +12,5 @@ analyzer:
     # fine for the minimal version) and is excluded from
     # the library analyze.
     - "example/**"
+    - "tool/compatibility/published_consumer/**"
+    - build/**

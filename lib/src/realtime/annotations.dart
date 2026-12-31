@@ -31,13 +31,13 @@ class WebSocketClient {
 
   ///: the typed-events the user
   /// wants to send. The builder generates
-  /// `send<TExtendsEvent>(name, payload)` for
+  /// `send<TExtendsEvent>(payload)` for
   /// each one.
   final List<String> sendEventNames;
 
   ///: the typed-events the user
   /// wants to receive. The builder generates
-  /// `Stream<TExtendsEvent> on<TEvent>(name)`.
+  /// `Stream<TExtendsEvent> on<TEvent>()`.
   final List<String> receiveEventNames;
 
   ///: default reconnect backoff
@@ -67,7 +67,7 @@ class SseClient {
 
   ///: the typed-events the user
   /// wants to receive. The builder generates
-  /// `Stream<TExtendsEvent> on<TEvent>(name)`.
+  /// `Stream<TExtendsEvent> on<TEvent>()`.
   final List<String> receiveEventNames;
 
   ///: default retry hint (in

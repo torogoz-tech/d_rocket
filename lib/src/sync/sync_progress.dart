@@ -99,7 +99,7 @@ enum SyncPhase {
   done,
 
   /// Terminal: the sync failed. The [error]
-  /// and [stackTrace] fields of
+  /// and `stackTrace` fields of
   /// [SyncProgress] are set.
   error,
 }
@@ -169,8 +169,7 @@ class SyncProgress {
 
   /// `true` when [phase] is [SyncPhase.done]
   /// or [SyncPhase.error].
-  bool get isTerminal =>
-      phase == SyncPhase.done || phase == SyncPhase.error;
+  bool get isTerminal => phase == SyncPhase.done || phase == SyncPhase.error;
 
   /// `true` when the [SyncProgress.error] is
   /// set.

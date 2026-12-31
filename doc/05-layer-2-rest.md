@@ -167,6 +167,8 @@ sealed class is `Parameter`; concrete classes are
 | `@Field([name])` | Method parameter | `application/x-www-form-urlencoded` field |
 | `@Part([name])` | Method parameter | `multipart/form-data` part |
 | `@RawBody()` | Method parameter | Raw `String` or `List<int>` body (no JSON serialisation) |
+| `@Cancel()` | Method parameter | `CancelToken` propagated to the generated transport |
+| `@Progress()` | Method parameter | `RestTransferProgressCallback` for transferred bytes |
 
 All parameter annotations take an optional positional
 `name`. When `name` is `null`, the Dart parameter name
@@ -257,6 +259,24 @@ Future<void> sendBytes(@RawBody() List<int> bytes);
 The codegen sends the body verbatim. The body must be
 a `String` or `List<int>`; anything else throws
 `RestConfigException` at request time.
+
+### Typed pagination and HTTP `Link` headers
+
+`RestPage<T>` accepts cursor/count metadata in the JSON body and also keeps
+RFC 8288 navigation links from the response `Link` header. A generated method
+returning `Future<RestPage<Item>>` uses response-aware decoding automatically:
+
+```dart
+@HttpGet('/items')
+Future<RestPage<Item>> listItems();
+
+final RestPage<Item> page = await client.listItems();
+final Uri? next = page.nextLink;
+```
+
+The parser recognizes `first`, `prev`/`previous`, `next` and `last`, ignores
+malformed entries, and keeps `nextCursor`, `previousCursor`, `hasMore` and
+`totalCount` available for body-based pagination APIs.
 
 ## Composition of resilience
 
@@ -446,6 +466,31 @@ and the server keeps running whatever the request
 asked for. Always pass a `CancelToken` for any
 long-running request the user might want to abort.
 
+Generated clients can receive the token directly in the annotated contract:
+
+```dart
+@HttpGet('/reports/{id}')
+Future<Report> getReport(
+  @Path('id') String id,
+  @Cancel() CancelToken? cancelToken,
+);
+```
+
+`@Cancel()` is transport metadata only. The generated method places the token
+on `RestRequest`; it is never serialized as a query parameter, header or body.
+
+Use `@Progress()` to observe response bytes, normal binary bodies and streaming
+request bytes from the same generated contract. A callback may receive both
+directions for a
+request that has an upload body and a response body; inspect
+`sentBytes`/`uploadFraction` or `receivedBytes`/`downloadFraction` as needed:
+
+```dart
+Future<List<int>> download(
+  @Progress() RestTransferProgressCallback? onProgress,
+);
+```
+
 ## Interceptors — `RestInterceptor`
 
 Interceptors sit between the call site and the
@@ -564,6 +609,28 @@ dRest.client = DioRestClient(Dio());
 ```
 
 ## Error model
+
+### Typed outcomes (opt-in)
+
+Generated clients and `invokeRequest` keep their existing exception-based
+contract. At an application boundary that prefers explicit branching, wrap an
+operation with `RestResult.capture<T>`:
+
+```dart
+final RestResult<Account> result = await RestResult.capture(
+  () => client.getAccount(id),
+);
+
+if (result.isSuccess) {
+  showAccount(result.requireValue());
+} else {
+  showProblem(result.problem ?? result.error);
+}
+```
+
+`RestResult` preserves `RestHttpException` and its typed RFC 9457 problem
+details. Unexpected failures are represented as `NetworkException`; existing
+callers that rely on thrown exceptions are unaffected.
 
 The REST layer raises a typed exception hierarchy:
 
@@ -1140,7 +1207,12 @@ Abstract transport interface. Methods:
 
 Default `HttpClient` implementation over
 `package:http`. Constructor:
-`HttpPackageClient({http.Client? client, interceptors = const []})`.
+`HttpPackageClient({http.Client? client, interceptors = const [],
+CookieJar? cookieJar})`. The optional platform-neutral `CookieJar` captures
+`Set-Cookie` responses and adds scoped cookies to later requests. It is an
+in-memory store; applications that need secure persistence must provide that
+boundary themselves. Proxy and certificate configuration remain properties of
+the injected `package:http` transport, so the core stays Dart-only.
 
 ### `RestConfig`
 
@@ -1269,6 +1341,41 @@ Future<UploadResult> upload(
 For large uploads, `RestStreamingBody` sends chunks and reports upload
 progress through `RestTransferProgress`.
 
+For uploads that must survive interruption, use `ResumableUploadClient`. It
+sends binary chunks with `Content-Range` and waits for the server's
+`X-Upload-Offset` acknowledgement before advancing the local checkpoint:
+
+```dart
+final upload = ResumableUploadClient();
+final cancel = CancelToken();
+final state = await upload.upload(
+  Uri.parse('https://api.example.test/uploads/photo'),
+  attachmentId: 'photo-42',
+  bytes: bytes,
+  chunkSize: 256 * 1024,
+  resumeFrom: savedState.committedBytes,
+  cancelToken: cancel,
+  onProgress: (progress) => print(
+    '${progress.sentBytes}/${progress.totalSentBytes}',
+  ),
+);
+await upload.close();
+```
+
+To reuse the generated REST pipeline, pass its configured `HttpClient`:
+
+```dart
+final upload = ResumableUploadClient(restClient: dRest.client);
+```
+
+This keeps identity headers, interceptors, diagnostics, cancellation and
+transport policies in the same pipeline as ordinary generated REST calls.
+
+The endpoint must return `X-Upload-Offset` as an absolute byte offset. A
+`2xx` or `308` response is accepted; invalid or non-advancing offsets fail
+the operation instead of silently losing or duplicating data. The client
+owns its default HTTP transport and leaves a caller-provided transport open.
+
 Downloads are exposed as streamed HTTP responses through
 `TransportStreamingClient`, including transport policies, redirects and
 bounded retries. The `download` helper adds progress, cancellation and
@@ -1292,6 +1399,30 @@ progress includes the resumed prefix. A `200` response resets the prefix so
 callers do not accidentally report duplicated bytes. Buffered `multipart/*`
 responses are parsed automatically by
 `HttpPackageClient` into `RestMultipartResponse`:
+
+When the caller also needs a persisted checkpoint, `ResumableDownloadClient`
+consumes the stream in confirmed chunks. It invokes `onChunk` first and only
+advances `ResumableAttachmentState` after that callback completes, so the
+application can write the bytes and persist the checkpoint from its own
+storage layer:
+
+```dart
+final downloader = ResumableDownloadClient();
+final state = await downloader.download(
+  uri,
+  attachmentId: 'invoice-42',
+  resumeState: savedState,
+  onChunk: (chunk) => file.writeAt(chunk.offset, chunk.bytes),
+  onCheckpoint: (next) => checkpoints.save(next),
+);
+downloader.close();
+```
+
+The returned checkpoint includes the server validator (`ETag` or
+`Last-Modified`) and can be passed directly to the next call. The application
+remains responsible for persisting the checkpoint and the received bytes. A
+`206` response continues the requested offset; a `200` response resets it
+because the server did not honor the range request.
 
 ```dart
 final RestResponse<dynamic> response = await client.execute(
@@ -1320,3 +1451,21 @@ binary-safe part bytes. Set `maxMultipartParts` and `maxMultipartBytes` on
 `HttpPackageClient` to bound parsing; violations throw
 `RestMultipartException`. Multipart responses are buffered; use
 `TransportStreamingClient` for truly incremental non-multipart downloads.
+## Cancellation and transfer lifecycle
+
+`HttpPackageClient` consumes response bodies through an owned subscription.
+When a `CancelToken` is canceled, that subscription is canceled before the
+request completes with `RequestCancelledException`. This matters for large or
+indefinite responses: abandoning the returned `Future` alone does not release
+a network stream.
+
+The same token also stops a pending `http.Client.send()` and cancels the
+source subscription of a `RestStreamingBody`. Upload producers therefore stop
+reading files or other sources after cancellation instead of continuing to
+feed a request whose result is no longer needed.
+
+`TransportStreamingClient`, `RestStreamingBody` and `ResumableUploadClient`
+share `RestTransferProgress` for upload/download counters, optional totals and
+fraction calculations. The application can therefore use one progress model
+for normal requests, streamed bodies, range-resumed downloads and chunked
+uploads.

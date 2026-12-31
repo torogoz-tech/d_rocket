@@ -24,8 +24,7 @@ void main() {
   group('Db — crash mid-sync round-trip (the headline test)', () {
     test(
         'a row inserted into d_rocket_sync_queue via the provider '
-        'survives a close + reopen (the queue persists on disk)',
-        () async {
+        'survives a close + reopen (the queue persists on disk)', () async {
       // The store is an internal implementation
       // detail; the public test of the round-trip
       // is "open → write directly into the queue
@@ -37,7 +36,7 @@ void main() {
       // same on-disk layout.
       final String tmp = '${Directory.systemTemp.path}/'
           'd_rocket_persistent_sync_'
-        '${DateTime.now().microsecondsSinceEpoch}.db';
+          '${DateTime.now().microsecondsSinceEpoch}.db';
       try {
         // Phase 1: open, create the queue table
         // (via a normal saveChangesAsync — that is
@@ -95,8 +94,8 @@ void main() {
         // persists in the file.
         final Db db2 = await Db.open(path: tmp);
         try {
-          final List<Map<String, Object?>> rows = db2.provider
-              .select('SELECT * FROM d_rocket_sync_queue');
+          final List<Map<String, Object?>> rows =
+              db2.provider.select('SELECT * FROM d_rocket_sync_queue');
           expect(
             rows,
             hasLength(1),
@@ -106,6 +105,10 @@ void main() {
           expect(rows.first['pk'], '1');
           expect(rows.first['change_type'], 'upsert');
           expect(rows.first['payload_json'], '{"note":"first"}');
+          final List<SyncChange> pending = await db2.pendingSyncChanges();
+          expect(pending, hasLength(1));
+          expect(pending.single.tableName, 'obs');
+          expect(pending.single.payload?['note'], 'first');
         } finally {
           await db2.close();
         }
@@ -148,22 +151,153 @@ void main() {
           )
         ''');
         // The table is introspectable.
-        final List<Map<String, Object?>> cols = db.provider
-            .select('PRAGMA table_info(d_rocket_sync_queue)');
+        final List<Map<String, Object?>> cols =
+            db.provider.select('PRAGMA table_info(d_rocket_sync_queue)');
         final List<String> names =
             cols.map((Map<String, Object?> c) => c['name']! as String).toList();
-        expect(names, containsAll(<String>[
-          'id',
-          'table_name',
-          'pk',
-          'change_type',
-          'payload_json',
-          'version',
-          'created_at',
-        ]));
+        expect(
+            names,
+            containsAll(<String>[
+              'id',
+              'table_name',
+              'pk',
+              'change_type',
+              'payload_json',
+              'version',
+              'created_at',
+            ]));
       } finally {
         await db.close();
       }
     });
+  });
+
+  test('DbContext can explicitly discard pending mutations', () async {
+    final Db db = await Db.inMemory();
+    try {
+      db.provider.execute('''
+        CREATE TABLE IF NOT EXISTS d_rocket_sync_queue (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          table_name TEXT NOT NULL,
+          pk TEXT NOT NULL,
+          change_type TEXT NOT NULL,
+          payload_json TEXT,
+          version INTEGER NOT NULL,
+          created_at INTEGER NOT NULL
+        )
+      ''');
+      db.provider.execute(
+        'INSERT INTO d_rocket_sync_queue '
+        '(table_name, pk, change_type, payload_json, version, created_at) '
+        'VALUES (?, ?, ?, ?, ?, ?)',
+        <Object?>[
+          'accounts',
+          '1',
+          'upsert',
+          '{"balance":10}',
+          1,
+          DateTime.now().millisecondsSinceEpoch,
+        ],
+      );
+
+      await db.context.clearPendingSyncChangesAsync();
+
+      final List<Map<String, Object?>> rows =
+          db.provider.select('SELECT * FROM d_rocket_sync_queue');
+      expect(rows, isEmpty);
+      expect(db.context.pendingSyncChanges, isEmpty);
+    } finally {
+      await db.close();
+    }
+  });
+
+  test('scoped sync preserves excluded rows in the persistent queue', () async {
+    final Db db = await Db.inMemory();
+    final InMemorySyncProvider sync = InMemorySyncProvider();
+    try {
+      final SyncQueueStore store = SyncQueueStore(provider: db.provider);
+      const SyncChange included = SyncChange(
+        tableName: 'accounts',
+        pk: '1',
+        type: SyncChangeType.upsert,
+        payload: <String, Object?>{'scope': 'allowed'},
+        version: 1,
+      );
+      const SyncChange excluded = SyncChange(
+        tableName: 'accounts',
+        pk: '2',
+        type: SyncChangeType.upsert,
+        payload: <String, Object?>{'scope': 'later'},
+        version: 2,
+      );
+      await store.enqueue(included);
+      await store.enqueue(excluded);
+      db.context.queueStore = store;
+
+      await db.context.syncAsync(
+        sync,
+        clientId: 'persistent-filter',
+        filters: <SyncFilter>[
+          RecordSyncFilter(
+            tableName: 'accounts',
+            predicate: (Map<String, Object?> row) => row['scope'] == 'allowed',
+          ),
+        ],
+      );
+
+      final List<SyncChange> pending = await db.pendingSyncChanges();
+      expect(pending, hasLength(1));
+      expect(pending.single.pk, '2');
+      expect(sync.pushLog.single.changes.single.pk, '1');
+    } finally {
+      await db.close();
+    }
+  });
+
+  test('durable queue replays higher priorities first and preserves FIFO',
+      () async {
+    final Db db = await Db.inMemory();
+    try {
+      final SyncQueueStore store = SyncQueueStore(provider: db.provider);
+      await store.enqueue(const SyncChange(
+        tableName: 'events',
+        pk: 'normal',
+        type: SyncChangeType.upsert,
+        payload: <String, Object?>{},
+        version: 1,
+      ));
+      await store.enqueue(const SyncChange(
+        tableName: 'events',
+        pk: 'critical',
+        type: SyncChangeType.upsert,
+        payload: <String, Object?>{},
+        version: 2,
+        priority: SyncPriority.critical,
+      ));
+      await store.enqueue(const SyncChange(
+        tableName: 'events',
+        pk: 'high-1',
+        type: SyncChangeType.upsert,
+        payload: <String, Object?>{},
+        version: 3,
+        priority: SyncPriority.high,
+      ));
+      await store.enqueue(const SyncChange(
+        tableName: 'events',
+        pk: 'high-2',
+        type: SyncChangeType.upsert,
+        payload: <String, Object?>{},
+        version: 4,
+        priority: SyncPriority.high,
+      ));
+
+      final List<SyncChange> pending = await store.loadAll();
+      expect(
+        pending.map((SyncChange change) => change.pk).toList(),
+        <String>['critical', 'high-1', 'high-2', 'normal'],
+      );
+    } finally {
+      await db.close();
+    }
   });
 }

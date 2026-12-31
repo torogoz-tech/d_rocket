@@ -32,10 +32,9 @@ jobs:
           repository: torogoz-tech/d_rocket_lints
           ref: main
           path: .ci/deps/d_rocket_lints
-      - uses: subosito/flutter-action@v2
+      - uses: dart-lang/setup-dart@v1
         with:
-          channel: stable
-          cache: true
+          sdk: 3.13.0
       - name: Configure local package overrides
         run: |
           printf '%s\n' \
@@ -46,7 +45,7 @@ jobs:
             '    path: .ci/deps/d_rocket_builder' \
             '  d_rocket_lints:' \
             '    path: .ci/deps/d_rocket_lints' > pubspec_overrides.yaml
-      - run: flutter pub get
+      - run: dart pub get
       - name: Generate source files
         run: dart run build_runner build --delete-conflicting-outputs
       - name: Validate generated Dart
@@ -75,10 +74,9 @@ jobs:
           repository: torogoz-tech/d_rocket_lints
           ref: main
           path: .ci/deps/d_rocket_lints
-      - uses: subosito/flutter-action@v2
+      - uses: dart-lang/setup-dart@v1
         with:
-          channel: stable
-          cache: true
+          sdk: 3.13.0
       - name: Verify tag and package version
         run: |
           test "$(sed -n 's/^version: *//p' pubspec.yaml | head -1)" = "${GITHUB_REF#refs/tags/v}"
@@ -92,7 +90,7 @@ jobs:
             '    path: .ci/deps/d_rocket_builder' \
             '  d_rocket_lints:' \
             '    path: .ci/deps/d_rocket_lints' > pubspec_overrides.yaml
-      - run: flutter pub get
+      - run: dart pub get
       - name: Generate source files
         run: dart run build_runner build --delete-conflicting-outputs
       - run: dart pub publish --dry-run

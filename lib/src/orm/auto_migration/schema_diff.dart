@@ -164,8 +164,7 @@ List<SchemaDiff> computeSchemaDiff(
         type: SchemaOperationType.createTable,
         tableName: t.name,
         sql: _createTableSql(t),
-        reason:
-            'New entity; CREATE TABLE IF NOT EXISTS is '
+        reason: 'New entity; CREATE TABLE IF NOT EXISTS is '
             'idempotent and non-destructive.',
       ));
     }
@@ -180,8 +179,7 @@ List<SchemaDiff> computeSchemaDiff(
         type: SchemaOperationType.dropTable,
         tableName: t.name,
         sql: 'DROP TABLE ${t.name}',
-        reason:
-            'Entity removed from code; dropping the '
+        reason: 'Entity removed from code; dropping the '
             'table would lose all its data. Confirm '
             'manually and write a hand-rolled '
             'migration that does the drop explicitly.',
@@ -260,8 +258,7 @@ void _diffTable(
         tableName: oldT.name,
         columnName: c.name,
         sql: 'ALTER TABLE ${oldT.name} DROP COLUMN ${c.name}',
-        reason:
-            'Column removed from code; dropping the '
+        reason: 'Column removed from code; dropping the '
             'column loses data. Confirm manually and '
             'write a hand-rolled migration that does '
             'the drop explicitly (or the rename, if '
@@ -283,8 +280,7 @@ void _diffTable(
     if (typeChanged || nullabilityChanged || defaultChanged || fkChanged) {
       final List<String> changes = <String>[
         if (typeChanged) 'type: ${oldC.sqliteType} -> ${c.sqliteType}',
-        if (nullabilityChanged)
-          'nullable: ${oldC.nullable} -> ${c.nullable}',
+        if (nullabilityChanged) 'nullable: ${oldC.nullable} -> ${c.nullable}',
         if (defaultChanged)
           'default: ${oldC.defaultLiteral ?? "<none>"} -> '
               '${c.defaultLiteral ?? "<none>"}',
@@ -297,8 +293,7 @@ void _diffTable(
         columnName: c.name,
         sql: '-- (no direct ALTER COLUMN in SQLite; '
             'manual migration required)',
-        reason:
-            'Column definition changed (${changes.join(", ")}). '
+        reason: 'Column definition changed (${changes.join(", ")}). '
             'SQLite has no ALTER COLUMN; the migration '
             'requires a table rebuild (new column + '
             'copy + drop + rename). Confirm manually.',
@@ -322,8 +317,7 @@ void _diffTable(
         tableName: newT.name,
         columnName: i.name,
         sql: _createIndexSql(i),
-        reason:
-            'New index; CREATE INDEX IF NOT EXISTS is '
+        reason: 'New index; CREATE INDEX IF NOT EXISTS is '
             'non-destructive and only speeds up '
             'queries.',
       ));
@@ -340,8 +334,7 @@ void _diffTable(
         tableName: oldT.name,
         columnName: i.name,
         sql: 'DROP INDEX ${i.name}',
-        reason:
-            'Index removed from code; dropping the '
+        reason: 'Index removed from code; dropping the '
             'index degrades query speed. Confirm '
             'manually (or keep the index for '
             'performance).',
@@ -423,9 +416,7 @@ void _appendRenameSuggestions(
 bool _foreignKeyEqual(SchemaForeignKey? a, SchemaForeignKey? b) {
   if (identical(a, b)) return true;
   if (a == null || b == null) return false;
-  return a.table == b.table &&
-      a.column == b.column &&
-      a.onDelete == b.onDelete;
+  return a.table == b.table && a.column == b.column && a.onDelete == b.onDelete;
 }
 
 bool _stringListEqual(List<String> a, List<String> b) {
@@ -488,8 +479,7 @@ String _columnInline(SchemaColumn c) {
       buf.write(' DEFAULT ${c.defaultLiteral}');
     }
     if (c.foreignKey != null) {
-      buf.write(
-          ' REFERENCES ${c.foreignKey!.table}(${c.foreignKey!.column})');
+      buf.write(' REFERENCES ${c.foreignKey!.table}(${c.foreignKey!.column})');
     }
   }
   return buf.toString();

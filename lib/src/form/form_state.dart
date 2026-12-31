@@ -7,6 +7,8 @@ import 'form_validation_state.dart';
 import 'form_validation_result.dart';
 import 'form_validator.dart';
 import 'form_submit_state.dart';
+import 'form_state_snapshot.dart';
+import 'form_field_snapshot.dart';
 import '../rest/error.dart';
 import '../rest/rest_problem_details.dart';
 
@@ -80,6 +82,35 @@ class FormState<T> {
 
   /// All current field errors.
   List<FormError> get errors => validation.errors;
+
+  /// Captures all field values and interaction flags for restoration.
+  FormStateSnapshot snapshot() => FormStateSnapshot(
+        fields: <String, FormFieldSnapshot>{
+          for (final MapEntry<String, FormFieldState<Object?>> entry
+              in _fields.entries)
+            entry.key: entry.value.snapshot(),
+        },
+      );
+
+  /// Restores a snapshot created by this form or a compatible form version.
+  /// Unknown fields are ignored so adding a field does not invalidate saved
+  /// state; fields present in the form but absent from the snapshot are reset.
+  void restoreSnapshot(FormStateSnapshot snapshot) {
+    _validationGeneration++;
+    for (final MapEntry<String, FormFieldState<Object?>> entry
+        in _fields.entries) {
+      final FormFieldSnapshot? value = snapshot.fields[entry.key];
+      if (value == null) {
+        entry.value.reset();
+      } else {
+        entry.value.restoreSnapshot(value);
+      }
+    }
+    _formErrors.clear();
+    _submitError = null;
+    _setValidationState(FormValidationState.idle);
+    _setSubmitState(FormSubmitState.idle);
+  }
 
   /// Validates every registered field.
   bool validate() {

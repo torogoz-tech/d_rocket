@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../identity/identity_session_manager.dart';
+import '../identity/identity_status.dart';
 import '../diagnostics/diagnostic_category.dart';
 import '../diagnostics/diagnostic_event.dart';
 import '../diagnostics/drocket_diagnostics.dart';
@@ -17,17 +19,25 @@ class WebSocketReconnector {
     this.headers,
     this.headersProvider,
     this.onUnauthorized,
+    this.identity,
     Duration initialBackoff = const Duration(seconds: 1),
     int maxAttempts = 5,
     this.heartbeatInterval,
     WebSocketMessage? heartbeatMessage,
     this.inactivityTimeout,
     this.metrics,
+    this.messageId,
+    this.maxRememberedMessageIds = 1024,
   })  : _initialBackoff = initialBackoff,
         _maxAttempts = maxAttempts,
         heartbeatMessage =
             heartbeatMessage ?? WebSocketMessage.text('{"type":"ping"}'),
-        assert(maxAttempts > 0);
+        assert(maxAttempts > 0),
+        assert(maxRememberedMessageIds > 0) {
+    _identitySubscription = identity?.statuses.listen((IdentityStatus status) {
+      if (status == IdentityStatus.loggedOut) unawaited(stop());
+    });
+  }
 
   /// Factory that creates a new client for each connection.
   final WebSocketConnection Function() factory;
@@ -45,6 +55,9 @@ class WebSocketReconnector {
   /// session to retry with headers from [headersProvider].
   final FutureOr<bool> Function()? onUnauthorized;
 
+  /// Optional coordinated identity session. Logout stops this reconnector.
+  final IdentitySessionManager? identity;
+
   /// Optional application-level heartbeat interval.
   final Duration? heartbeatInterval;
 
@@ -54,6 +67,12 @@ class WebSocketReconnector {
   /// Maximum time without inbound traffic before reconnecting.
   final Duration? inactivityTimeout;
   final RealtimeMetrics? metrics;
+
+  /// Extracts an application message id for bounded duplicate suppression.
+  final String? Function(WebSocketMessage message)? messageId;
+
+  /// Maximum number of extracted message ids retained.
+  final int maxRememberedMessageIds;
 
   final Duration _initialBackoff;
   final int _maxAttempts;
@@ -71,6 +90,7 @@ class WebSocketReconnector {
   Future<void>? _connectionFuture;
   int _attempt = 0;
   int _generation = 0;
+  StreamSubscription<IdentityStatus>? _identitySubscription;
   int? _statusCode;
   Object? _lastError;
   StackTrace? _lastStackTrace;
@@ -78,6 +98,7 @@ class WebSocketReconnector {
   String? _lastCloseReason;
   bool _stopped = true;
   bool _disposed = false;
+  final Set<String> _rememberedMessageIds = <String>{};
   WebSocketReconnectorState _state = WebSocketReconnectorState.stopped;
 
   /// Underlying client, if a connection is active or connecting.
@@ -98,6 +119,9 @@ class WebSocketReconnector {
 
   /// Current lifecycle state.
   WebSocketReconnectorState get state => _state;
+
+  /// Clears the bounded duplicate-detection history.
+  void clearRememberedMessageIds() => _rememberedMessageIds.clear();
 
   /// HTTP status reported by the most recent transport, if available.
   int? get statusCode => _statusCode;
@@ -153,11 +177,20 @@ class WebSocketReconnector {
     _emit(WebSocketReconnectorState.stopped);
   }
 
+  /// Temporarily pauses delivery while preserving duplicate-detection history.
+  /// Call [resume] after the owner returns to the foreground.
+  Future<void> pause() => stop();
+
+  /// Resumes a paused connection and creates a fresh transport generation.
+  Future<void> resume() => start();
+
   /// Releases streams and stops the reconnector permanently.
   Future<void> dispose() async {
     if (_disposed) return;
     await stop();
     _disposed = true;
+    await _identitySubscription?.cancel();
+    _identitySubscription = null;
     await _incoming.close();
     await _states.close();
   }
@@ -169,8 +202,11 @@ class WebSocketReconnector {
       try {
         _emit(WebSocketReconnectorState.connecting);
         metrics?.recordAttempt();
-        final Map<String, String>? currentHeaders =
-            headersProvider == null ? headers : await headersProvider!();
+        final Map<String, String> currentHeaders = <String, String>{
+          ...?headers,
+          ...?await headersProvider?.call(),
+          ...?await identity?.headers(),
+        };
         candidate = factory();
         _client = candidate;
         await candidate.connect(url, headers: currentHeaders);
@@ -185,6 +221,7 @@ class WebSocketReconnector {
         _subscription = candidate.messages.listen(
           (message) {
             if (_isCurrent(generation)) {
+              if (!_shouldDeliver(message)) return;
               _resetInactivityTimer(generation);
               _incoming.add(message);
               metrics?.recordMessage();
@@ -226,6 +263,16 @@ class WebSocketReconnector {
         await _wait(_backoff(failures), generation);
       }
     }
+  }
+
+  bool _shouldDeliver(WebSocketMessage message) {
+    final String? id = messageId?.call(message);
+    if (id == null) return true;
+    if (!_rememberedMessageIds.add(id)) return false;
+    while (_rememberedMessageIds.length > maxRememberedMessageIds) {
+      _rememberedMessageIds.remove(_rememberedMessageIds.first);
+    }
+    return true;
   }
 
   Future<bool> _recoverUnauthorized() async {

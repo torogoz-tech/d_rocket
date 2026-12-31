@@ -6,7 +6,7 @@ enum FormValidationMode {
   /// Validates when a field is touched or loses focus.
   onBlur,
 
-  /// Validates when the form submit operation calls [validate].
+  /// Validates when the form submit operation calls `validate`.
   onSubmit,
 
   /// Validates only when explicitly requested.

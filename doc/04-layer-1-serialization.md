@@ -295,6 +295,22 @@ The codegen emits a dispatcher that reads the
 discriminator value at the configured `typeField`
 (here `'type'`) and routes to the right case.
 
+The package registry also emits a typed pattern helper for every discovered
+union. For the example above, call `matchPaymentMethod` to keep domain code
+free from casts:
+
+```dart
+final label = matchPaymentMethod<String>(
+  payment,
+  cardPayment: (CardPayment value) => 'Card ${value.last4}',
+  bankTransfer: (BankTransfer value) => 'Bank transfer',
+);
+```
+
+The helper is generated once in `d_rocket_registry.g.dart`. It covers the
+discovered cases and throws a clear `StateError` if an unregistered runtime
+subtype reaches the matcher.
+
 `@SerializableUnion` parameters:
 
 | Parameter | Default | Purpose |
@@ -630,6 +646,14 @@ Class annotation. Parameters:
 | `typeField` | `null` | JSON field name for the discriminator. Overrides the parent's `typeField`. |
 | `unknownKeyPolicy` | `UnknownKeyPolicy.ignore` | Behavior on unknown keys. |
 | `naming` | `JsonNaming.none` | Global naming strategy. |
+| `copyWith` | `false` | Generate an opt-in typed `copyWith` extension. |
+| `deepCopy` | `false` | Generate an opt-in recursive `deepCopy` extension for collections and registered nested models. |
+| `equality` | `false` | Generate an opt-in deep equality mixin. |
+
+When `deepCopy` is enabled, generated code clones `List`, `Set` and `Map`
+fields recursively. A nested class annotated with `@Serializable` is copied
+through its registered serializer; scalar values remain unchanged. The option
+does not alter existing generated models unless it is explicitly enabled.
 
 ### `@SerializableUnion(...)`
 

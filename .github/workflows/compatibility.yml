@@ -6,10 +6,14 @@ on:
   workflow_dispatch:
     inputs:
       verify_pubdev:
-        description: Verify the published 2.7.0 package graph from pub.dev
+        description: Verify the selected published package graph from pub.dev
         required: false
         default: false
         type: boolean
+      package_version:
+        description: Published version to verify
+        required: false
+        default: 3.0.0
 
 concurrency:
   group: compatibility-${{ github.ref }}
@@ -63,6 +67,7 @@ jobs:
       - run: dart pub get
       - run: dart run build_runner build --delete-conflicting-outputs
       - run: dart run tool/verify_generated.dart
+      - run: dart test test/platform/platform_proof_test.dart --reporter compact
       - run: dart analyze
       - run: dart test --reporter=expanded
 
@@ -79,20 +84,130 @@ jobs:
       - name: Resolve packages from pub.dev
         run: |
           set -euo pipefail
+          dart run tool/verify_pubdev_release.dart \
+            --version "${{ inputs.package_version }}"
           temp_dir="$(mktemp -d)"
           trap 'rm -rf "$temp_dir"' EXIT
           cat > "$temp_dir/pubspec.yaml" <<'EOF'
           name: d_rocket_pubdev_compatibility
           environment:
-            sdk: ^3.6.0
+            sdk: ^3.11.5
             flutter: '>=3.10.0'
           dependencies:
             flutter:
               sdk: flutter
-            d_rocket: ^2.7.0
-            d_rocket_builder: ^2.7.0
+            d_rocket: ^3.0.0
+            d_rocket_builder: ^3.0.0
+            d_rocket_engine_sqlite: ^3.0.0
+            d_rocket_engine_postgres: ^3.0.0
+            d_rocket_engine_web: ^3.0.0
+            d_rocket_engine_mobile: ^3.0.0
+            d_rocket_flutter: ^3.0.0
             build_runner: ^2.4.13
           dev_dependencies:
-            d_rocket_lints: ^2.7.0
+            d_rocket_lints: ^3.0.0
           EOF
-          (cd "$temp_dir" && flutter pub get && dart pub deps)
+          cp -R "$GITHUB_WORKSPACE/tool/compatibility/published_consumer/." "$temp_dir/"
+          sed -i "s/3.0.0/${{ inputs.package_version }}/g" "$temp_dir/pubspec.yaml"
+          (cd "$temp_dir" && flutter pub get && dart run build_runner build --delete-conflicting-outputs && dart analyze && dart test --reporter compact && dart pub deps)
+          for package in \
+            d_rocket \
+            d_rocket_builder \
+            d_rocket_lints \
+            d_rocket_engine_sqlite \
+            d_rocket_engine_postgres \
+            d_rocket_engine_web \
+            d_rocket_engine_mobile \
+            d_rocket_flutter; do
+            if ! (cd "$temp_dir" && dart pub deps --json | grep -q '"name":"'$package'"'); then
+              echo "Missing published package from resolved graph: $package"
+              exit 1
+            fi
+          done
+
+  platform-smoke:
+    if: github.event_name == 'workflow_dispatch'
+    name: ${{ matrix.os }} platform smoke
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            command: flutter test test/platform/platform_proof_test.dart --reporter compact
+          - os: macos-latest
+            command: flutter test test/platform/platform_proof_test.dart --reporter compact
+          - os: windows-latest
+            command: flutter test test/platform/platform_proof_test.dart --reporter compact
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: torogoz-tech/d_rocket_engine_sqlite
+          ref: main
+          path: .ci/deps/d_rocket_engine_sqlite
+      - uses: actions/checkout@v4
+        with:
+          repository: torogoz-tech/d_rocket_builder
+          ref: main
+          path: .ci/deps/d_rocket_builder
+      - uses: actions/checkout@v4
+        with:
+          repository: torogoz-tech/d_rocket_lints
+          ref: main
+          path: .ci/deps/d_rocket_lints
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Configure local package overrides
+        run: |
+          printf '%s\n' \
+            'dependency_overrides:' \
+            '  d_rocket_engine_sqlite:' \
+            '    path: .ci/deps/d_rocket_engine_sqlite' \
+            '  d_rocket_builder:' \
+            '    path: .ci/deps/d_rocket_builder' \
+            '  d_rocket_lints:' \
+            '    path: .ci/deps/d_rocket_lints' > pubspec_overrides.yaml
+      - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: ${{ matrix.command }}
+
+  browser-smoke:
+    if: github.event_name == 'workflow_dispatch'
+    name: Flutter Web smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: torogoz-tech/d_rocket_engine_sqlite
+          ref: main
+          path: .ci/deps/d_rocket_engine_sqlite
+      - uses: actions/checkout@v4
+        with:
+          repository: torogoz-tech/d_rocket_builder
+          ref: main
+          path: .ci/deps/d_rocket_builder
+      - uses: actions/checkout@v4
+        with:
+          repository: torogoz-tech/d_rocket_lints
+          ref: main
+          path: .ci/deps/d_rocket_lints
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Configure local package overrides
+        run: |
+          printf '%s\n' \
+            'dependency_overrides:' \
+            '  d_rocket_engine_sqlite:' \
+            '    path: .ci/deps/d_rocket_engine_sqlite' \
+            '  d_rocket_builder:' \
+            '    path: .ci/deps/d_rocket_builder' \
+            '  d_rocket_lints:' \
+            '    path: .ci/deps/d_rocket_lints' > pubspec_overrides.yaml
+      - run: flutter pub get
+      - run: flutter test --platform chrome test/platform/web_platform_smoke_test.dart --reporter compact

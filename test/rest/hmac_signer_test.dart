@@ -8,8 +8,7 @@ import 'package:test/test.dart';
 
 void main() {
   group('HmacSha256Signer (SHA-256):', () {
-    test('signs a known payload with a known key (RFC 4231 test case 1)',
-        () {
+    test('signs a known payload with a known key (RFC 4231 test case 1)', () {
       // RFC 4231 test case 1:
       //   key  = 0x0b * 20
       //   data = "Hi There"
@@ -26,11 +25,9 @@ void main() {
     });
 
     test('signature length is 32 bytes (SHA-256)', () {
-      final HmacSha256Signer signer =
-          HmacSha256Signer(utf8.encode('secret'));
+      final HmacSha256Signer signer = HmacSha256Signer(utf8.encode('secret'));
       expect(signer.signatureLength, 32);
-      final List<int> sig =
-          signer.signBytes(utf8.encode('hello'));
+      final List<int> sig = signer.signBytes(utf8.encode('hello'));
       expect(sig.length, 32);
     });
 
@@ -45,23 +42,20 @@ void main() {
     });
 
     test('verify: matching signature returns true', () {
-      final HmacSha256Signer signer =
-          HmacSha256Signer(utf8.encode('secret'));
+      final HmacSha256Signer signer = HmacSha256Signer(utf8.encode('secret'));
       final List<int> msg = utf8.encode('hello');
       final List<int> sig = signer.signBytes(msg);
       expect(signer.verify(msg, sig), isTrue);
     });
 
     test('verify: tampered message returns false', () {
-      final HmacSha256Signer signer =
-          HmacSha256Signer(utf8.encode('secret'));
+      final HmacSha256Signer signer = HmacSha256Signer(utf8.encode('secret'));
       final List<int> sig = signer.signBytes(utf8.encode('hello'));
       expect(signer.verify(utf8.encode('hellp'), sig), isFalse);
     });
 
     test('verify: wrong-length signature returns false', () {
-      final HmacSha256Signer signer =
-          HmacSha256Signer(utf8.encode('secret'));
+      final HmacSha256Signer signer = HmacSha256Signer(utf8.encode('secret'));
       expect(
         signer.verify(utf8.encode('hello'), <int>[1, 2, 3]),
         isFalse,
@@ -106,8 +100,7 @@ void main() {
 
   group('signRequest:', () {
     test('signs a request deterministically', () {
-      final HmacSha256Signer signer =
-          HmacSha256Signer(utf8.encode('secret'));
+      final HmacSha256Signer signer = HmacSha256Signer(utf8.encode('secret'));
       final String a = signer.signRequest(
         method: 'GET',
         url: 'https://api.example.com/v1/orders',
@@ -122,8 +115,7 @@ void main() {
     });
 
     test('different timestamps produce different signatures', () {
-      final HmacSha256Signer signer =
-          HmacSha256Signer(utf8.encode('secret'));
+      final HmacSha256Signer signer = HmacSha256Signer(utf8.encode('secret'));
       final String a = signer.signRequest(
         method: 'GET',
         url: 'https://api.example.com/v1/orders',
@@ -138,8 +130,7 @@ void main() {
     });
 
     test('different methods produce different signatures', () {
-      final HmacSha256Signer signer =
-          HmacSha256Signer(utf8.encode('secret'));
+      final HmacSha256Signer signer = HmacSha256Signer(utf8.encode('secret'));
       final String get = signer.signRequest(
         method: 'GET',
         url: 'https://api.example.com/v1/orders',
