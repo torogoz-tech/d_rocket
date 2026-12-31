@@ -13,7 +13,8 @@ void main() {
     expect(model.copyWith(name: 'next').name, 'next');
   });
 
-  test('published consumer fixture exercises the coordinated package graph', () {
+  test('published consumer fixture exercises the coordinated package graph',
+      () {
     expect(PublishedConsumerModel(name: 'graph').toJson()['name'], 'graph');
   });
 
