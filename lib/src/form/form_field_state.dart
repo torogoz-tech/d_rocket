@@ -255,11 +255,13 @@ class FormFieldState<T> {
     _errors.clear();
     if (conversionError != null) {
       _errors.add(conversionError);
+      _setValidationState(FormValidationState.invalid);
       return false;
     }
 
     if (_value == null && null is! T && _validators.isEmpty) {
       _errors.add(_invalidConversionError);
+      _setValidationState(FormValidationState.invalid);
       return false;
     }
 
@@ -293,6 +295,7 @@ class FormFieldState<T> {
     }
 
     if (!validate()) return false;
+    _setValidationState(FormValidationState.validating);
     for (final AsyncFormValidator<T> validator in _asyncValidators) {
       try {
         final FormError? error = await validator(_value);

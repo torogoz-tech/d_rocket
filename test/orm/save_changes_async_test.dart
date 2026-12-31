@@ -105,6 +105,27 @@ void main() {
       expect(rows.first['title'], 'Dune (Revised Edition)');
     });
 
+    test('reports zero when an UPDATE target disappeared', () async {
+      final dune = _Book(id: 0, title: 'Dune');
+      ctx.books.add(dune);
+      await ctx.saveChangesAsync();
+
+      final _Book? loaded = await ctx.books.findByIdAsync(dune.id);
+      expect(loaded, isNotNull);
+      provider.execute('DELETE FROM books WHERE id = ?', <Object?>[dune.id]);
+      loaded!.title = 'Dune (stale copy)';
+      ctx.books.markModified(loaded);
+
+      expect(await ctx.saveChangesAsync(), 0);
+      expect(
+        ctx.changeTracker.entries
+            .where((TrackedEntry entry) => entry.entity == loaded)
+            .single
+            .state,
+        EntityState.modified,
+      );
+    });
+
     test('DELETEs a removed entity', () async {
       final dune = _Book(id: 0, title: 'Dune');
       ctx.books.add(dune);

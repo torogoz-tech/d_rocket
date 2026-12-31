@@ -1,5 +1,7 @@
 import 'package:d_rocket/d_rocket.dart';
 
+import 'async_operation_gate.dart';
+
 /// Abstract base class for every d_rocket ORM context.
 ///
 /// A `DbContext` owns:
@@ -35,6 +37,8 @@ import 'package:d_rocket/d_rocket.dart';
 abstract class DbContext {
   /// The shared change tracker.
   final ChangeTracker changeTracker = ChangeTracker();
+  final AsyncOperationGate _syncGate = AsyncOperationGate();
+  final AsyncOperationGate _saveGate = AsyncOperationGate();
 
   /// (Phase 3.7): the ordered list of ORM
   /// interceptors. Interceptors are invoked
@@ -304,7 +308,11 @@ abstract class DbContext {
   /// the exception is rethrown. The auto-PK
   /// back-propagation of any entity whose `INSERT`
   /// already ran is lost on rollback.
-  Future<int> saveChangesAsync() async {
+  Future<int> saveChangesAsync() {
+    return _saveGate.run<int>(_saveChangesAsyncCore);
+  }
+
+  Future<int> _saveChangesAsyncCore() async {
     final AsyncQueryProvider? provider = asyncProvider;
     if (provider == null) {
       throw StateError(
@@ -365,7 +373,9 @@ abstract class DbContext {
     }
     await provider.beginTransactionAsync();
     int affected = 0;
+    bool committed = false;
     final Map<TrackedEntry, int> insertedPks = <TrackedEntry, int>{};
+    final Map<TrackedEntry, int> entryAffected = <TrackedEntry, int>{};
     try {
       // 1. Inserts first (so the auto-PK of a freshly
       // inserted row is available for any subsequent
@@ -373,29 +383,34 @@ abstract class DbContext {
       for (final TrackedEntry entry in changeTracker.entries.toList()) {
         if (entry.state != EntityState.added) continue;
         final DbSet<Object> set = _dbSetForEntity(entry.entity);
-        await set.insertOneAsync(entry.entity);
+        final int inserted = await set.insertOneAsync(entry.entity);
         final int? pk = await set.lastInsertedPkAsync();
         if (pk != null) {
           insertedPks[entry] = pk;
         }
-        affected += 1;
+        affected += inserted;
+        entryAffected[entry] = inserted;
       }
 
       // 2. Updates.
       for (final TrackedEntry entry in changeTracker.entries.toList()) {
         if (entry.state != EntityState.modified) continue;
         final DbSet<Object> set = _dbSetForEntity(entry.entity);
-        await set.updateOneAsync(
-            entry.entity, entry.originalValues ?? const <String, Object?>{});
-        affected += 1;
+        final int updated = await set.updateOneAsync(
+          entry.entity,
+          entry.originalValues ?? const <String, Object?>{},
+        );
+        affected += updated;
+        entryAffected[entry] = updated;
       }
 
       // 3. Deletes.
       for (final TrackedEntry entry in changeTracker.entries.toList()) {
         if (entry.state != EntityState.removed) continue;
         final DbSet<Object> set = _dbSetForEntity(entry.entity);
-        await set.deleteOneAsync(entry.entity);
-        affected += 1;
+        final int deleted = await set.deleteOneAsync(entry.entity);
+        affected += deleted;
+        entryAffected[entry] = deleted;
       }
 
       // (push queue, fix-1.1.1): persist a
@@ -419,6 +434,7 @@ abstract class DbContext {
       final SyncQueueStore? store = queueStore;
       final List<SyncChange> newChanges = <SyncChange>[];
       for (final TrackedEntry entry in entriesToSync) {
+        if (entryAffected[entry] == 0) continue;
         final DbSet<Object> set = _dbSetForEntity(entry.entity);
         // fix-5.13.1: emit a delete SyncChange
         // for removed entries (with a null
@@ -440,11 +456,13 @@ abstract class DbContext {
 
       // The transaction is fully constructed. Commit it.
       await provider.commitAsync();
+      committed = true;
 
       // Post-commit bookkeeping (back-propagate PKs with
       // the per-entity PK captured during the inserts
       // loop, mark entries as Unchanged, untrack deletes).
       for (final TrackedEntry entry in changeTracker.entries.toList()) {
+        if (entryAffected[entry] == 0) continue;
         if (entry.state == EntityState.added) {
           final DbSet<Object> set = _dbSetForEntity(entry.entity);
           final int? pk = insertedPks[entry];
@@ -461,9 +479,7 @@ abstract class DbContext {
         } else if (entry.state == EntityState.modified) {
           entry.state = EntityState.unchanged;
         } else if (entry.state == EntityState.removed) {
-          final DbSet<Object> set = _dbSetForEntity(entry.entity);
-          final Object? pk = set.meta.pkOf(entry.entity);
-          changeTracker.untrack(pk);
+          changeTracker.untrackEntity(entry.entity);
         }
       }
       //: fire a `Saved` event on the
@@ -493,6 +509,9 @@ abstract class DbContext {
       }
       return affected;
     } catch (e, st) {
+      if (committed) {
+        Error.throwWithStackTrace(e, st);
+      }
       // Roll back the transaction; the change tracker
       // entries stay in their original states (Added,
       // Modified, Removed), so the user can fix the
@@ -561,8 +580,7 @@ abstract class DbContext {
       if (entry.state != EntityState.removed) continue;
       final DbSet<Object> set = _dbSetForEntity(entry.entity);
       affected += set.deleteOne(entry.entity);
-      final Object? pk = set.meta.pkOf(entry.entity);
-      changeTracker.untrack(pk);
+      changeTracker.untrackEntity(entry.entity);
     }
 
     return affected;
@@ -634,9 +652,7 @@ abstract class DbContext {
         } else if (entry.state == EntityState.modified) {
           entry.state = EntityState.unchanged;
         } else if (entry.state == EntityState.removed) {
-          final DbSet<Object> set = _dbSetForEntity(entry.entity);
-          final Object? pk = set.meta.pkOf(entry.entity);
-          changeTracker.untrack(pk);
+          changeTracker.untrackEntity(entry.entity);
         }
       }
       return affected;
@@ -1088,6 +1104,28 @@ abstract class DbContext {
     void Function(SyncProgress)? onProgress,
     List<SyncFilter> filters = const <SyncFilter>[],
     CancelToken? cancelToken,
+  }) {
+    return _syncGate.run(
+      () => _syncAsyncCore(
+        provider,
+        clientId: clientId,
+        stateStore: stateStore,
+        retryPolicy: retryPolicy,
+        onProgress: onProgress,
+        filters: filters,
+        cancelToken: cancelToken,
+      ),
+    );
+  }
+
+  Future<List<SyncChange>> _syncAsyncCore(
+    SyncProvider provider, {
+    String? clientId,
+    SyncStateStore? stateStore,
+    RetryPolicy? retryPolicy,
+    void Function(SyncProgress)? onProgress,
+    List<SyncFilter> filters = const <SyncFilter>[],
+    CancelToken? cancelToken,
   }) async {
     SyncCancellation.throwIfCancelled(cancelToken);
     // (clientId): prefer the
@@ -1285,7 +1323,29 @@ abstract class DbContext {
         i++;
         continue;
       }
-      final SyncConflict? conflict = await _applyRemoteChange(change);
+      SyncConflict? conflict;
+      try {
+        conflict = await _applyRemoteChange(change);
+      } on Object catch (error, stackTrace) {
+        // A malformed remote change must not poison the whole watermark.
+        // Report it and continue applying independently valid changes.
+        DrocketDiagnostics.instance.record(
+          DiagnosticEvent(
+            category: DiagnosticCategory.sync,
+            operation: 'sync.apply.invalid-change',
+            startedAt: DateTime.now().toUtc(),
+            duration: Duration.zero,
+            success: false,
+            error: '$error\n$stackTrace',
+            metadata: <String, Object?>{
+              'table': change.tableName,
+              'changeId': change.changeId,
+            },
+          ),
+        );
+        i++;
+        continue;
+      }
       if (conflict != null) {
         conflictCount++;
         _lastSyncConflicts.add(conflict);
@@ -1542,26 +1602,37 @@ abstract class DbContext {
   Future<SyncConflict?> _applyRemoteChange(SyncChange change) async {
     final AsyncQueryProvider? provider = asyncProvider;
     if (provider == null) return null;
+    final DbSet<Object>? registeredSet = _tryDbSetForTable(change.tableName);
+    final EntityMeta? meta = registeredSet?.meta;
+    final String tableName = _quoteIdentifier(change.tableName);
+    final String primaryKey =
+        _quoteIdentifier(meta?.primaryKey.sqlName ?? 'id');
+    final Set<String>? knownColumns = meta == null
+        ? null
+        : <String>{
+            for (final ColumnMeta column in meta.columns) column.sqlName
+          };
+    if (knownColumns != null &&
+        change.payload != null &&
+        change.payload!.keys.any((String key) => !knownColumns.contains(key))) {
+      throw FormatException(
+        'Remote sync payload contains an unknown column for ${change.tableName}.',
+      );
+    }
     if (change.type == SyncChangeType.delete) {
       // DELETE: remove the row by primary key.
-      final String tableName = change.tableName;
-      // The user is expected to have registered a
-      // DbSet for this table; we use the
-      // provider's bulk delete to remove the row.
-      await provider.executeDeleteAsync(
-        table: tableName,
-        where: 'id = ?',
-        whereBinds: <Object?>[change.pk],
+      await provider.executeAsync(
+        'DELETE FROM $tableName WHERE $primaryKey = ?',
+        <Object?>[change.pk],
       );
       return null;
     } else {
       // UPSERT: insert or merge the row.
-      final String tableName = change.tableName;
       final Map<String, Object?> payload = change.payload!;
       // (LWW): check if the local
       // row already exists.
       final List<Object?> existing = await provider.selectAsync(
-        'SELECT * FROM $tableName WHERE id = ? LIMIT 1',
+        'SELECT * FROM $tableName WHERE $primaryKey = ? LIMIT 1',
         <Object?>[change.pk],
       );
       // (conflict resolution): if
@@ -1574,7 +1645,8 @@ abstract class DbContext {
       if (existing.isNotEmpty) {
         final Map<String, Object?> localRow =
             (existing.first as Map<String, Object?>);
-        final ConflictResolver? resolver = _conflictResolverForTable(tableName);
+        final ConflictResolver? resolver =
+            _conflictResolverForTable(change.tableName);
         if (resolver != null) {
           finalPayload = resolver(localRow, payload);
         } else {
@@ -1593,7 +1665,7 @@ abstract class DbContext {
       }
       if (existing.isEmpty) {
         // INSERT.
-        final String cols = finalPayload.keys.join(', ');
+        final String cols = finalPayload.keys.map(_quoteIdentifier).join(', ');
         final String placeholders =
             finalPayload.keys.map((String _) => '?').join(', ');
         await provider.executeAsync(
@@ -1602,15 +1674,33 @@ abstract class DbContext {
         );
       } else {
         // UPDATE.
-        final String setClause =
-            finalPayload.keys.map((String col) => '$col = ?').join(', ');
+        final String setClause = finalPayload.keys
+            .map((String col) => '${_quoteIdentifier(col)} = ?')
+            .join(', ');
         await provider.executeAsync(
-          'UPDATE $tableName SET $setClause WHERE id = ?',
+          'UPDATE $tableName SET $setClause WHERE $primaryKey = ?',
           <Object?>[...finalPayload.values, change.pk],
         );
       }
       return conflict;
     }
+  }
+
+  DbSet<Object>? _tryDbSetForTable(String tableName) {
+    for (final Object value in _dbSets.values) {
+      final DbSet<Object> set = value as DbSet<Object>;
+      if (set.meta.tableName == tableName) return set;
+    }
+    return null;
+  }
+
+  String _quoteIdentifier(String value) {
+    if (value.isEmpty ||
+        value.contains('\u0000') ||
+        !RegExp(r'^[A-Za-z_][A-Za-z0-9_]*$').hasMatch(value)) {
+      throw ArgumentError.value(value, 'identifier', 'Invalid SQL identifier');
+    }
+    return '"${value.replaceAll('"', '""')}"';
   }
 
   /// Conflicts observed during the most recent successful sync round.

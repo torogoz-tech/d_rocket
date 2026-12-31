@@ -189,7 +189,7 @@ class Serializer {
     }
 
     if (pattern == 'iso8601') {
-      return value.toIso8601String();
+      return value.toUtc().toIso8601String();
     }
 
     throw UnsupportedError('Unsupported date format pattern: $pattern');
@@ -210,7 +210,11 @@ class Serializer {
       final int year = int.parse(match.group(1)!);
       final int month = int.parse(match.group(2)!);
       final int day = int.parse(match.group(3)!);
-      return DateTime(year, month, day);
+      final DateTime parsed = DateTime(year, month, day);
+      if (parsed.year != year || parsed.month != month || parsed.day != day) {
+        throw FormatException('Invalid calendar date: $value', value);
+      }
+      return parsed;
     }
 
     if (pattern == 'iso8601') {

@@ -14,6 +14,9 @@ class BenchmarkSseConnection implements SseConnection {
   int? get statusCode => 200;
 
   @override
+  bool get isReadyForEvents => true;
+
+  @override
   Stream<void> get activity => const Stream<void>.empty();
 
   @override

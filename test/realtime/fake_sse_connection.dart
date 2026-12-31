@@ -17,6 +17,9 @@ class FakeSseConnection implements SseConnection {
   bool closed = false;
 
   @override
+  bool get isReadyForEvents => true;
+
+  @override
   Stream<void> get activity => activityController.stream;
 
   @override

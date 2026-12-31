@@ -689,7 +689,8 @@ class DbSet<T> {
   /// affected.
   int updateOne(T entity, Map<String, Object?> originalValues) {
     // (TPH): see `insertOne`.
-    final List<ColumnMeta> cols = meta.effectiveUpdatableColumns;
+    final List<ColumnMeta> cols = _changedColumns(entity, originalValues);
+    if (cols.isEmpty) return 0;
     final String setClause =
         cols.map((ColumnMeta c) => '${c.sqlName} = ?').join(', ');
     final String sql = 'UPDATE ${meta.tableName} '
@@ -710,7 +711,8 @@ class DbSet<T> {
     MigrationExecutor exec,
   ) {
     // (TPH): see `insertOne`.
-    final List<ColumnMeta> cols = meta.effectiveUpdatableColumns;
+    final List<ColumnMeta> cols = _changedColumns(entity, originalValues);
+    if (cols.isEmpty) return 0;
     final String setClause =
         cols.map((ColumnMeta c) => '${c.sqlName} = ?').join(', ');
     final String sql = 'UPDATE ${meta.tableName} '
@@ -793,7 +795,7 @@ class DbSet<T> {
       result.command,
       result,
     );
-    return 1;
+    return result.rowsAffected;
   }
 
   /// (async): the async counterpart of
@@ -814,7 +816,8 @@ class DbSet<T> {
     // (e.g. set updated_at = now()).
     await _fireOnEntitySaving(entity, EntityState.modified);
     // (TPH): see `insertOne`.
-    final List<ColumnMeta> cols = meta.effectiveUpdatableColumns;
+    final List<ColumnMeta> cols = _changedColumns(entity, originalValues);
+    if (cols.isEmpty) return 0;
     final String setClause =
         cols.map((ColumnMeta c) => '${c.sqlName} = ?').join(', ');
     final String sql = 'UPDATE ${meta.tableName} '
@@ -840,7 +843,20 @@ class DbSet<T> {
       result.command,
       result,
     );
-    return 1;
+    return result.rowsAffected;
+  }
+
+  List<ColumnMeta> _changedColumns(
+    T entity,
+    Map<String, Object?> originalValues,
+  ) {
+    if (originalValues.isEmpty) return meta.effectiveUpdatableColumns;
+    return meta.effectiveUpdatableColumns
+        .where(
+          (ColumnMeta column) =>
+              originalValues[column.sqlName] != _readField(entity, column),
+        )
+        .toList(growable: false);
   }
 
   /// (async): the async counterpart of
@@ -880,7 +896,7 @@ class DbSet<T> {
       result.command,
       result,
     );
-    return 1;
+    return result.rowsAffected;
   }
 
   /// (async): the async counterpart of
@@ -1123,7 +1139,9 @@ class DbSet<T> {
     int rowsAffected = 0;
     int? lastInsertRowId;
     try {
-      await _asyncProvider!.executeAsync(cmd.sql, cmd.binds);
+      rowsAffected = await _asyncProvider!
+              .executeAndReturnAffectedAsync(cmd.sql, cmd.binds) ??
+          1;
       // For INSERTs, capture the last insert
       // row id (interceptable via
       // onMutationComplete too).
@@ -1135,7 +1153,6 @@ class DbSet<T> {
           // support lastInsertRowId. Ignore.
         }
       }
-      rowsAffected = 1;
     } catch (e, st) {
       error = e;
       stackTrace = st;
@@ -1665,7 +1682,12 @@ class DbSet<T> {
       // pattern.
       final Completer<void> changeCompleter = Completer<void>();
       final StreamSubscription<ChangeEvent> sub =
-          _tracker.changes.listen((ChangeEvent _) {
+          _tracker.changes.listen((ChangeEvent event) {
+        // A staged entity is not visible to the database until the
+        // save transaction commits.  React only to the batch-level
+        // saved event; reacting to added/modified events can re-query
+        // between staging and persistence and publish stale rows.
+        if (event.type != ChangeEventType.saved) return;
         if (!changeCompleter.isCompleted) {
           changeCompleter.complete();
         }

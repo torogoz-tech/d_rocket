@@ -5,6 +5,33 @@ All notable changes to `d_rocket` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.1]
+
+### Fixed
+
+* Fixed underscored table names in incremental index generation, repeated safe
+  `ADD COLUMN` operations while an unsafe migration is pending, and preserved
+  foreign-key `ON DELETE` actions in auto-migration DDL.
+* ORM mutations now return the provider's affected-row count, update only the
+  changed columns when an original snapshot is available, remove deleted
+  entries from the tracker, serialize saves and sync rounds per context, and
+  keep committed data committed when a post-commit interceptor fails.
+* `DbSet.watch()` now refreshes after a committed save instead of publishing a
+  stale query between staging and persistence.
+* Hardened SSE retry limits, capped backoff, restart semantics, late-listener
+  buffering, cursor callbacks and stale-connection cancellation.
+* Form conversion failures and asynchronous validation now expose the correct
+  invalid/validating state, while duplicate form submissions are ignored.
+* Normalized dynamic `DateTime` JSON to UTC, rejected impossible calendar dates,
+  and encoded enum map keys using their wire names.
+* Hardened sync application with serialized execution, validated identifiers and
+  payload columns, invalid-change diagnostics and transactional queue removal.
+
+### Tests
+
+* Added focused regressions for migration DDL, date parsing, enum map keys,
+  form validation, SSE restart/buffering and asynchronous ORM row counts.
+
 ## [3.0.0]
 
 * Reworked the package README for public adoption with a commercial overview,

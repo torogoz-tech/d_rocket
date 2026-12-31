@@ -27,6 +27,7 @@
 // makes it easy to test and easy to log.
 
 import 'schema_snapshot.dart';
+import '../on_delete_action.dart';
 
 ///: severity classification for a
 /// [SchemaDiff]. `safe` operations are
@@ -316,7 +317,7 @@ void _diffTable(
         type: SchemaOperationType.createIndex,
         tableName: newT.name,
         columnName: i.name,
-        sql: _createIndexSql(i),
+        sql: _createIndexSql(i, newT.name),
         reason: 'New index; CREATE INDEX IF NOT EXISTS is '
             'non-destructive and only speeds up '
             'queries.',
@@ -448,19 +449,11 @@ String _addColumnSql(String tableName, SchemaColumn c) {
   return 'ALTER TABLE $tableName ADD COLUMN ${_columnInline(c)}';
 }
 
-String _createIndexSql(SchemaIndex i) {
+String _createIndexSql(SchemaIndex i, String tableName) {
   final String unique = i.isUnique ? 'UNIQUE ' : '';
   return 'CREATE ${unique}INDEX IF NOT EXISTS ${i.name} '
-      'ON ${_firstTableOfIndex(i)} (${i.columns.join(", ")})';
+      'ON $tableName (${i.columns.join(", ")})';
 }
-
-/// helper: the table name for an index. We do
-/// not store the table name on [SchemaIndex] in
-/// this MVP (it is implicit in the parent
-/// [SchemaTable] and the auto-migrator knows it
-/// from context). For SQL output we fall back
-/// to the index's name as a best-effort.
-String _firstTableOfIndex(SchemaIndex i) => i.name.split('_').first;
 
 String _columnInline(SchemaColumn c) {
   final StringBuffer buf = StringBuffer()..write('${c.name} ');
@@ -480,6 +473,13 @@ String _columnInline(SchemaColumn c) {
     }
     if (c.foreignKey != null) {
       buf.write(' REFERENCES ${c.foreignKey!.table}(${c.foreignKey!.column})');
+      final String action = switch (c.foreignKey!.onDelete) {
+        OnDeleteAction.cascade => 'CASCADE',
+        OnDeleteAction.setNull => 'SET NULL',
+        OnDeleteAction.restrict => 'RESTRICT',
+        OnDeleteAction.noAction => 'NO ACTION',
+      };
+      buf.write(' ON DELETE $action');
     }
   }
   return buf.toString();

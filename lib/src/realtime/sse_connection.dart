@@ -13,6 +13,11 @@ abstract class SseConnection {
   /// HTTP status returned by the most recent connection attempt, when known.
   int? get statusCode => null;
 
+  /// Whether the initial response passed the transport's protocol checks.
+  /// Implementations that do not expose response validation may keep the
+  /// default `true` value for backwards compatibility.
+  bool get isReadyForEvents => true;
+
   /// Activity emitted by the transport, including protocol heartbeats.
   Stream<void> get activity => const Stream<void>.empty();
 

@@ -19,16 +19,23 @@ class SseReconnector {
     this.onUnauthorized,
     this.identity,
     Duration initialBackoff = const Duration(seconds: 1),
-    int maxAttempts = 5,
+    int? maxAttempts = 5,
+    this.maxBackoff = const Duration(seconds: 30),
+    this.minimumServerRetry = Duration.zero,
     this.inactivityTimeout,
     this.manualAcknowledge = false,
     this.deduplicateEventIds = true,
     this.maxRememberedEventIds = 1024,
+    this.bufferUntilListened = false,
+    this.maxBufferedEvents = 256,
+    this.onCursorChanged,
     this.metrics,
   })  : _initialBackoff = initialBackoff,
         _maxAttempts = maxAttempts,
-        assert(maxAttempts > 0),
-        assert(maxRememberedEventIds > 0) {
+        assert(maxAttempts == null || maxAttempts > 0),
+        assert(maxRememberedEventIds > 0),
+        assert(maxBufferedEvents > 0) {
+    _events = StreamController<SseEvent>.broadcast(onListen: _onEventsListen);
     _identitySubscription = identity?.statuses.listen((IdentityStatus status) {
       if (status == IdentityStatus.loggedOut) unawaited(stop());
     });
@@ -50,11 +57,15 @@ class SseReconnector {
 
   /// Maximum number of event ids retained for duplicate detection.
   final int maxRememberedEventIds;
+  final bool bufferUntilListened;
+  final int maxBufferedEvents;
+  final FutureOr<void> Function(String? lastEventId)? onCursorChanged;
   final RealtimeMetrics? metrics;
   final Duration _initialBackoff;
-  final int _maxAttempts;
-  final StreamController<SseEvent> _events =
-      StreamController<SseEvent>.broadcast();
+  final int? _maxAttempts;
+  final Duration maxBackoff;
+  final Duration minimumServerRetry;
+  late final StreamController<SseEvent> _events;
   final StreamController<SseReconnectorState> _states =
       StreamController<SseReconnectorState>.broadcast();
 
@@ -74,6 +85,8 @@ class SseReconnector {
   SseReconnectorState _state = SseReconnectorState.stopped;
   int? _statusCode;
   final Set<String> _rememberedEventIds = <String>{};
+  final List<SseEvent> _bufferedEvents = <SseEvent>[];
+  bool _hasEventListener = false;
 
   Stream<SseEvent> get events => _events.stream;
   Stream<RealtimeEnvelope<SseEvent>> get envelopes => events.map(
@@ -93,6 +106,8 @@ class SseReconnector {
   Future<void> start() async {
     if (_disposed || !_stopped) return;
     _stopped = false;
+    _attempt = 0;
+    _serverRetry = null;
     final int generation = ++_generation;
     await _connect(generation);
   }
@@ -127,7 +142,7 @@ class SseReconnector {
     await _states.close();
   }
 
-  void clearLastEventId() => _lastEventId = null;
+  void clearLastEventId() => _setCursor(null);
 
   /// Clears the bounded duplicate-detection history.
   void clearRememberedEventIds() => _rememberedEventIds.clear();
@@ -135,13 +150,13 @@ class SseReconnector {
   /// Commits an event id after its payload has been processed successfully.
   void acknowledge(SseEvent event) {
     if (event.id != null) {
-      _lastEventId = event.id;
+      _setCursor(event.id);
       metrics?.recordAcknowledgement();
     }
   }
 
   void acknowledgeEventId(String id) {
-    _lastEventId = id;
+    _setCursor(id);
     metrics?.recordAcknowledgement();
   }
 
@@ -175,6 +190,9 @@ class SseReconnector {
       if (_statusCode != null && _statusCode != 200) {
         await _handleHttpFailure(connection, generation);
         return;
+      }
+      if (!connection.isReadyForEvents) {
+        throw const FormatException('Expected text/event-stream');
       }
       _attempt = 0;
       _connected = true;
@@ -246,9 +264,16 @@ class SseReconnector {
         _rememberedEventIds.remove(_rememberedEventIds.first);
       }
     }
-    if (!manualAcknowledge && event.id != null) _lastEventId = event.id;
+    if (!manualAcknowledge && event.id != null) _setCursor(event.id);
     if (event.retry != null) _serverRetry = event.retry;
-    _events.add(event);
+    if (bufferUntilListened && !_hasEventListener) {
+      _bufferedEvents.add(event);
+      if (_bufferedEvents.length > maxBufferedEvents) {
+        _bufferedEvents.removeAt(0);
+      }
+    } else {
+      _events.add(event);
+    }
     metrics?.recordMessage();
   }
 
@@ -275,13 +300,17 @@ class SseReconnector {
     _inactivityTimer = null;
     await _cancelConnection(closeOnly: connection);
     if (!_isCurrent(generation)) return;
-    if (_attempt >= _maxAttempts) {
+    if (_maxAttempts != null && _attempt >= _maxAttempts) {
+      _stopped = true;
+      ++_generation;
       _setState(SseReconnectorState.failed);
       return;
     }
     _attempt++;
     metrics?.recordReconnect();
-    final Duration delay = _serverRetry ?? _backoffFor(_attempt);
+    final Duration requested = _serverRetry ?? _backoffFor(_attempt);
+    final Duration delay =
+        requested < minimumServerRetry ? minimumServerRetry : requested;
     _setState(SseReconnectorState.retrying);
     _retryTimer = Timer(delay, () {
       _retryTimer = null;
@@ -289,7 +318,11 @@ class SseReconnector {
     });
   }
 
-  Duration _backoffFor(int attempt) => _initialBackoff * (1 << (attempt - 1));
+  Duration _backoffFor(int attempt) {
+    final int shift = (attempt - 1).clamp(0, 30);
+    final Duration delay = _initialBackoff * (1 << shift);
+    return delay > maxBackoff ? maxBackoff : delay;
+  }
 
   void _armInactivityTimer(SseConnection connection, int generation) {
     final Duration? timeout = inactivityTimeout;
@@ -314,6 +347,22 @@ class SseReconnector {
 
   bool _isCurrent(int generation) =>
       !_disposed && !_stopped && generation == _generation;
+
+  void _onEventsListen() {
+    if (_hasEventListener) return;
+    _hasEventListener = true;
+    for (final SseEvent event in _bufferedEvents) {
+      _events.add(event);
+    }
+    _bufferedEvents.clear();
+  }
+
+  void _setCursor(String? value) {
+    if (_lastEventId == value) return;
+    _lastEventId = value;
+    final FutureOr<void> Function(String?)? callback = onCursorChanged;
+    if (callback != null) unawaited(Future<void>.sync(() => callback(value)));
+  }
 
   void _setState(SseReconnectorState value) {
     if (_state == value) return;

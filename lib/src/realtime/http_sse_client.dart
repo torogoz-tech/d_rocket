@@ -63,12 +63,16 @@ class HttpSseClient implements SseConnection {
   Completer<void>? _readyCompleter;
   int? _statusCode;
   bool _closed = false;
+  bool _readyForEvents = false;
 
   @override
   Future<void> get ready => _readyCompleter?.future ?? Future<void>.value();
 
   @override
   int? get statusCode => _statusCode;
+
+  @override
+  bool get isReadyForEvents => _readyForEvents;
 
   @override
   Stream<void> get activity =>
@@ -81,6 +85,7 @@ class HttpSseClient implements SseConnection {
     String? lastEventId,
   }) {
     _closed = false;
+    _readyForEvents = false;
     _statusCode = null;
     final StreamController<SseEvent> controller = StreamController<SseEvent>();
     final StreamController<void> activityController =
@@ -139,6 +144,7 @@ class HttpSseClient implements SseConnection {
       if (validateContentType && !_isEventStream(interceptedResponse)) {
         throw const FormatException('Expected text/event-stream');
       }
+      _readyForEvents = true;
 
       final Stream<String> lineStream = interceptedResponse.stream
           .transform(utf8.decoder)

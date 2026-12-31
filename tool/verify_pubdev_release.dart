@@ -74,7 +74,7 @@ Future<void> main(List<String> arguments) async {
 String _versionFrom(List<String> arguments) {
   final int index = arguments.indexOf('--version');
   if (index < 0 || index + 1 >= arguments.length) {
-    return '3.0.0';
+    return '3.0.1';
   }
   return arguments[index + 1];
 }

@@ -17,6 +17,9 @@ class DiagnosticSseConnection implements SseConnection {
   int? get statusCode => inner.statusCode;
 
   @override
+  bool get isReadyForEvents => inner.isReadyForEvents;
+
+  @override
   Stream<void> get activity => inner.activity;
 
   @override

@@ -29,6 +29,15 @@ abstract class AsyncQueryProvider {
   /// SQL. `null` or empty means "no bind parameters".
   Future<void> executeAsync(String sql, [List<Object?>? binds]);
 
+  /// Executes a mutation and returns its affected-row count when the
+  /// backend exposes it. Providers that cannot expose the count return null.
+  /// SQLite overrides this using `changes()` on the same connection.
+  Future<int?> executeAndReturnAffectedAsync(String sql,
+      [List<Object?>? binds]) async {
+    await executeAsync(sql, binds);
+    return null;
+  }
+
   /// Executes a `SELECT` and returns the raw rows. The
   /// runtime does not interpret the row format; the
   /// `EntityMeta.fromRow` (provided by codegen) does.

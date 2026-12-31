@@ -33,7 +33,7 @@ class _DateTimeCodec extends _ValueCodec {
   bool matches(Object? value) => value is DateTime;
   @override
   Object? encode(Object? value, CodecEncoder encode) =>
-      (value! as DateTime).toIso8601String();
+      (value! as DateTime).toUtc().toIso8601String();
 }
 
 class _UriCodec extends _ValueCodec {
@@ -99,7 +99,10 @@ class _MapCodec extends _ValueCodec {
     final Map<dynamic, dynamic> map = value! as Map<dynamic, dynamic>;
     validateMapKeysImpl(map);
     return map.map(
-      (dynamic key, dynamic item) => MapEntry(key.toString(), encode(item)),
+      (dynamic key, dynamic item) => MapEntry(
+        key is Enum ? key.name : key.toString(),
+        encode(item),
+      ),
     );
   }
 }
@@ -112,8 +115,10 @@ void validateMapKeysImpl(Map<dynamic, dynamic> map) {
       );
     }
     if (key is String || key is num || key is bool) continue;
-    if (key is! DateTime && key is! Uri && key is! BigInt && key is! Enum) {
-      continue;
-    }
+    if (key is DateTime || key is Uri || key is BigInt || key is Enum) continue;
+    throw ArgumentError(
+      'Map keys must be JSON-compatible strings, numbers, booleans, '
+      'DateTime, Uri, BigInt, or enum values; got ${key.runtimeType}.',
+    );
   }
 }

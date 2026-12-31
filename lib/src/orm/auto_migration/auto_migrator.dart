@@ -32,6 +32,7 @@ import 'dart:async';
 
 import '../async_query_provider.dart';
 import '../entity_meta.dart';
+import '../on_delete_action.dart';
 import '../../diagnostics/diagnostic_category.dart';
 import '../../diagnostics/diagnostic_event.dart';
 import '../../diagnostics/drocket_diagnostics.dart';
@@ -202,6 +203,7 @@ class AutoMigrator {
     //    pending safe change, and we want the
     //    user to handle the unsafe first.
     final bool hasUnsafe = unsafe.isNotEmpty;
+    final List<SchemaDiff> applied = <SchemaDiff>[];
     if (safe.isNotEmpty) {
       await _provider.beginTransactionAsync();
       try {
@@ -217,7 +219,12 @@ class AutoMigrator {
           // on newlines (splitting is wrong: a
           // multi-line CREATE TABLE is one
           // statement, not many).
+          if (d.type == SchemaOperationType.addColumn &&
+              await _columnAlreadyExists(d.tableName, d.columnName)) {
+            continue;
+          }
           await _provider.executeAsync(d.sql);
+          applied.add(d);
         }
         if (!hasUnsafe) {
           // Write the new snapshot INSIDE the
@@ -251,10 +258,23 @@ class AutoMigrator {
     }
 
     return AutoMigrationResult(
-      applied: safe,
+      applied: applied,
       unsafe: unsafe,
       snapshot: newSnapshot,
     );
+  }
+
+  Future<bool> _columnAlreadyExists(
+      String tableName, String? columnName) async {
+    if (columnName == null) return false;
+    final String quotedTable = tableName.replaceAll('"', '""');
+    final List<Object?> rows = await _provider.selectAsync(
+      'PRAGMA table_info("$quotedTable")',
+    );
+    return rows.any((Object? row) {
+      if (row is! Map) return false;
+      return row['name'] == columnName;
+    });
   }
 
   void _recordDiagnostic(
@@ -374,6 +394,13 @@ class AutoMigrator {
       if (c.foreignKey != null) {
         buf.write(
             ' REFERENCES ${c.foreignKey!.table}(${c.foreignKey!.column})');
+        final String action = switch (c.foreignKey!.onDelete) {
+          OnDeleteAction.cascade => 'CASCADE',
+          OnDeleteAction.setNull => 'SET NULL',
+          OnDeleteAction.restrict => 'RESTRICT',
+          OnDeleteAction.noAction => 'NO ACTION',
+        };
+        buf.write(' ON DELETE $action');
       }
     }
     return buf.toString();

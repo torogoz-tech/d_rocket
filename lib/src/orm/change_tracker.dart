@@ -161,6 +161,29 @@ class ChangeTracker {
     return removed != null;
   }
 
+  /// Removes the entry for the exact entity instance. This is required for
+  /// removed entities because pending entries are initially keyed by identity
+  /// until an auto-generated primary key is assigned.
+  bool untrackEntity(Object entity) {
+    String? key;
+    for (final MapEntry<String, TrackedEntry> entry in _entries.entries) {
+      if (identical(entry.value.entity, entity)) {
+        key = entry.key;
+        break;
+      }
+    }
+    if (key == null) return false;
+    final TrackedEntry? removed = _entries.remove(key);
+    if (removed != null) {
+      _emit(ChangeEvent(
+        type: ChangeEventType.removed,
+        entity: removed.entity,
+        trackedEntry: removed,
+      ));
+    }
+    return removed != null;
+  }
+
   /// Drops every tracked entry. After this call, the tracker
   /// is empty. The user rarely needs this; tests use it for
   /// isolation between cases.

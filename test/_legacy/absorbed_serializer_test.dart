@@ -131,7 +131,10 @@ void main() {
     test('Serializer.formatDate / Serializer.parseDate are exported', () {
       final DateTime when = DateTime(2026, 6, 1);
       expect(Serializer.formatDate(when, 'yyyy-MM-dd'), '2026-06-01');
-      expect(Serializer.formatDate(when, 'iso8601'), when.toIso8601String());
+      expect(
+        Serializer.formatDate(when, 'iso8601'),
+        when.toUtc().toIso8601String(),
+      );
       expect(
         Serializer.parseDate('2026-06-01', 'yyyy-MM-dd'),
         DateTime(2026, 6, 1),

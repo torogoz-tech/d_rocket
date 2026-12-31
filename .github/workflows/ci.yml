@@ -32,6 +32,20 @@ jobs:
           repository: torogoz-tech/d_rocket_lints
           ref: main
           path: .ci/deps/d_rocket_lints
+      - uses: actions/checkout@v4
+        with:
+          repository: torogoz-tech/d_rocket_engine_mobile
+          ref: main
+          path: .ci/deps/d_rocket_engine_mobile
+      - uses: actions/checkout@v4
+        with:
+          repository: torogoz-tech/d_rocket_flutter
+          ref: main
+          path: .ci/deps/d_rocket_flutter
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: 3.13.0
@@ -50,8 +64,38 @@ jobs:
         run: dart run build_runner build --delete-conflicting-outputs
       - name: Validate generated Dart
         run: dart run tool/verify_generated.dart
-      - run: dart analyze
+      - run: dart analyze lib test
       - run: dart test --reporter=expanded
+      - name: Configure Flutter benchmark fixture
+        run: |
+          printf '%s\n' \
+            'dependency_overrides:' \
+            '  d_rocket:' \
+            '    path: ../../../' \
+            '  d_rocket_engine_sqlite:' \
+            '    path: ../../../.ci/deps/d_rocket_engine_sqlite' \
+            '  d_rocket_engine_mobile:' \
+            '    path: ../../../.ci/deps/d_rocket_engine_mobile' \
+            '  d_rocket_flutter:' \
+            '    path: ../../../.ci/deps/d_rocket_flutter' \
+            '  d_rocket_builder:' \
+            '    path: ../../../.ci/deps/d_rocket_builder' \
+            '  d_rocket_lints:' \
+            '    path: ../../../.ci/deps/d_rocket_lints' \
+            > tool/benchmarks/flutter_fixture/pubspec_overrides.yaml
+      - name: Validate Flutter benchmark fixture
+        run: |
+          cd tool/benchmarks/flutter_fixture
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+          flutter analyze lib
+          flutter test --reporter=compact
+      - name: Validate baseline benchmark fixture
+        run: |
+          cd tool/benchmarks/baseline_fixture
+          flutter pub get
+          flutter analyze lib
+          flutter test --reporter=compact
 
   package:
     if: startsWith(github.ref, 'refs/tags/v')

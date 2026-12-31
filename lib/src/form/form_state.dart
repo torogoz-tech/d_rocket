@@ -226,6 +226,7 @@ class FormState<T> {
   /// package. A stale validation pass cannot submit because
   /// [validateAsync] already guards its generation.
   Future<bool> submit(FutureOr<void> Function(T model) action) async {
+    if (_submitState == FormSubmitState.submitting) return false;
     _submitError = null;
     _setSubmitState(FormSubmitState.submitting);
     try {

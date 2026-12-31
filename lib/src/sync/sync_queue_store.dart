@@ -195,23 +195,32 @@ class SyncQueueStore {
   /// which they were transmitted.
   Future<void> removeChanges(Iterable<SyncChange> changes) async {
     await _ensureTable();
-    for (final SyncChange change in changes) {
-      await _provider.executeAsync(
-        'DELETE FROM $tableName WHERE id = ('
-        'SELECT id FROM $tableName '
-        'WHERE table_name = ? AND pk = ? AND change_type = ? '
-        'AND version = ? AND '
-        '(change_id = ? OR (change_id IS NULL AND ? IS NULL)) '
-        'ORDER BY id ASC LIMIT 1)',
-        <Object?>[
-          change.tableName,
-          change.pk,
-          change.type.name,
-          change.version,
-          change.changeId,
-          change.changeId,
-        ],
-      );
+    final List<SyncChange> pending = changes.toList(growable: false);
+    if (pending.isEmpty) return;
+    await _provider.beginTransactionAsync();
+    try {
+      for (final SyncChange change in pending) {
+        await _provider.executeAsync(
+          'DELETE FROM $tableName WHERE id = ('
+          'SELECT id FROM $tableName '
+          'WHERE table_name = ? AND pk = ? AND change_type = ? '
+          'AND version = ? AND '
+          '(change_id = ? OR (change_id IS NULL AND ? IS NULL)) '
+          'ORDER BY id ASC LIMIT 1)',
+          <Object?>[
+            change.tableName,
+            change.pk,
+            change.type.name,
+            change.version,
+            change.changeId,
+            change.changeId,
+          ],
+        );
+      }
+      await _provider.commitAsync();
+    } catch (_) {
+      await _provider.rollbackAsync();
+      rethrow;
     }
   }
 
