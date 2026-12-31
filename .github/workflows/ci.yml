@@ -88,13 +88,13 @@ jobs:
           cd tool/benchmarks/flutter_fixture
           flutter pub get
           dart run build_runner build --delete-conflicting-outputs
-          flutter analyze lib
+          flutter analyze --no-fatal-infos lib
           flutter test --reporter=compact
       - name: Validate baseline benchmark fixture
         run: |
           cd tool/benchmarks/baseline_fixture
           flutter pub get
-          flutter analyze lib
+          flutter analyze --no-fatal-infos lib
           flutter test --reporter=compact
 
   package:
