@@ -454,6 +454,10 @@ class Queryable<T> extends IQueryable<T> {
         _table,
         _reader,
         meta: _meta,
+        memOrderBy: _memOrderBy,
+        memProject: _memProject,
+        memProjectSource: _memProjectSource,
+        reverse: _reverse,
         where: _where,
         select: _select,
         distinct: _distinct,
@@ -473,6 +477,11 @@ class Queryable<T> extends IQueryable<T> {
       _table,
       _reader,
       meta: _meta,
+      memFilters: _memFilters,
+      memOrderBy: _memOrderBy,
+      memProject: _memProject,
+      memProjectSource: _memProjectSource,
+      reverse: _reverse,
       where: _where == null ? lambda : _combineLambdas(_where, lambda, '&&'),
       select: _select,
       distinct: _distinct,
@@ -506,6 +515,10 @@ class Queryable<T> extends IQueryable<T> {
         _table,
         _reader,
         meta: _meta,
+        memOrderBy: _memOrderBy,
+        memProject: _memProject,
+        memProjectSource: _memProjectSource,
+        reverse: _reverse,
         where: null,
         select: _select,
         distinct: _distinct,
@@ -524,6 +537,10 @@ class Queryable<T> extends IQueryable<T> {
       _table,
       _reader,
       meta: _meta,
+      memOrderBy: _memOrderBy,
+      memProject: _memProject,
+      memProjectSource: _memProjectSource,
+      reverse: _reverse,
       where: null,
       select: _select,
       distinct: _distinct,
@@ -601,10 +618,6 @@ class Queryable<T> extends IQueryable<T> {
         _table,
         placeholderReader,
         meta: _meta,
-        where: _where,
-        orderBy: _orderBy,
-        take: _take,
-        skip: _skip,
         changeTracker: _changeTracker,
         asyncProvider: _asyncProvider,
         memProject: selector,
@@ -640,6 +653,10 @@ class Queryable<T> extends IQueryable<T> {
         _table,
         _reader,
         meta: _meta,
+        memFilters: _memFilters,
+        memProject: _memProject,
+        memProjectSource: _memProjectSource,
+        reverse: _reverse,
         where: _where,
         select: _select,
         distinct: _distinct,
@@ -661,6 +678,11 @@ class Queryable<T> extends IQueryable<T> {
       _table,
       _reader,
       meta: _meta,
+      memFilters: _memFilters,
+      memOrderBy: _memOrderBy,
+      memProject: _memProject,
+      memProjectSource: _memProjectSource,
+      reverse: _reverse,
       where: _where,
       select: _select,
       distinct: _distinct,
@@ -683,6 +705,10 @@ class Queryable<T> extends IQueryable<T> {
         _table,
         _reader,
         meta: _meta,
+        memFilters: _memFilters,
+        memProject: _memProject,
+        memProjectSource: _memProjectSource,
+        reverse: _reverse,
         where: _where,
         select: _select,
         distinct: _distinct,
@@ -704,6 +730,11 @@ class Queryable<T> extends IQueryable<T> {
       _table,
       _reader,
       meta: _meta,
+      memFilters: _memFilters,
+      memOrderBy: _memOrderBy,
+      memProject: _memProject,
+      memProjectSource: _memProjectSource,
+      reverse: _reverse,
       where: _where,
       select: _select,
       distinct: _distinct,
@@ -733,6 +764,10 @@ class Queryable<T> extends IQueryable<T> {
         _table,
         _reader,
         meta: _meta,
+        memFilters: _memFilters,
+        memProject: _memProject,
+        memProjectSource: _memProjectSource,
+        reverse: _reverse,
         where: _where,
         select: _select,
         distinct: _distinct,
@@ -760,6 +795,11 @@ class Queryable<T> extends IQueryable<T> {
       _table,
       _reader,
       meta: _meta,
+      memFilters: _memFilters,
+      memOrderBy: _memOrderBy,
+      memProject: _memProject,
+      memProjectSource: _memProjectSource,
+      reverse: _reverse,
       where: _where,
       select: _select,
       distinct: _distinct,
@@ -788,6 +828,10 @@ class Queryable<T> extends IQueryable<T> {
         _table,
         _reader,
         meta: _meta,
+        memFilters: _memFilters,
+        memProject: _memProject,
+        memProjectSource: _memProjectSource,
+        reverse: _reverse,
         where: _where,
         select: _select,
         distinct: _distinct,
@@ -815,6 +859,11 @@ class Queryable<T> extends IQueryable<T> {
       _table,
       _reader,
       meta: _meta,
+      memFilters: _memFilters,
+      memOrderBy: _memOrderBy,
+      memProject: _memProject,
+      memProjectSource: _memProjectSource,
+      reverse: _reverse,
       where: _where,
       select: _select,
       distinct: _distinct,
@@ -836,6 +885,11 @@ class Queryable<T> extends IQueryable<T> {
       _table,
       _reader,
       meta: _meta,
+      memFilters: _memFilters,
+      memOrderBy: _memOrderBy,
+      memProject: _memProject,
+      memProjectSource: _memProjectSource,
+      reverse: _reverse,
       where: _where,
       select: _select,
       distinct: true,
@@ -983,6 +1037,9 @@ class Queryable<T> extends IQueryable<T> {
         _table,
         _reader,
         meta: _meta,
+        memProject: _memProject,
+        memProjectSource: _memProjectSource,
+        reverse: _reverse,
         where: _where,
         select: _select,
         distinct: _distinct,
@@ -1012,6 +1069,9 @@ class Queryable<T> extends IQueryable<T> {
         orderBy: _orderBy,
         take: _take,
         skip: n,
+        reverse: _reverse,
+        memProject: _memProject,
+        memProjectSource: _memProjectSource,
         //: propagate the in-memory layer (see take_).
         memFilters: _memFilters,
         memOrderBy: _memOrderBy,
@@ -1214,94 +1274,39 @@ class Queryable<T> extends IQueryable<T> {
 
   // ─── Terminal: execute + materialize ───────────────────────────────
 
-  /// (in-memory layer): the central
-  /// materialisation helper. Runs the SQL via
-  /// [_executeSql], then applies the in-memory
-  /// layer (mem filters, mem orderings) on top.
-  ///
-  /// Every terminal (`toList_`, `count_`, `first_`,
-  /// `firstOrDefault_`, `*Async`, …) goes through this
-  /// helper, so the closure LINQ operators compose
-  /// uniformly with the SQL ones.
+  bool get _needsLocalEvaluation =>
+      _memFilters.isNotEmpty || _memOrderBy.isNotEmpty || _memProject != null;
+
   List<T> _materialize() {
-    //: closure select path — run the pre-select
-    // source (which is the original Queryable<T> with
-    // its where_/orderBy_/take_/skip_ pipeline), then
-    // project each row through the closure to get the
-    // current T. The in-memory filters and orderings
-    // of THIS queryable (if any were chained after the
-    // closure select) apply to the projected T.
     if (_memProject != null && _memProjectSource != null) {
       final source = _memProjectSource._materialize();
-      return <T>[
-        for (final row in source) _memProject(row) as T,
-      ];
+      return _finish([for (final row in source) _memProject(row) as T]);
     }
-    List<T> rows = _executeSql();
-    //: in-memory filters (closure LINQ).
-    for (final f in _memFilters) {
-      rows = rows.where(f).toList(growable: false);
+    return _finish(_executeSql());
+  }
+
+  // SQL windows must wait for any local filter or order. Both execution
+  // paths share this final stage to avoid applying skip or take twice.
+  List<T> _finish(List<T> rows) {
+    if (!_needsLocalEvaluation) return rows;
+    for (final predicate in _memFilters) {
+      rows = rows.where(predicate).toList(growable: false);
     }
-    //: in-memory orderings (closure LINQ).
-    // Each clause is applied in order — stable sort
-    // so the SQL `ORDER BY` is preserved as the
-    // primary key.
     if (_memOrderBy.isNotEmpty) {
-      rows = List<T>.of(rows);
-      for (final clause in _memOrderBy.reversed) {
-        rows.sort((a, b) {
-          final Comparable ka = clause.key(a);
-          final Comparable kb = clause.key(b);
-          final int cmp = ka.compareTo(kb);
-          return clause.descending ? -cmp : cmp;
+      rows = rows.toList()
+        ..sort((a, b) {
+          for (final clause in _memOrderBy) {
+            final result = clause.key(a).compareTo(clause.key(b));
+            if (result != 0) return clause.descending ? -result : result;
+          }
+          return 0;
         });
-      }
-      // (Phase 1a.1): the closure path
-      // doesn't have a SQL ORDER BY (it
-      // uses _memOrderBy), so the in-
-      // memory reverse is the only place
-      // to apply _reverse.
-      if (_reverse) {
-        rows = rows.reversed.toList(growable: false);
-      }
-    } else if (_orderBy.isNotEmpty && _reverse) {
-      // (Phase 1a.1): the SQL path has a
-      // SQL ORDER BY, and _buildSelect
-      // already flipped each key's ASC/DESC.
-      // No in-memory reverse needed (and if
-      // we did, we'd undo the SQL flip).
-    } else if (_reverse) {
-      // (Phase 1a.1): fallback: no SQL
-      // ORDER BY, no closure ORDER BY, but
-      // the user called reverse_(). This
-      // is the rare "reverse_() without
-      // any orderBy_" case (which the SQL
-      // path rejects with a StateError, so
-      // this branch is only hit in the
-      // sync path or in tests).
-      rows = rows.reversed.toList(growable: false);
+      if (_reverse) rows = rows.reversed.toList();
     }
-    //: in-memory LIMIT / OFFSET. The SQL
-    // path skips these when _memOrderBy is set
-    // (see _buildSelect) so we apply them here
-    // AFTER the sort. Without this, the user
-    // would get the wrong subset of rows. We
-    // guard with `_memOrderBy.isNotEmpty` so the
-    // SQL path (which already emits LIMIT /
-    // OFFSET) is not double-applied.
-    if (_memOrderBy.isNotEmpty) {
-      if (_take != null) {
-        final int s = _skip ?? 0;
-        final int end = s + _take;
-        if (end < rows.length) {
-          rows = rows.sublist(0, end);
-        }
-      }
-      if (_skip != null && _take == null) {
-        rows = rows.length > _skip ? rows.sublist(_skip) : <T>[];
-      }
-    }
-    return rows;
+    Iterable<T> page = rows;
+    if (_skip != null) page = page.skip(_skip);
+    if (_take != null) page = page.take(_take);
+    return page.toList(growable: false);
   }
 
   ///: runs the SQL and returns the raw
@@ -1422,56 +1427,21 @@ class Queryable<T> extends IQueryable<T> {
   /// provider, then applies the in-memory layer
   /// (memFilters + memOrderBy).
   Future<List<T>> _materializeAsync() async {
+    if (_memProject != null && _memProjectSource != null) {
+      final source = await _memProjectSource._materializeAsync();
+      return _finish([for (final row in source) _memProject(row) as T]);
+    }
     final frag = _buildSelect();
     final List<Object?> rows = await DrocketDiagnostics.instance.runLinq(
       () => _asyncProvider!.selectAsync(frag.sql, frag.binds),
     );
-    List<T> result = rows.map((Object? row) {
+    final List<T> result = rows.map((Object? row) {
       // Each row is `Map<String, Object?>` (sqlite3 Row
       // satisfies this via covariance). The legacy
       // `_reader` expects a `Row`; we cast here.
       return _reader(row as dynamic);
     }).toList(growable: false);
-    //: closure-based filters, then closures.
-    for (final f in _memFilters) {
-      result = result.where(f).toList(growable: false);
-    }
-    if (_memOrderBy.isNotEmpty) {
-      result = List<T>.of(result);
-      for (final clause in _memOrderBy.reversed) {
-        result.sort((a, b) {
-          final Comparable ka = clause.key(a);
-          final Comparable kb = clause.key(b);
-          final int cmp = ka.compareTo(kb);
-          return clause.descending ? -cmp : cmp;
-        });
-      }
-      // (Phase 1a.1): the closure path
-      // doesn't have a SQL ORDER BY (it
-      // uses _memOrderBy), so the in-
-      // memory reverse is the only place
-      // to apply _reverse.
-      if (_reverse) {
-        result = result.reversed.toList(growable: false);
-      }
-    } else if (_orderBy.isNotEmpty && _reverse) {
-      // (Phase 1a.1): the SQL path has a
-      // SQL ORDER BY, and _buildSelect
-      // already flipped each key's ASC/DESC.
-      // No in-memory reverse needed (and if
-      // we did, we'd undo the SQL flip).
-    } else if (_reverse) {
-      // (Phase 1a.1): fallback: no SQL
-      // ORDER BY, no closure ORDER BY, but
-      // the user called reverse_(). This
-      // is the rare "reverse_() without
-      // any orderBy_" case (which the SQL
-      // path rejects with a StateError, so
-      // this branch is only hit in the
-      // sync path or in tests).
-      result = result.reversed.toList(growable: false);
-    }
-    return result;
+    return _finish(result);
   }
 
   /// (async): the async counterpart of
@@ -1502,6 +1472,7 @@ class Queryable<T> extends IQueryable<T> {
   /// [count_]. Returns the count of rows matching the
   /// chained `where_` predicate.
   Future<int> countAsync_() async {
+    if (_needsLocalEvaluation) return (await toListAsync_()).length;
     if (_asyncProvider == null) {
       throw StateError(
         'Queryable<T>.countAsync_() requires an AsyncQueryProvider.',
@@ -1536,6 +1507,9 @@ class Queryable<T> extends IQueryable<T> {
   /// — SQL is more efficient than fetching all and
   /// taking the first in Dart.
   Future<T> firstAsync_() async {
+    if (_needsLocalEvaluation || _take != null || _skip != null) {
+      return (await toListAsync_()).first;
+    }
     if (_asyncProvider == null) {
       throw StateError(
         'Queryable<T>.firstAsync_() requires an AsyncQueryProvider.',
@@ -1561,6 +1535,10 @@ class Queryable<T> extends IQueryable<T> {
   /// separate code path — it's the same `LIMIT 1`
   /// query with an empty-result check.
   Future<T?> firstOrDefaultAsync_() async {
+    if (_needsLocalEvaluation || _take != null || _skip != null) {
+      final rows = await toListAsync_();
+      return rows.isEmpty ? null : rows.first;
+    }
     if (_asyncProvider == null) {
       throw StateError(
         'Queryable<T>.firstOrDefaultAsync_() requires an '
@@ -1581,6 +1559,7 @@ class Queryable<T> extends IQueryable<T> {
   /// `where_` predicate. Without a chained `where_`,
   /// returns `true` if the table is non-empty.
   Future<bool> anyAsync_() async {
+    if (_needsLocalEvaluation) return (await toListAsync_()).isNotEmpty;
     if (_asyncProvider == null) {
       throw StateError(
         'Queryable<T>.anyAsync_() requires an AsyncQueryProvider.',
@@ -1715,8 +1694,10 @@ class Queryable<T> extends IQueryable<T> {
       // with the main alias. We re-parse the where via
       // a tiny adapter: pass the main alias as the
       // translator's table alias.
-      final SqlTranslator tx =
-          SqlTranslator(tableAlias: mainAlias, dialect: _dialect);
+      final SqlTranslator tx = SqlTranslator(
+          tableAlias: mainAlias,
+          dialect: _dialect,
+          columnNames: _columnsByField);
       final SqlFragment whereFrag = tx.translateLambda(_where);
       from.write(' WHERE ${whereFrag.sql}');
       binds.addAll(whereFrag.binds);
@@ -1724,8 +1705,10 @@ class Queryable<T> extends IQueryable<T> {
 
     // ORDER BY.
     for (final _OrderByClause clause in _orderBy) {
-      final SqlTranslator tx =
-          SqlTranslator(tableAlias: mainAlias, dialect: _dialect);
+      final SqlTranslator tx = SqlTranslator(
+          tableAlias: mainAlias,
+          dialect: _dialect,
+          columnNames: _columnsByField);
       final SqlFragment orderFrag = tx.translateLambda(clause.selector);
       from.write(
         ' ORDER BY ${orderFrag.sql}${clause.descending ? ' DESC' : ' ASC'}',
@@ -1875,6 +1858,7 @@ class Queryable<T> extends IQueryable<T> {
 
   /// Returns the number of rows that match the current state.
   int count_() {
+    if (_needsLocalEvaluation) return _materialize().length;
     final LegacySyncQueryProvider? p = _provider;
     if (p == null) {
       throw StateError(
@@ -2213,7 +2197,7 @@ class Queryable<T> extends IQueryable<T> {
     // we throw a [StateError] with a clear
     // message. The user must call `orderBy_`
     // before `reverse_`.
-    if (_reverse && _orderBy.isEmpty) {
+    if (_reverse && _orderBy.isEmpty && _memOrderBy.isEmpty) {
       throw StateError(
         'Queryable<T>.reverse_(): requires a preceding orderBy_ / '
         'orderByDescending_ (SQL has no "natural" row order to '
@@ -2221,16 +2205,7 @@ class Queryable<T> extends IQueryable<T> {
       );
     }
 
-    //: defer LIMIT / OFFSET to the in-memory
-    // step when the user has chained a
-    // closure-based `orderBy_`. The SQL has no
-    // `ORDER BY` (the ordering is in-memory), so a
-    // SQL `LIMIT 3` would return the WRONG 3
-    // rows — the first 3 in natural row order,
-    // not the top 3 by the in-memory key. The
-    // materialize step applies the in-memory
-    // ordering first, then the limit / offset.
-    if (_memOrderBy.isEmpty) {
+    if (!_needsLocalEvaluation) {
       if (_take != null) {
         parts.add('LIMIT $_take');
       } else if (_skip != null) {
@@ -2270,8 +2245,15 @@ class Queryable<T> extends IQueryable<T> {
 
   // ─── Helpers ───────────────────────────────────────────────────────
 
+  Map<String, String> get _columnsByField => {
+        for (final column in _meta.columns) column.dartField: column.sqlName,
+      };
+
   SqlFragment _translate(LambdaExpr lambda) {
-    return SqlTranslator(dialect: _dialect).translateLambda(lambda);
+    return SqlTranslator(
+      dialect: _dialect,
+      columnNames: _columnsByField,
+    ).translateLambda(lambda);
   }
 
   LambdaExpr _requireLambda(String opName, Expr expr) {

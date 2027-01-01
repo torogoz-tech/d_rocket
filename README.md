@@ -376,14 +376,17 @@ contract at the boundary that UI code consumes.
 
 ## Install
 
+Read the [3.0.2 upgrade guide](https://github.com/torogoz-tech/d_rocket/blob/main/doc/RELEASE_3.0.2.md)
+for offline queue retention, logout, partial sync acknowledgements and integer validation.
+
 Add only the packages required by your architecture:
 
 ```yaml
 dependencies:
-  d_rocket: ^3.0.0
+  d_rocket: ^3.0.2
 
 dev_dependencies:
-  d_rocket_builder: ^3.0.0
+  d_rocket_builder: ^3.0.2
   build_runner: ^2.4.13
 ```
 
@@ -391,13 +394,14 @@ For SQLite and Flutter bindings:
 
 ```yaml
 dependencies:
-  d_rocket: ^3.0.0
-  d_rocket_engine_sqlite: ^3.0.0
+  d_rocket: ^3.0.2
+  d_rocket_engine_sqlite: ^3.0.2
   d_rocket_flutter: ^3.0.0
 
 dev_dependencies:
-  d_rocket_builder: ^3.0.0
-  d_rocket_lints: ^3.0.0
+  d_rocket_builder: ^3.0.2
+  d_rocket_lints: ^3.0.1
+  d_rocket_devtools_extension: ^0.3.0  # Optional Flutter diagnostics
   build_runner: ^2.4.13
 ```
 

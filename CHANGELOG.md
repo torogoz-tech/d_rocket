@@ -5,6 +5,18 @@ All notable changes to `d_rocket` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.2]
+
+### Fixed
+
+* Keep pending operations across restarts beyond 10,000 entries. Explicit queue limits now reject incoming writes instead of evicting older entries.
+* Assign the UUID of a new row as its initial change ID and persist distinct IDs for subsequent operations. Restore replay priority after reopening.
+* Support optional per-change acknowledgements and `maxBatchSize`. Failed inbound writes now surface the error and preserve the previous checkpoint for replay.
+* Apply LINQ closure filters and ordering before paging and counting. Resolve Dart members through ORM column metadata.
+* Add `Serializer.decodeInt` for exact integer decoding. Upgrade the builder and SQLite engine together and regenerate application code.
+
+See the [upgrade and wire protocol notes](https://github.com/torogoz-tech/d_rocket/blob/main/doc/RELEASE_3.0.2.md) for logout behavior and compatibility.
+
 ## [3.0.1]
 
 ### Fixed

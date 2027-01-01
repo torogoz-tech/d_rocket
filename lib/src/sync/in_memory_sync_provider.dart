@@ -24,9 +24,8 @@ class InMemorySyncProvider implements SyncProvider {
   /// clients). Append-only during a sync.
   final List<SyncChange> _history = <SyncChange>[];
 
-  /// Per-client watermarks (the last version
-  /// each client has seen).
-  final Map<String, int> _clientWatermarks = <String, int>{};
+  // A delivered response is not confirmation of a durable client checkpoint.
+  final Map<int, String> _originByVersion = {};
 
   /// Accepted idempotency keys per client. This models the server-side
   /// durable deduplication table used by a production sync endpoint.
@@ -59,6 +58,7 @@ class InMemorySyncProvider implements SyncProvider {
       SyncCancellation.throwIfCancelled(cancelToken);
       if (!accepted.add(c.idempotencyKey)) continue;
       _watermark++;
+      _originByVersion[_watermark] = envelope.clientId;
       _history.add(SyncChange(
         tableName: c.tableName,
         pk: c.pk,
@@ -72,7 +72,7 @@ class InMemorySyncProvider implements SyncProvider {
     // the watermark they last saw, MINUS the
     // changes the client itself just pushed
     // (so it doesn't re-apply its own work).
-    final int clientSince = _clientWatermarks[envelope.clientId] ?? 0;
+    final int clientSince = envelope.since;
     final List<SyncChange> pending =
         _history.where((SyncChange c) => c.version > clientSince).toList();
     final List<SyncChange> filtered = <SyncChange>[];
@@ -80,10 +80,10 @@ class InMemorySyncProvider implements SyncProvider {
       for (final SyncChange c in envelope.changes) '${c.tableName}/${c.pk}',
     };
     for (final SyncChange c in pending) {
+      if (_originByVersion[c.version] == envelope.clientId) continue;
       if (ownKeys.contains('${c.tableName}/${c.pk}')) continue;
       filtered.add(c);
     }
-    _clientWatermarks[envelope.clientId] = _watermark;
     SyncCancellation.throwIfCancelled(cancelToken);
     return SyncEnvelope(
       clientId: envelope.clientId,
@@ -101,7 +101,7 @@ class InMemorySyncProvider implements SyncProvider {
   /// Clear all state (for `setUp`).
   void reset() {
     _history.clear();
-    _clientWatermarks.clear();
+    _originByVersion.clear();
     _acceptedChangeIds.clear();
     _watermark = 0;
     pushLog.clear();

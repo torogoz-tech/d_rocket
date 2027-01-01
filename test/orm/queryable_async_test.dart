@@ -70,6 +70,24 @@ void main() {
   });
 
   group('Fase 5.0+3 — Queryable.*Async with async provider wired', () {
+    test('closure count, ordering and paging use the same filtered rows',
+        () async {
+      for (final title in ['B', 'D', 'C', 'A']) {
+        ctx.books.add(_Book(id: 0, title: title));
+      }
+      ctx.saveChanges();
+      final query = ctx.books
+          .asQueryable()
+          .where_((_Book book) => book.title != 'D')
+          .orderByDescending_((_Book book) => book.title);
+      expect(await query.countAsync_(), 3);
+      expect((await query.take_(1).toListAsync_()).single.title, 'C');
+      final page = query.skip_(1).take_(1);
+      expect((await page.toListAsync_()).single.title, 'B');
+      expect(await page.countAsync_(), 1);
+      expect((await query.skip_(2).toListAsync_()).single.title, 'A');
+    });
+
     test('toListAsync_ returns the matching rows', () async {
       ctx.books.add(_Book(id: 0, title: 'Dune'));
       ctx.books.add(_Book(id: 0, title: 'Foundation'));

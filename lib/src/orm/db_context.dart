@@ -37,6 +37,9 @@ import 'async_operation_gate.dart';
 abstract class DbContext {
   /// The shared change tracker.
   final ChangeTracker changeTracker = ChangeTracker();
+  static final _uuidKey = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
   final AsyncOperationGate _syncGate = AsyncOperationGate();
   final AsyncOperationGate _saveGate = AsyncOperationGate();
 
@@ -371,6 +374,9 @@ abstract class DbContext {
     for (final DbInterceptor i in interceptors.interceptors) {
       await i.onSaveChangesStart(changeSet);
     }
+    // Hydrate outside the write transaction so queue schema creation survives
+    // a rollback and a first save after restart preserves the existing cache.
+    await ensureQueueHydrated();
     await provider.beginTransactionAsync();
     int affected = 0;
     bool committed = false;
@@ -447,6 +453,7 @@ abstract class DbContext {
           set.meta.tableName,
           set.meta.pkOf(entry.entity),
           type,
+          inserted: entry.state == EntityState.added,
         );
         if (store != null) {
           await store.enqueue(change);
@@ -1089,9 +1096,9 @@ abstract class DbContext {
   /// production — if neither is set, a
   /// [StateError] is thrown.
   ///
-  /// The pending queue is cleared only after a
-  /// successful sync (so a failed sync retries
-  /// on the next call).
+  /// Only acknowledged operations leave the queue. Set [maxBatchSize] to
+  /// limit the number of outgoing changes per call after filtering. The
+  /// default sends the whole eligible queue.
   ///
   /// Returns the list of remote changes that
   /// were applied. The watermark is advanced on
@@ -1101,6 +1108,7 @@ abstract class DbContext {
     String? clientId,
     SyncStateStore? stateStore,
     RetryPolicy? retryPolicy,
+    int? maxBatchSize,
     void Function(SyncProgress)? onProgress,
     List<SyncFilter> filters = const <SyncFilter>[],
     CancelToken? cancelToken,
@@ -1111,6 +1119,7 @@ abstract class DbContext {
         clientId: clientId,
         stateStore: stateStore,
         retryPolicy: retryPolicy,
+        maxBatchSize: maxBatchSize,
         onProgress: onProgress,
         filters: filters,
         cancelToken: cancelToken,
@@ -1123,11 +1132,15 @@ abstract class DbContext {
     String? clientId,
     SyncStateStore? stateStore,
     RetryPolicy? retryPolicy,
+    int? maxBatchSize,
     void Function(SyncProgress)? onProgress,
     List<SyncFilter> filters = const <SyncFilter>[],
     CancelToken? cancelToken,
   }) async {
     SyncCancellation.throwIfCancelled(cancelToken);
+    if (maxBatchSize != null && maxBatchSize < 1) {
+      throw RangeError.range(maxBatchSize, 1, null, 'maxBatchSize');
+    }
     // (clientId): prefer the
     // bootstrap-set id; fall back to the
     // parameter; throw if neither is set.
@@ -1198,6 +1211,10 @@ abstract class DbContext {
           ),
         );
       }
+    }
+    if (maxBatchSize != null && filteredChanges.length > maxBatchSize) {
+      filteredChanges =
+          filteredChanges.take(maxBatchSize).toList(growable: false);
     }
     // (2.0.0): bandwidth-aware. If
     // `autoSkipOnOffline` is set (the
@@ -1327,8 +1344,7 @@ abstract class DbContext {
       try {
         conflict = await _applyRemoteChange(change);
       } on Object catch (error, stackTrace) {
-        // A malformed remote change must not poison the whole watermark.
-        // Report it and continue applying independently valid changes.
+        // Report the failure, but never checkpoint past an uncommitted row.
         DrocketDiagnostics.instance.record(
           DiagnosticEvent(
             category: DiagnosticCategory.sync,
@@ -1343,8 +1359,7 @@ abstract class DbContext {
             },
           ),
         );
-        i++;
-        continue;
+        rethrow;
       }
       if (conflict != null) {
         conflictCount++;
@@ -1365,6 +1380,7 @@ abstract class DbContext {
         ),
       );
     }
+    final acknowledged = remote.acknowledged(filteredChanges);
     // (drain, fix-1.1.1): on a successful
     // sync, remove only the transmitted changes
     // from the persistent store (source of truth)
@@ -1375,15 +1391,14 @@ abstract class DbContext {
       // cancellation: abandoning the Future could leave the SQLite mutation
       // running after the caller has been told that sync stopped.
       SyncCancellation.throwIfCancelled(cancelToken);
-      await store.removeChanges(filteredChanges);
+      await store.removeChanges(acknowledged);
       SyncCancellation.throwIfCancelled(cancelToken);
       _pendingSyncChanges
         ..clear()
         ..addAll(await SyncCancellation.race(store.loadAll(), cancelToken));
     } else {
-      _removeAcknowledgedChanges(filteredChanges);
+      _removeAcknowledgedChanges(acknowledged);
     }
-    _clientWatermark = remote.since;
     // (auto-persist): if the user
     // passed a state store, save the new
     // watermark so the next sync resumes from
@@ -1393,9 +1408,10 @@ abstract class DbContext {
       // The watermark is another durable write. Let it finish before
       // observing cancellation so no background mutation is abandoned.
       SyncCancellation.throwIfCancelled(cancelToken);
-      await stateStore.setWatermarkAsync(_clientWatermark);
-      SyncCancellation.throwIfCancelled(cancelToken);
+      await stateStore.setWatermarkAsync(remote.since);
     }
+    _clientWatermark = remote.since;
+    SyncCancellation.throwIfCancelled(cancelToken);
     _emitProgress(
       onProgress,
       SyncProgress(
@@ -1415,7 +1431,7 @@ abstract class DbContext {
         metadata: <String, Object?>{
           'since': lastWatermark,
           'watermark': _clientWatermark,
-          'uploaded': filteredChanges.length,
+          'uploaded': acknowledged.length,
           'downloaded': remote.changes.length,
           'applied': applied.length,
           'conflicts': conflictCount,
@@ -1560,12 +1576,19 @@ abstract class DbContext {
     Object entity,
     String tableName,
     Object? pk,
-    SyncChangeType type,
-  ) {
+    SyncChangeType type, {
+    required bool inserted,
+  }) {
     final DbSet<Object> set = _dbSetForEntity(entity);
     final Map<String, Object?>? payload =
         type == SyncChangeType.upsert ? _serialiseEntity(entity, set) : null;
+    // A client-assigned UUID identifies the initial create. Later mutations
+    // need separate keys even when they share the same PK and millisecond.
+    final String key = inserted && pk is String && _uuidKey.hasMatch(pk)
+        ? pk
+        : generateUuidV4();
     return SyncChange(
+      changeId: key,
       tableName: tableName,
       pk: pk?.toString() ?? '',
       type: type,

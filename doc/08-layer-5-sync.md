@@ -246,31 +246,15 @@ already exists locally.
 ## The orchestrator
 
 `DbContext.syncAsync(provider, ...)` is the
-orchestrator. It runs a 3-step round-trip:
+orchestrator. Each call performs one round trip.
 
-1. **Push.** Drain the `d_rocket_sync_queue` table
-   (populated by `saveChanges` /
-   `saveChangesAsync` after a successful commit) into
-   a `SyncEnvelope` with the current
-   `_clientWatermark` as `since`. The DELETE that
-   removes the queue rows happens in the same
-   transaction as the new `clientWatermark` write.
-2. **Pull.** Call `provider.syncAsync(envelope)`.
-   The provider returns a `SyncEnvelope` with
-   changes that happened on the server since
-   `envelope.since`.
-3. **Apply.** For each `SyncChange` in the remote
-   response, apply locally with last-write-wins
-   conflict resolution.
-4. **Persist.** If `stateStore` is provided, save
-   the new watermark.
-5. **Retry.** If `retryPolicy` is provided AND the
-   round-trip fails, sleep + retry (per the
-   policy).
+1. Read the queue, apply replication filters and optionally limit the outgoing batch with `maxBatchSize`.
+2. Send the current checkpoint and eligible changes. Transport retries reuse the same operation IDs.
+3. Apply incoming changes. A failed write propagates its error and leaves the checkpoint unchanged. Earlier successful writes can be replayed.
+4. Remove acknowledged operations. If the response omits `results`, a successful exchange acknowledges the entire transmitted batch. With `results`, only `synchronized` and `alreadySynchronized` remove an operation. Missing and unrecognized outcomes stay pending.
+5. Persist the new checkpoint if a state store is supplied, then update the in-memory cursor. Queue deletion and external checkpoint persistence are separate writes.
 
-The `pendingSyncChanges` queue is cleared only on
-a successful sync (so a failed sync retries on the
-next call).
+See the [3.0.2 sync contract](RELEASE_3.0.2.md) for the response format and replay rules.
 
 ```dart
 Future<List<SyncChange>> syncAsync(
@@ -278,6 +262,7 @@ Future<List<SyncChange>> syncAsync(
   String? clientId,           // legacy; prefer bootstrapSync()
   SyncStateStore? stateStore,
   RetryPolicy? retryPolicy,
+  int? maxBatchSize,
   CancelToken? cancelToken,
 });
 ```
@@ -713,10 +698,10 @@ callers get persistence with no opt-in.
 | Member | Purpose |
 |---|---|
 | `static const tableName = 'd_rocket_sync_queue'` | The on-disk table name. |
-| `maxQueueSize` (default 10,000) | Cap; the oldest rows are dropped when exceeded (with a `print` warning). |
+| `maxQueueSize` (default 0) | No automatic eviction. A positive cap rejects new work at capacity. |
 | `enqueue(SyncChange)` | Appends a change to the queue (in the caller's transaction). |
-| `loadAll()` | Returns every queued change in insertion order. |
-| `clearAll()` | Empties the queue (called by `syncAsync` after a successful round-trip). |
+| `loadAll()` | Returns higher priorities first, then insertion order within each priority. |
+| `clearAll()` | Explicitly discards the entire queue. |
 | `count()` | Cheap row count. |
 
 `DbContext.clearPendingSyncChangesAsync()` is the explicit opt-in operation for
@@ -1061,21 +1046,11 @@ StreamBuilder<List<Order>>(
 
 ### "The queue grows without bound"
 
-The `d_rocket_sync_queue` table is on disk. If
-`syncAsync` is never called (or always fails), the
-queue grows on every `saveChanges`. To guard
-against runaway growth, `SyncQueueStore` ships a
-`maxQueueSize` parameter (default 10,000) that
-throws a `StateError` when the cap is hit:
-
-```dart
-if (ctx.pendingSyncChanges.length > 1000) {
-  throw StateError('Pending sync queue is too large — sync failed?');
-}
-```
-
-A future iteration may add a "drop oldest" policy
-similar to a real offline queue.
+Monitor pending work and available storage. The default queue keeps all
+unacknowledged work. A positive `SyncQueueStore.maxQueueSize` throws
+`StateError` at capacity so the enclosing save transaction can roll back.
+Use `maxBatchSize` on `syncAsync` to bound outgoing changes per request.
+Schedule another round for remaining work and back off when progress stops.
 
 ### "The watermark regresses"
 

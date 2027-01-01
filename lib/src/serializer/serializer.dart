@@ -154,6 +154,17 @@ class Serializer {
     throw ArgumentError('Unsupported JSON payload for type $T');
   }
 
+  /// Decodes an integer without silently truncating fractional data.
+  ///
+  /// Integral doubles remain compatible with numeric JSON encoders.
+  static int decodeInt(Object? value) {
+    if (value is int) return value;
+    if (value is num && value.isFinite && value == value.toInt()) {
+      return value.toInt();
+    }
+    throw const FormatException('Expected an exact integer');
+  }
+
   /// Wraps a generated field conversion with model and field context.
   static T decodeField<T>({
     required String field,

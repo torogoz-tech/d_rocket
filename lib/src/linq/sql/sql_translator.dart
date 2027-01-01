@@ -54,7 +54,14 @@ class SqlTranslator implements ExprVisitor<SqlFragment> {
   /// their own.
   final SqlDialect dialect;
 
+  /// Maps Dart member names to the physical columns of the root table.
+  final Map<String, String> columnNames;
+
+  String _column(String name) =>
+      SqlIdentifier.validate(columnNames[name] ?? name, name: 'member name');
+
   SqlTranslator({
+    this.columnNames = const {},
     this.tableAlias = 'u',
     this.dialect = const DefaultDialect(),
   });
@@ -193,7 +200,7 @@ class SqlTranslator implements ExprVisitor<SqlFragment> {
       // raise "no such column: nope", not silently return 0 rows.
       // Reserved-word columns are extremely unusual in practice; we
       // can revisit in if needed.
-      return SqlFragment(memberName);
+      return SqlFragment(_column(memberName));
     }
     // .d: member access on a NavRef.
     // `o.customer.name` → the visitor first sees
@@ -236,7 +243,7 @@ class SqlTranslator implements ExprVisitor<SqlFragment> {
         'supported in Fase 2.1.',
       );
     }
-    final col = member.name;
+    final col = _column(member.name);
 
     if (e.method == 'startsWith' && e.args.length == 1) {
       return _startsWithFragment(col, e.args[0]);

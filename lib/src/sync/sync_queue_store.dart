@@ -49,17 +49,11 @@ class SyncQueueStore {
   /// data writes, so INSERTs into the queue table
   /// participate in the caller's transaction.
   ///
-  /// [maxQueueSize] caps the on-disk size of the
-  /// queue. When the cap is exceeded, the oldest
-  /// rows are dropped (with a warning logged via
-  /// `print` — change to a proper log sink in a
-  /// future release). The default of 10,000 rows
-  /// is conservative; a row carries a JSON payload
-  /// that is typically a few hundred bytes, so
-  /// the cap maps to a few MB on disk.
+  /// Pending work is retained until acknowledged. A positive [maxQueueSize]
+  /// rejects the incoming write inside the caller's transaction.
   SyncQueueStore({
     required AsyncQueryProvider provider,
-    this.maxQueueSize = 10000,
+    this.maxQueueSize = 0,
   }) : _provider = provider;
 
   final AsyncQueryProvider _provider;
@@ -121,6 +115,9 @@ class SyncQueueStore {
     await _ensureTable();
     final String? payloadJson =
         change.payload == null ? null : jsonEncode(change.payload);
+    if (maxQueueSize > 0 && await count() >= maxQueueSize) {
+      throw StateError('Pending sync queue is full ($maxQueueSize changes).');
+    }
     await _provider.executeAsync(
       'INSERT INTO $tableName '
       '(table_name, pk, change_type, payload_json, version, created_at, '
@@ -136,9 +133,7 @@ class SyncQueueStore {
         change.changeId,
       ],
     );
-    final int id = await _provider.lastInsertRowIdAsync();
-    await _trimToCap();
-    return id;
+    return _provider.lastInsertRowIdAsync();
   }
 
   /// Returns all queued changes in insertion
@@ -150,7 +145,7 @@ class SyncQueueStore {
   Future<List<SyncChange>> loadAll() async {
     await _ensureTable();
     final List<Object?> rows = await _provider.selectAsync(
-      'SELECT table_name, pk, change_type, payload_json, version, change_id '
+      'SELECT table_name, pk, change_type, payload_json, version, change_id, priority '
       'FROM $tableName ORDER BY priority DESC, id ASC',
     );
     final List<SyncChange> out = <SyncChange>[];
@@ -177,11 +172,7 @@ class SyncQueueStore {
     return out;
   }
 
-  /// Deletes every row in the queue. Called from
-  /// [DbContext.syncAsync] after a successful
-  /// round-trip. Must be called in a transaction
-  /// (so the delete is atomic with the caller's
-  /// other bookkeeping).
+  /// Explicitly discards all pending work.
   Future<void> clearAll() async {
     await _ensureTable();
     await _provider.executeAsync('DELETE FROM $tableName');
@@ -235,37 +226,5 @@ class SyncQueueStore {
     final Object? first = rows.first;
     final Map<String, Object?> m = first! as Map<String, Object?>;
     return (m['n'] as int?) ?? 0;
-  }
-
-  /// helper: if the table has more than
-  /// [maxQueueSize] rows, drop the oldest ones
-  /// (keeping the most recent `maxQueueSize`).
-  /// Logs a warning to stdout when trimming
-  /// happens — the queue should be considered
-  /// near-full at this point and the next
-  /// `syncAsync` is overdue.
-  Future<void> _trimToCap() async {
-    final int n = await count();
-    if (n <= maxQueueSize) return;
-    final int toDrop = n - maxQueueSize;
-    // Print rather than log: d_rocket does not
-    // own a logging abstraction yet, and the
-    // warning is informational, not actionable
-    // at the call site. A future release can
-    // route this through a `LogSink` interface
-    // once one exists.
-    // ignore: avoid_print
-    print(
-      '[d_rocket] SyncQueueStore: dropping '
-      '$toDrop oldest queued change(s); the cap '
-      'is $maxQueueSize and sync has not been '
-      'keeping up.',
-    );
-    await _provider.executeAsync(
-      'DELETE FROM $tableName WHERE id IN ('
-      'SELECT id FROM $tableName ORDER BY id ASC LIMIT ?'
-      ')',
-      <Object?>[toDrop],
-    );
   }
 }

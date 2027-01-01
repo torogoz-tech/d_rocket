@@ -156,6 +156,28 @@ void main() {
       await provider.disposeAsync();
     });
 
+    test('failed inbound write retries from the same durable checkpoint',
+        () async {
+      await ctx.bootstrapSync(store);
+      sync.injectChange(const SyncChange(
+        tableName: 'books',
+        pk: '1',
+        type: SyncChangeType.upsert,
+        payload: {'id': 1, 'title': 'X'},
+        version: 1,
+      ));
+      provider.execute(
+          "CREATE TEMP TRIGGER refuse BEFORE INSERT ON books BEGIN SELECT RAISE(ABORT, 'refused'); END");
+      await expectLater(
+          ctx.syncAsync(sync, stateStore: store), throwsA(anything));
+      expect(await store.getWatermarkAsync(), 0);
+      provider.execute('DROP TRIGGER refuse');
+      await ctx.syncAsync(sync, stateStore: store);
+      expect(sync.pushLog.last.since, 0);
+      expect(provider.select('SELECT title FROM books').single['title'], 'X');
+      expect(await store.getWatermarkAsync(), 1);
+    });
+
     test('auto-persists the new watermark on success', () async {
       await ctx.bootstrapSync(store);
       // Inject a change to bump the server's
