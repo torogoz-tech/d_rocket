@@ -6,3 +6,6 @@ tool/compatibility/
 pubspec_overrides.yaml
 commit_msg_rename.txt
 rename_rocket.py
+
+# pub.dev generates the API reference for each release.
+doc/api/
