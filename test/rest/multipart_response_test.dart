@@ -218,8 +218,8 @@ void main() {
       maxMultipartBytes: payload.length - 1,
     );
 
-    expect(
-      () => client.execute(
+    await expectLater(
+      client.execute(
         const RestRequest(method: 'GET', path: '/'),
         decoder: (Object? value) => value,
       ),

@@ -68,8 +68,14 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib tool
       - name: Validate generated Dart
         run: dart run tool/verify_generated.dart
+      - name: Compile core WASM smoke test
+        run: |
+          mkdir -p build/wasm
+          dart compile wasm tool/platform/wasm_smoke.dart -o build/wasm/d_rocket_smoke.wasm
       - run: dart analyze lib test
       - run: dart test --reporter=expanded
+      - name: Exercise the VM Service extension
+        run: dart --enable-vm-service=0 run test -r expanded test/diagnostics/vm_service_diagnostics_test.dart
       - name: Configure Flutter benchmark fixture
         run: |
           printf '%s\n' \

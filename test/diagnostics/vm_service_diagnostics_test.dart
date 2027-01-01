@@ -33,8 +33,6 @@ void main() {
       addTearDown(service.dispose);
       await service.streamListen(EventStreams.kExtension);
 
-      final vm = await service.getVM();
-      final isolateId = vm.isolates!.first.id!;
       final eventFuture = service.onExtensionEvent.firstWhere(
         (event) => event.extensionKind == 'd_rocket.diagnostic',
       );
@@ -52,6 +50,8 @@ void main() {
       expect(event.extensionKind, 'd_rocket.diagnostic');
       expect(event.extensionData?.data['operation'], 'vm.service.test');
 
+      // The test runner can have several isolates. Query the event producer.
+      final isolateId = event.isolate!.id!;
       final response = await service.callServiceExtension(
         'ext.d_rocket.diagnostics.snapshot',
         isolateId: isolateId,

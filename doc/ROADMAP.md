@@ -1,7 +1,7 @@
 # d_rocket — Roadmap
 
 > What shipped in 1.x through 2.7.0, and what is included in the
-> 3.0.0 platform-parity implementation. The 3.x line is the current line; the
+> 3.0.x platform-parity implementation. The 3.x line is the current line; the
 > 1.x line is in maintenance mode.
 
 ---
@@ -10,13 +10,13 @@
 
 | | |
 |---|---|
-| Current line | **3.0.0** (platform parity implementation) |
-| Previous release | 2.7.0 |
-| Test suite | 1084 `d_rocket` tests pass locally; one VM Service test is skipped in a normal test process |
+| Current line | [**3.0.3**](RELEASE_3.0.3.md) |
+| Previous release | 3.0.2 |
+| Test suite | Run `dart test` and enable VM Service separately for the diagnostics test |
 | Analyzer warnings | 0 errors; package-specific informational diagnostics are retained in lint fixtures |
-| Package versions | 3.0.0 platform work is coordinated across the existing package set |
+| Package versions | Core and builder 3.0.3, SQLite 3.0.2, other engines, bindings and lints 3.0.1 |
 | Source | `github.com/torogoz-tech/d_rocket` |
-| pub.dev | 3.0.0 publication remains a release gate; verify the coordinated upload before claiming availability |
+| pub.dev | Verify the package page and coordinated consumer install as part of every release audit |
 
 The five legacy packages (`d_serializer`,
 `d_serializer_builder`, `d_rest`, `d_rest_build`, `d_builder`)
@@ -152,9 +152,11 @@ release notes and the breaking-change list.
 
 ---
 
-## Post-2.7.0 candidates
+## Historical post-2.7.0 candidates
 
-Items that have been discussed for the 2.x line after 2.7.0. Listed in
+Items that were discussed for the 2.x line after 2.7.0. They are retained as
+historical context; shipped status is tracked in `STATUS.md` and the current
+release notes. Listed in
 priority order; the maintainer picks a subset for each
 monthly release. Anything not picked in a given month rolls
 to the next monthly release.
@@ -195,10 +197,10 @@ Historical implementation plans are kept under the repository's
   (insert / update / delete / select-by-pk / select-by-where /
   join / aggregate) for SQLite, Postgres, and Web, with a
   markdown report generated on every release.
-- **OpenAPI sync.** A `d_rocket:openapi` CLI that reads the
-  `@RestClient` interfaces and generates an OpenAPI 3.1
-  document (or the reverse: reads an OpenAPI doc and emits
-  the `@RestClient` interfaces).
+- **OpenAPI reverse code generation.** OpenAPI 3.1 export and endpoint metadata
+  import are shipped. Generating complete annotated Dart source from arbitrary
+  OpenAPI documents remains a separate future feature because naming, schema
+  and constructor policy cannot be inferred safely for every API.
 
 ### Tier 3 — community asks (next 3-6 monthly releases)
 
@@ -207,8 +209,7 @@ Historical implementation plans are kept under the repository's
 - **Benchmarks vs `drift`.** A "d_rocket vs drift"
   performance comparison across 10 common ORM operations.
 - **Dart macros.** Eliminate `part '*.g.dart';` directives
-  via the new `dart macros` package. Requires
-  `analyzer ^13.0.0` (currently `^10.0.0`).
+  was an early proposal. The generator uses build_runner.
 - **`d_rocket_admin`.** A batteries-included admin UI for
   browsing and editing a `DbContext` from a web browser. This
   is a separate package, not part of `d_rocket` itself.
@@ -232,7 +233,7 @@ Historical implementation plans are kept under the repository's
 
 ## Release cadence
 
-`d_rocket 3.0.0` is the current platform-parity implementation line. Bug fixes
+`d_rocket 3.0.x` is the current platform-parity implementation line. Bug fixes
 can ship at any time as patch releases. See
 [`RELEASE_CADENCE.md`](RELEASE_CADENCE.md) for the full
 policy, the calendar of upcoming releases, and the criteria

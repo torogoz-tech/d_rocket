@@ -5,6 +5,15 @@ All notable changes to `d_rocket` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.3]
+
+### Fixed
+
+* Track distinct pending entities independently even when their identity hashes match. Preserve identity across rekeying and removal.
+* Apply the configured REST deadline from connection setup through the final response byte. Cancel stalled transfers and release owned transports without interrupting concurrent requests.
+* Decode root lists of registered models while giving explicit list converters priority.
+* Upgrade `d_rocket_builder` to 3.0.3 and regenerate for nullable queries, SQLite booleans and nested list encoding. See the [upgrade guide](https://github.com/torogoz-tech/d_rocket/blob/main/doc/RELEASE_3.0.3.md).
+
 ## [3.0.2]
 
 ### Fixed

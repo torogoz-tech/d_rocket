@@ -13,7 +13,7 @@ on:
       package_version:
         description: Published version to verify
         required: false
-        default: 3.0.1
+        default: 3.0.3
 
 concurrency:
   group: compatibility-${{ github.ref }}
@@ -84,8 +84,6 @@ jobs:
       - name: Resolve packages from pub.dev
         run: |
           set -euo pipefail
-          dart run tool/verify_pubdev_release.dart \
-            --version "${{ inputs.package_version }}"
           temp_dir="$(mktemp -d)"
           trap 'rm -rf "$temp_dir"' EXIT
           cat > "$temp_dir/pubspec.yaml" <<'EOF'
@@ -108,22 +106,15 @@ jobs:
             d_rocket_lints: ^3.0.0
           EOF
           cp -R "$GITHUB_WORKSPACE/tool/compatibility/published_consumer/." "$temp_dir/"
-          sed -i "s/3.0.0/${{ inputs.package_version }}/g" "$temp_dir/pubspec.yaml"
-          (cd "$temp_dir" && flutter pub get && dart run build_runner build --delete-conflicting-outputs && dart analyze && dart test --reporter compact && dart pub deps)
-          for package in \
-            d_rocket \
-            d_rocket_builder \
-            d_rocket_lints \
-            d_rocket_engine_sqlite \
-            d_rocket_engine_postgres \
-            d_rocket_engine_web \
-            d_rocket_engine_mobile \
-            d_rocket_flutter; do
-            if ! (cd "$temp_dir" && dart pub deps --json | grep -q '"name":"'$package'"'); then
-              echo "Missing published package from resolved graph: $package"
-              exit 1
-            fi
-          done
+          dart tool/verify_pubdev_release.dart --version "$RELEASE" --pin-consumer "$temp_dir/pubspec.yaml"
+          cd "$temp_dir"
+          flutter pub get
+          dart run build_runner build
+          dart analyze
+          dart test --reporter compact
+          dart pub deps
+        env:
+          RELEASE: ${{ inputs.package_version }}
 
   platform-smoke:
     if: github.event_name == 'workflow_dispatch'

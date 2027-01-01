@@ -18,7 +18,9 @@ class RestConfig {
     this.defaultTimeout = const Duration(seconds: 30),
     this.defaultHeaders = const <String, String>{},
     this.identity,
-  }) : httpClient = httpClient ?? HttpPackageClient();
+  }) : httpClient = httpClient ??
+            HttpPackageClient(
+                defaultTimeout: defaultTimeout, interceptors: interceptors);
 }
 
 /// Singleton accessible through `dRest.client`, `dRest.config` and related APIs.
@@ -52,7 +54,7 @@ class DRest {
     _queryCache = RestQueryCache(identity: identity);
     final HttpClient baseClient = httpClient ??
         HttpPackageClient(
-          client: null,
+          defaultTimeout: defaultTimeout,
           interceptors: interceptors,
         );
     final HttpClient client = identity == null

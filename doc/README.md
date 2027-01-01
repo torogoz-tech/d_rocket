@@ -144,8 +144,10 @@ Code samples in this documentation follow a few conventions:
 
 ## Versioning and stability
 
-This documentation targets the current `d_rocket` 3.0.0 development line. The
-3.0.0 line is a coordinated major release across the runtime and its existing
+See the [3.0.3 upgrade guide](RELEASE_3.0.3.md) for runtime and generator changes.
+
+This documentation targets the current `d_rocket` 3.0.x release line. The
+3.0.0 line was a coordinated major release across the runtime and its existing
 engine, builder, Flutter and lint packages:
 
 - **Patch versions** (3.x.y) — bug fixes only. Source-compatible.

@@ -169,7 +169,7 @@ stale publication claims. The generated JSON report is the audit log.
   report is supplied. Its regression suite covers the rejection path and the
   six-profile saved-report path with temporary valid/invalid App Size files.
 
-## Release evidence still requiring external state
+## Historical external evidence notes
 
 - The eight lockstep repositories must expose the same 3.0.0 source line to the
   release workflow. The DevTools companion remains independently versioned.
@@ -190,11 +190,11 @@ stale publication claims. The generated JSON report is the audit log.
   size, battery or resource-efficiency claims.
 - The post-publication audit must be recorded after the coordinated upload.
 
-The release is not considered evidence-complete until each external row has a
-linked artifact or run log. This document deliberately does not replace those
-artifacts.
+The release was not considered evidence-complete until each external row had a
+linked artifact or run log. This document is retained as an audit record and
+does not replace the current package publication or CI records.
 
-The post-publication audit command and workflow are already implemented; their
-pre-publication negative run correctly reports that 3.0.0 is absent from
-pub.dev and that the corresponding GitHub tags do not exist yet. This is an
-expected external-state failure, not a package or documentation failure.
+The post-publication audit command and workflow are already implemented. The
+negative pre-publication result is historical evidence from the
+release preparation window, not a statement about the current publication
+state.

@@ -79,6 +79,10 @@ class ChangeTracker {
   /// `SaveChanges` flow re-keys the entry after the insert.
   final Map<String, TrackedEntry> _entries = <String, TrackedEntry>{};
 
+  // Preserve public string lookups while resolving hash collisions by identity.
+  final Map<Object, String> _keys = Map<Object, String>.identity();
+  int _suffix = 0;
+
   ///: broadcast stream of [ChangeEvent]s.
   /// Subscribers of [changes] receive an event for every
   /// state transition.
@@ -132,7 +136,8 @@ class ChangeTracker {
       state: state,
       originalValues: originalValues,
     );
-    _entries[_keyOf(entity, originalValues: originalValues)] = entry;
+    final String key = _keys.putIfAbsent(entity, () => _pendingKey(entity));
+    _entries[key] = entry;
     _emit(ChangeEvent(
       type: state == EntityState.added
           ? ChangeEventType.added
@@ -152,6 +157,7 @@ class ChangeTracker {
     if (pk == null) return false;
     final TrackedEntry? removed = _entries.remove(pk.toString());
     if (removed != null) {
+      _keys.remove(removed.entity);
       _emit(ChangeEvent(
         type: ChangeEventType.removed,
         entity: removed.entity,
@@ -165,23 +171,7 @@ class ChangeTracker {
   /// removed entities because pending entries are initially keyed by identity
   /// until an auto-generated primary key is assigned.
   bool untrackEntity(Object entity) {
-    String? key;
-    for (final MapEntry<String, TrackedEntry> entry in _entries.entries) {
-      if (identical(entry.value.entity, entity)) {
-        key = entry.key;
-        break;
-      }
-    }
-    if (key == null) return false;
-    final TrackedEntry? removed = _entries.remove(key);
-    if (removed != null) {
-      _emit(ChangeEvent(
-        type: ChangeEventType.removed,
-        entity: removed.entity,
-        trackedEntry: removed,
-      ));
-    }
-    return removed != null;
+    return untrack(_keys[entity]);
   }
 
   /// Drops every tracked entry. After this call, the tracker
@@ -189,6 +179,8 @@ class ChangeTracker {
   /// isolation between cases.
   void clear() {
     _entries.clear();
+    _keys.clear();
+    _suffix = 0;
     _emit(const ChangeEvent(type: ChangeEventType.cleared));
   }
 
@@ -200,7 +192,11 @@ class ChangeTracker {
     final String oldKey = oldPk.toString();
     final TrackedEntry? e = _entries.remove(oldKey);
     if (e != null) {
-      _entries[newPk.toString()] = e;
+      final String newKey = newPk.toString();
+      final TrackedEntry? previous = _entries[newKey];
+      if (previous != null) _keys.remove(previous.entity);
+      _entries[newKey] = e;
+      _keys[e.entity] = newKey;
     }
   }
 
@@ -218,21 +214,12 @@ class ChangeTracker {
     _changes.add(event);
   }
 
-  /// Computes the key for [entity]. We don't have a type-safe
-  /// PK accessor in the MVP, so we use a placeholder based on
-  /// `identityHashCode` (object identity). `SaveChanges`
-  /// re-keys the entry to its real PK after the insert.
-  static String _keyOf(
-    Object entity, {
-    Map<String, Object?>? originalValues,
-  }) {
-    if (originalValues != null && originalValues.isNotEmpty) {
-      // The caller has supplied real column values; use the
-      // PK field as the key. We don't yet know which column
-      // is the PK at runtime (the meta is a separate object),
-      // so the DbSet is responsible for calling
-      // `rekey` with the real PK after `track`.
+  String _pendingKey(Object entity) {
+    final String base = '<pending:${identityHashCode(entity)}>';
+    String key = base;
+    while (_entries.containsKey(key)) {
+      key = '$base#${++_suffix}';
     }
-    return '<pending:${identityHashCode(entity)}>';
+    return key;
   }
 }

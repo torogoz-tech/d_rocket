@@ -7,14 +7,14 @@
 
 | Metric | Value |
 |---|---|
-| Current line | **3.0.0** (platform parity implementation) |
-| Previous release | 2.7.0 |
+| Current line | **3.0.3** (tracked writes, HTTP deadlines and generated models) |
+| Previous release | 3.0.2 |
 | Test suite | Workspace CI passes across the nine active packages; one VM Service test is skipped in a normal test process |
 | Analyzer result | Core package analyzers report no issues; `d_rocket_lints` retains informational diagnostics in its analyzer-plugin tests |
-| Package versions | 3.0.0 source manifests are coordinated across core, builder, engines, Flutter bindings and lints; DevTools keeps its independent 0.3.0 line |
+| Package versions | Core and builder 3.0.3, SQLite engine 3.0.2, Flutter bindings, mobile engine and lints 3.0.1 |
 | Release policy | core and builder are coordinated; bindings, lints and engines advance independently when their APIs require it |
 | Source | `github.com/torogoz-tech/d_rocket` |
-| pub.dev | Publication is a release gate; this source checkout does not claim that the 3.0.0 family is available until the coordinated upload is verified |
+| pub.dev | Verify the package page and coordinated consumer install as part of every release audit |
 
 ## What d_rocket is (one-liner per layer)
 
@@ -44,6 +44,9 @@
 
 ## Releases at a glance
 
+- [3.0.3](RELEASE_3.0.3.md) protects pending writes, applies REST deadlines and updates generated collection, query and boolean handling.
+- [3.0.2](RELEASE_3.0.2.md) covers durable queues, acknowledgement handling, exact integers and LINQ evaluation.
+
 ### 2.6.0 — reactive REST data and generated value models
 
 - Reactive in-memory REST queries with in-flight deduplication, tag
@@ -69,7 +72,7 @@ This version is published and available from pub.dev.
   validation on Web, Android, iOS, macOS and Linux.
 
 This is a historical release note. Current release status is tracked by the
-3.0.0 release metadata and the package changelog above.
+[3.0.3 release notes](RELEASE_3.0.3.md).
 
 ### 2.4.0–2.4.2 — transport and generic codegen hardening
 
@@ -136,16 +139,16 @@ This is a historical release note. Current release status is tracked by the
   `d_serializer_builder`, `d_rest_build`) marked deprecated and
   the migration path documented.
 
-## Roadmap (post-2.7.0 candidates)
+## Remaining evidence and future work
 
 | Feature | Status | Notes |
 |---|---|---|
-| `d_rocket_engine_libsql_wasm` | not started | dropped in 2.0.0 (the web engine uses IndexedDB instead). |
-| `d_rocket_admin` (DB console UI) | not started | Would be a Flutter web app on top of the engine. |
-| Codegen using `package:macros` | not started | Deliberately deferred; `build_runner` remains the supported 3.0.0 codegen path. |
-| Form binding | shipped | `@Form` shipped in 2.2.0; asynchronous validation, REST mapping and submission state are in 2.5.0–2.7.0. |
-| Postgres/Web parity | partial | SQLite is the reference engine; 2.7.0 measures parity but does not claim full equivalence. |
-| Benchmarks vs Drift / EF Core / Hibernate | partial | Cross-engine comparison is not built. |
+| WASM smoke compilation | shipped | Core CI compiles a package import to WASM. Storage engines retain their documented platform boundaries. |
+| OpenAPI metadata | shipped | `OpenApiExporter` emits OpenAPI 3.1 and `OpenApiImporter` preserves complete operation maps for contract tooling. |
+| Form binding | shipped | Typed bindings, synchronous/asynchronous validation, REST field errors, debounce and submission state are implemented. |
+| Postgres/Web parity | bounded | Provider-specific capability matrices remain explicit; SQLite is still the reference engine for LINQ push-down. |
+| Physical efficiency evidence | external evidence | Battery and device resource results require paired physical-device runs; no synthetic result is claimed. |
+| Admin UI and Dart macros | future | Deliberately outside the core 3.0 platform contract. |
 
 ## Where to read more
 

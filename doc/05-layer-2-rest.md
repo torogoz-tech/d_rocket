@@ -422,8 +422,9 @@ state transition — useful for metrics.
 in-flight request. The user gets one from
 `CancelToken()`, calls `cancel('reason')` from
 anywhere, and the pending `HttpClient.execute` call
-aborts the socket and throws a
-`RequestCancelledException`.
+signals cancellation and throws a
+`RequestCancelledException`. See [transport ownership](#cancellation-and-transfer-lifecycle)
+for the behavior of injected clients.
 
 ```dart
 class _ShopPageState extends State<ShopPage> {
@@ -456,7 +457,7 @@ cannot be `const`.
 | `token.isCancelled` | `true` after `cancel()` has been called. |
 | `token.reason` | The reason string passed to `cancel`. |
 | `token.cancel([reason])` | Cancels. Idempotent. |
-| `token.onCancel(cb)` | (Internal) Register the cancel callback. Used by `HttpPackageClient` to abort the in-flight socket. |
+| `token.onCancel(cb)` | (Internal) Register the cancel callback. Used by `HttpPackageClient` to stop the current transfer. |
 
 Throwing away a `Future` (the typical
 "abandon this call" pattern) is **not** enough —
@@ -1453,16 +1454,44 @@ binary-safe part bytes. Set `maxMultipartParts` and `maxMultipartBytes` on
 `TransportStreamingClient` for truly incremental non-multipart downloads.
 ## Cancellation and transfer lifecycle
 
-`HttpPackageClient` consumes response bodies through an owned subscription.
-When a `CancelToken` is canceled, that subscription is canceled before the
-request completes with `RequestCancelledException`. This matters for large or
-indefinite responses: abandoning the returned `Future` alone does not release
-a network stream.
+The default REST client gives each transfer **one deadline**. It starts
+after request interceptors and request preparation, covers opening the
+connection, sending the body and reading the final response byte, and
+ends before decoding. Progress does not reset it. A timeout throws
+`NetworkException` with a `TimeoutException` cause.
 
-The same token also stops a pending `http.Client.send()` and cancels the
-source subscription of a `RestStreamingBody`. Upload producers therefore stop
-reading files or other sources after cancellation instead of continuing to
-feed a request whose result is no longer needed.
+```dart
+dRest.useDefaults(defaultTimeout: const Duration(seconds: 15));
+
+final request = RestRequest(
+  method: 'GET',
+  path: 'https://example.org/reports',
+  timeout: const Duration(minutes: 2),
+);
+final response = await dRest.client.execute(request, decoder: (data) => data);
+```
+
+`RestRequest.timeout` takes precedence over the default configured on
+`HttpPackageClient`, through `RestConfig` or via `dRest.useDefaults`.
+The fallback is 30 seconds. A nonpositive limit expires before dispatch.
+A custom d_rocket `HttpClient` controls its own deadlines.
+
+- **Owned transport.** Each concurrent transfer uses a separate client.
+  On native platforms a failed or cancelled transfer closes its client,
+  including a pending connection attempt. Successful calls can reuse
+  idle clients. The pool retains at most six idle clients.
+- **Injected transport.** `HttpPackageClient(client: shared)` leaves
+  `shared` open. It signals the abort through `package:http` and discards
+  late replies. Actual cancellation during connection setup depends on
+  the injected implementation. Keep the owner responsible for closing it.
+- **Cancellation.** A token cancels its calls. Closing the wrapper cancels
+  all its active transfers and rejects subsequent calls. Both paths use
+  `RequestCancelledException`. Cancellation and timeout stop reading
+  `RestStreamingBody` and response streams.
+
+A server may already have committed a write when cancellation occurs.
+Use a stable idempotency key and reconcile the original outcome before
+retrying a sale or payment.
 
 `TransportStreamingClient`, `RestStreamingBody` and `ResumableUploadClient`
 share `RestTransferProgress` for upload/download counters, optional totals and

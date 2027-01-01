@@ -48,6 +48,8 @@ class Serializer {
       <Type, JsonEncoder<dynamic>>{};
   static final Map<Type, JsonConverter<dynamic, Object?>> _converters =
       <Type, JsonConverter<dynamic, Object?>>{};
+  // Capture T at registration so a root JSON array retains its item type.
+  static final Map<Type, Object Function(List<dynamic>)> _listDecoders = {};
   static final Map<Type, String> _unionTypeFields = <Type, String>{};
   static final Map<Type, Map<String, JsonFactory<dynamic>>> _unionFactories =
       <Type, Map<String, JsonFactory<dynamic>>>{};
@@ -71,12 +73,14 @@ class Serializer {
     required JsonFactory<T> fromJson,
     required JsonEncoder<T> toJson,
   }) {
+    _registerList<T>();
     _factories[T] = (Map<String, dynamic> json) => fromJson(json);
     _encoders[T] = (dynamic value) => toJson(value as T);
   }
 
   /// Registers an explicit converter with precedence over built-in codecs.
   static void registerConverter<T>(JsonConverter<T, Object?> converter) {
+    _registerList<T>();
     _converters[T] = converter as JsonConverter<dynamic, Object?>;
   }
 
@@ -109,6 +113,7 @@ class Serializer {
     required String discriminator,
     required JsonFactory<T> fromJson,
   }) {
+    _registerList<T>();
     final String? existingTypeField = _unionTypeFields[T];
     if (existingTypeField != null && existingTypeField != typeField) {
       throw StateError(
@@ -135,10 +140,20 @@ class Serializer {
     return fromDynamic<T>(decoded);
   }
 
+  static void _registerList<T>() {
+    _listDecoders[List<T>] =
+        (items) => items.map<T>((item) => fromDynamic<T>(item)).toList();
+  }
+
   /// Deserializes a decoded JSON value into type [T].
   static T fromDynamic<T>(dynamic decoded) {
     final JsonConverter<dynamic, Object?>? converter = _converters[T];
     if (converter != null) return converter.decode(decoded) as T;
+
+    if (decoded is List) {
+      final decodeList = _listDecoders[T];
+      if (decodeList != null) return decodeList(decoded) as T;
+    }
 
     if (decoded is Map<String, dynamic>) {
       return _decodeMap<T>(decoded);
@@ -237,6 +252,7 @@ class Serializer {
 
   /// Resets the global registry.
   static void reset() {
+    _listDecoders.clear();
     _factories.clear();
     _encoders.clear();
     _unionTypeFields.clear();
